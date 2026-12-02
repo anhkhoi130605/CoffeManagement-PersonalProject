@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\Configuration\" />
     <Folder Include="Models\Context\" />
+    <Folder Include="Services\DTOs\" />
   </ItemGroup>
 
 </Project>

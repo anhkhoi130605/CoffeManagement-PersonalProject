@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace CoffeManagement.Models.Entities;
+
+public partial class NhanVien
+{
+    public Guid MaNhanVien { get; set; }
+
+    public string HoVaTen { get; set; } = null!;
+
+    public string? DiaChi { get; set; }
+
+    public string? SoDienThoai { get; set; }
+
+    public string TenDangNhap { get; set; } = null!;
+
+    public string MatKhau { get; set; } = null!;
+
+    public string? Anh { get; set; }
+
+    public string? MaChucVu { get; set; }
+
+    public virtual ICollection<CaiDatInAn> CaiDatInAns { get; set; } = new List<CaiDatInAn>();
+
+    public virtual ICollection<ChiTietChiTien> ChiTietChiTiens { get; set; } = new List<ChiTietChiTien>();
+
+    public virtual ICollection<ChiTietXuatNhapHang> ChiTietXuatNhapHangs { get; set; } = new List<ChiTietXuatNhapHang>();
+
+    public virtual ICollection<DonHang> DonHangs { get; set; } = new List<DonHang>();
+
+    public virtual ICollection<LichSuThaoTacBan> LichSuThaoTacBans { get; set; } = new List<LichSuThaoTacBan>();
+
+    public virtual ChucVu? MaChucVuNavigation { get; set; }
+
+    public virtual ICollection<Marketing> Marketings { get; set; } = new List<Marketing>();
+
+    public virtual ICollection<TrangThietBi> TrangThietBis { get; set; } = new List<TrangThietBi>();
+}

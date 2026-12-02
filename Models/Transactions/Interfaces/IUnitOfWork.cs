@@ -1,6 +1,6 @@
 ﻿using System.Transactions;
 
-namespace CoffeManagement.Models.Transactions.Implementations
+namespace CoffeManagement.Models.Transactions.Interfaces
 {
 	public interface IUnitOfWork
 	{

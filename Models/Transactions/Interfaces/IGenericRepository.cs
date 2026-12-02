@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 
-namespace CoffeManagement.Models.Transactions.Implementations
+namespace CoffeManagement.Models.Transactions.Interfaces
 {
 	public interface IGenericRepository<T> where T : class
 	{
@@ -49,7 +49,7 @@ namespace CoffeManagement.Models.Transactions.Implementations
 		/// <param name="id"></param>
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
-		Task<T?> GetByNameAsync(object name, CancellationToken cancellationToken = default);
+		Task<T?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
 
 
 

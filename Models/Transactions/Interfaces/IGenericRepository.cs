@@ -49,7 +49,7 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 		/// <param name="id"></param>
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
-		Task<T?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
+		Task<T?> GetByUserNameAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
 
 
 

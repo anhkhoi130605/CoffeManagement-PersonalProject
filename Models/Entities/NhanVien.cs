@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
 namespace CoffeManagement.Models.Entities;
 
@@ -21,7 +22,10 @@ public partial class NhanVien
 
     public string? MaChucVu { get; set; }
 
-    public virtual ICollection<CaiDatInAn> CaiDatInAns { get; set; } = new List<CaiDatInAn>();
+    public DateTime? KhoaDenLuc { get; set; }
+    public ISActive IsActive { get; set; }
+    public int SoLanDangNhapSai { get; set; } = 0;
+	public virtual ICollection<CaiDatInAn> CaiDatInAns { get; set; } = new List<CaiDatInAn>();
 
     public virtual ICollection<ChiTietChiTien> ChiTietChiTiens { get; set; } = new List<ChiTietChiTien>();
 

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
+using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
 namespace CoffeManagement.Models.Context.Configurations
 {
@@ -38,8 +39,14 @@ namespace CoffeManagement.Models.Context.Configurations
                 .IsRequired()
                 .HasMaxLength(20)
                 .IsUnicode(false);
-
-            entity.HasOne(d => d.MaChucVuNavigation).WithMany(p => p.NhanViens)
+            entity.Property(e => e.KhoaDenLuc)
+                .HasColumnType("datetime");
+            entity.Property(e => e.IsActive)
+                .HasDefaultValue(ISActive.Active)
+                .IsRequired();
+            entity.Property(e => e.SoLanDangNhapSai)
+				.HasDefaultValue(0);
+			entity.HasOne(d => d.MaChucVuNavigation).WithMany(p => p.NhanViens)
                 .HasForeignKey(d => d.MaChucVu)
                 .HasConstraintName("FK_NhanVien_ChucVu");
 

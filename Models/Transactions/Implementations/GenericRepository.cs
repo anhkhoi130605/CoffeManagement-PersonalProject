@@ -49,19 +49,19 @@ namespace CoffeManagement.Models.Transactions.Implementations
 			return await _dbSet.FindAsync(id, cancellationToken);
 		}
 
-		public async Task<T?> GetByNameAsync(string name, CancellationToken cancellationToken = default)
+		public async Task<T?> GetByUserNameAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
 		{
-			return await _dbSet.FirstOrDefaultAsync(x => EF.Property<string>(x, propertyName) == name, cancellationToken);
+			return await _dbSet.FirstOrDefaultAsync(predicate, cancellationToken);
 		}
 
 		public IQueryable<T> Query()
 		{
-			throw new NotImplementedException();
+			return _dbSet.AsQueryable();
 		}
 
 		public void Update(T entity)
 		{
-			throw new NotImplementedException();
+			 _dbSet.Update(entity);
 		}
 	}
 }

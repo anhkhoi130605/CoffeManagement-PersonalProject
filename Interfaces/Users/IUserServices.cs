@@ -1,0 +1,10 @@
+﻿using CoffeManagement.DTOs;
+using CoffeManagement.Models.Entities;
+
+namespace CoffeManagement.Interfaces.Users
+{
+	public interface IUserServices
+	{
+		public Task<bool> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken);
+	}
+}

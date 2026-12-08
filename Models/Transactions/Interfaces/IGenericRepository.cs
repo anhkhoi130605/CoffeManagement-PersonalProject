@@ -1,0 +1,104 @@
+﻿using System.Linq.Expressions;
+
+namespace CoffeManagement.Models.Transactions.Interfaces
+{
+	public interface IGenericRepository<T> where T : class
+	{
+		/// <summary>
+		/// Lấy tất cả
+		/// </summary>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken = default);
+
+
+
+		/// <summary>
+		/// Tìm kiếm
+		/// </summary>
+		/// <param name="predicate"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
+
+
+
+
+		/// <summary>
+		/// Lấy theo Id
+		/// </summary>
+		/// <param name="id"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default);
+
+
+
+
+		/// <summary>
+		/// Dùng khi cần Include, OrderBy, phân trang phức tạp
+		/// </summary>
+		/// <returns></returns>
+		IQueryable<T> Query();
+
+
+
+		/// <summary>
+		/// Lấy theo tên
+		/// </summary>
+		/// <param name="id"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		Task<T?> GetByUserNameAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
+
+
+
+
+
+		/// <summary>
+		/// Thêm 1 phần tử
+		/// </summary>
+		/// <param name="entity"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		Task AddAsync(T entity, CancellationToken cancellationToken = default);
+
+
+
+
+		/// <summary>
+		/// Thêm phần tử trong khoảng
+		/// </summary>
+		/// <param name="entities"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		Task AddRangeAsync(IEnumerable<T> entities, CancellationToken cancellationToken = default);
+
+
+
+
+		/// <summary>
+		/// Cập nhật 
+		/// </summary>
+		/// <param name="entity"></param>
+		void Update(T entity);
+
+
+
+
+		/// <summary>
+		/// Xóa 1 phần tử
+		/// </summary>
+		/// <param name="entity"></param>
+		void Delete(T entity);
+
+
+
+
+		/// <summary>
+		/// Xóa trong khoảng
+		/// </summary>
+		/// <param name="entities"></param>
+		void DeleteRange(IEnumerable<T> entities);
+	}
+}

@@ -1,0 +1,11 @@
+﻿using static CoffeManagement.Models.Entities.Enum.UserEnum;
+
+namespace CoffeManagement.DTOs
+{
+	public class AccountRequestDTO
+	{
+		public string? Username { get; set; }
+		public string? Password { get; set; }
+		public ISActive IsActive{ get; set; }
+	}
+}

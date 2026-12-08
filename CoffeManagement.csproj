@@ -20,7 +20,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\Configuration\" />
     <Folder Include="Models\Context\" />
   </ItemGroup>
 

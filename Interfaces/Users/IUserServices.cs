@@ -5,6 +5,6 @@ namespace CoffeManagement.Interfaces.Users
 {
 	public interface IUserServices
 	{
-		public Task<bool> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken);
+		public Task<LoginResultDTO> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken);
 	}
 }

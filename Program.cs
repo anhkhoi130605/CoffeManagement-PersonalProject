@@ -1,3 +1,8 @@
+using CoffeManagement.Interfaces.Users;
+using CoffeManagement.Models.Transactions.Implementations;
+using CoffeManagement.Models.Transactions.Interfaces;
+using CoffeManagement.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 namespace CoffeManagement
 {
@@ -9,14 +14,24 @@ namespace CoffeManagement
 
 			// Add services to the container.
 			builder.Services.AddControllersWithViews();
+			builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+			builder.Services.AddScoped<IUserServices, AccountService>();
+			// Cấu hình Cookie Authentication cho MVC
+			builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+				.AddCookie(options =>
+				{
+					options.LoginPath = "/Auth/Login";       // Chưa đăng nhập tự đẩy về đây
+					options.AccessDeniedPath = "/Auth/Denied"; // Không đủ quyền đẩy về đây
+					options.ExpireTimeSpan = TimeSpan.FromHours(8);
+				});
 			///<summary>	
 			///Connection Database
 			///</summary>
-
 			builder.Services.AddDbContext<Models.Context.ApplicationDbContext>(options =>
 			{
 				options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 			});
+
 			var app = builder.Build();
 
 			// Configure the HTTP request pipeline.
@@ -28,7 +43,7 @@ namespace CoffeManagement
 			}
 			app.UseHttpsRedirection();
 			app.UseRouting();
-
+			app.UseAuthentication();
 			app.UseAuthorization();
 
 			app.MapStaticAssets();

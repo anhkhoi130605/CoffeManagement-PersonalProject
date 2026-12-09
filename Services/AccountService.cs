@@ -9,12 +9,10 @@ namespace CoffeManagement.Services
 	public class AccountService : IUserServices
 	{
 		private readonly IUnitOfWork _uow;
-		private readonly IUserServices _accountService;
 
-		public AccountService(IUnitOfWork uow, IUserServices accountService)
+		public AccountService(IUnitOfWork uow)
 		{
 			_uow = uow;
-			_accountService = accountService;
 		}
 
 		
@@ -37,14 +35,13 @@ namespace CoffeManagement.Services
 		/// <param name="users"></param>
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
-		public async Task<bool> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken)
+		public async Task<LoginResultDTO> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken)
 		{
 			var user = await _uow.Repository<NhanVien>().GetByUserNameAsync(x => x.TenDangNhap == request.Username, cancellationToken);
 			// 1. Validate Username and Password
 			if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			{
-				LoginResult("Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
-				return false;
+				return LoginResultDTO.Fail("Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
 			}
 
 
@@ -52,8 +49,7 @@ namespace CoffeManagement.Services
 
 			if(user.IsActive == ISActive.Inactive)
 			{
-				LoginResult("Tài khoản đã bị khóa, vui lòng liên hệ Admin!!!");
-				return false;
+				return LoginResultDTO.Fail("Tài khoản đã bị khóa, vui lòng liên hệ Admin!!!");
 			}
 
 
@@ -61,8 +57,7 @@ namespace CoffeManagement.Services
 			// chống user Enumeration
 			if (user == null)
 			{
-				LoginResult("Tài Khoản hoặc mật khẩu không chính xác");
-				return false;
+				return LoginResultDTO.Fail("Tài Khoản hoặc mật khẩu không chính xác");
 			}
 
 
@@ -78,12 +73,10 @@ namespace CoffeManagement.Services
 						lockedUser.KhoaDenLuc = DateTime.Now.AddMinutes(15);
 						await _uow.SaveChangesAsync(cancellationToken);
 					}
-					LoginResult("Tài khoản bị khóa 15 phút do nhập sai mật khẩu quá nhiều lần.");
-					return false;
+					return LoginResultDTO.Fail("Tài khoản bị khóa 15 phút do nhập sai mật khẩu quá nhiều lần.");
 				}
 				await _uow.SaveChangesAsync(cancellationToken);
-				LoginResult($"Tài khoản hoặc mật khẩu không chính xác.");
-				return false;
+				return LoginResultDTO.Fail($"Tài khoản hoặc mật khẩu không chính xác.");
 			}
 
 
@@ -96,8 +89,7 @@ namespace CoffeManagement.Services
 				await _uow.SaveChangesAsync(cancellationToken);
 			}
 			// Kiểm tra trạng thái tài khoản
-			LoginResult("Đăng nhập thành công.");
-			return true;
+			return LoginResultDTO.Success("Đăng nhập thành công.");
 		}
 	}
 }

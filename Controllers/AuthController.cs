@@ -23,8 +23,9 @@ namespace CoffeManagement.Controllers
 		[HttpGet]
 		public IActionResult Login()
 		{
-			if(User.Identity.IsAuthenticated)
+			if (User.Identity?.IsAuthenticated == true)
 			{
+				
 				return RedirectToAction("Index", "Home");
 			}
 			return View();
@@ -55,8 +56,9 @@ namespace CoffeManagement.Controllers
 			}
 			var claims = new List<Claim>
 			{
-				new Claim(ClaimTypes.Name, request.Username),
-				new Claim(ClaimTypes.Role, request.Role ?? string.Empty)
+				new Claim(ClaimTypes.Name, result.Username ?? string.Empty),
+				new Claim("FullName", result.FullName ?? string.Empty),
+				new Claim(ClaimTypes.Role, result.Role ?? string.Empty)
 
 			};
 			var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -72,7 +74,7 @@ namespace CoffeManagement.Controllers
 		public async Task<IActionResult> Logout()
 		{
 			await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-			return RedirectToAction("Login", "Account");
+			return RedirectToAction("Login", "Auth");
 		}
 		
 	}

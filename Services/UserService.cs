@@ -1,7 +1,8 @@
-﻿using CoffeManagement.DTOs;
+using CoffeManagement.DTOs;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
 namespace CoffeManagement.Services
@@ -37,7 +38,7 @@ namespace CoffeManagement.Services
 		/// <returns></returns>
 		public async Task<LoginResultDTO> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken)
 		{
-			var user = await _uow.GenericRepository<NhanVien>().GetByUserNameAsync(x => x.TenDangNhap == request.Username, cancellationToken);
+			var user = await _uow.GenericRepository<NhanVien>().Query().Include(x=>x.MaChucVuNavigation).FirstOrDefaultAsync(x => x.TenDangNhap == request.Username, cancellationToken);
 			// 1. Validate Username and Password
 			if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			{
@@ -47,17 +48,15 @@ namespace CoffeManagement.Services
 
 
 
-			if(user.IsActive == ISActive.Inactive)
-			{
-				return LoginResultDTO.Fail("Tài khoản đã bị khóa, vui lòng liên hệ Admin!!!");
-			}
-
-
-
 			// chống user Enumeration
 			if (user == null)
 			{
 				return LoginResultDTO.Fail("Tài Khoản hoặc mật khẩu không chính xác");
+			}
+
+			if (user.IsActive == ISActive.Inactive)
+			{
+				return LoginResultDTO.Fail("Tài khoản đã bị khóa, vui lòng liên hệ Admin!!!");
 			}
 
 
@@ -88,8 +87,12 @@ namespace CoffeManagement.Services
 				user.KhoaDenLuc = null;
 				await _uow.SaveChangesAsync(cancellationToken);
 			}
+
+
+
+			var role = user.MaChucVuNavigation?.TenChucVu??user.MaChucVu;
 			// Kiểm tra trạng thái tài khoản
-			return LoginResultDTO.Success("Đăng nhập thành công.");
+			return LoginResultDTO.Success("Đăng nhập thành công.",user.TenDangNhap,user.HoVaTen,role);
 		}
 	}
 }

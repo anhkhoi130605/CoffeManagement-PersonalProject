@@ -13,7 +13,7 @@ namespace CoffeManagement.Controllers
 			var fullName = User.FindFirstValue("FullName");
 			var role = User.FindFirstValue(ClaimTypes.Role);
 
-			Console.WriteLine($"[Home/Index] Username: {username} | FullName: {fullName} | Role: {role}");
+			Console.WriteLine($" Role: {role}");
 			return View();
 		}
 	}

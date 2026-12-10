@@ -15,7 +15,7 @@ namespace CoffeManagement
 			// Add services to the container.
 			builder.Services.AddControllersWithViews();
 			builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-			builder.Services.AddScoped<IUserServices, AccountService>();
+			builder.Services.AddScoped<IUserServices, UserService>();
 			// Cấu hình Cookie Authentication cho MVC
 			builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 				.AddCookie(options =>

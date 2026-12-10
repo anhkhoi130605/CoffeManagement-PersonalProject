@@ -1,6 +1,9 @@
 ﻿using CoffeManagement.Models.Context;
+using CoffeManagement.Models.Transactions.Implementations;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System.Transactions;
+using System.Collections.Concurrent;
+using System.Data;
 
 namespace CoffeManagement.Models.Transactions.Interfaces
 {
@@ -8,38 +11,115 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 	{
 		private IDbContextTransaction? _transaction;
 		private readonly ApplicationDbContext _context;
+		private IDbContextTransaction? _currentTransaction;
+		private readonly ConcurrentDictionary<string, object> _repositories = new ConcurrentDictionary<string, object>();
+		private bool _disposed;
 		public UnitOfWork(ApplicationDbContext context)
 		{
 			_context = context;
 		}
-		public Task BeginTransactionAsync(CancellationToken cancellationToken = default)
+
+
+		public void Dispose()
 		{
-			throw new NotImplementedException();
+			Dispose(disposing: true);
+			GC.SuppressFinalize(this);
 		}
 
-		public Task BeginTransactionIsolationLevelAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+
+		protected virtual void Dispose(bool disposing)
 		{
-			throw new NotImplementedException();
+			if (_disposed) return;
+
+			if (disposing)
+			{
+				_currentTransaction?.Dispose();
+				_context.Dispose();
+			}
+
+			_disposed = true;
 		}
 
-		public Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+		public async ValueTask DisposeAsync()
 		{
-			throw new NotImplementedException();
+			if (_currentTransaction != null)
+			{
+				await _currentTransaction.DisposeAsync();
+			}
+			await _context.DisposeAsync();
+			GC.SuppressFinalize(this);
 		}
 
-		public IGenericRepository<T> Repository<T>() where T : class
+
+		protected virtual async ValueTask DisposeAsyncCore()
 		{
-			throw new NotImplementedException();
+			if (_disposed) return;
+
+			if (_currentTransaction != null)
+			{
+				await _currentTransaction.DisposeAsync();
+				_currentTransaction = null;
+			}
+
+			await _context.DisposeAsync();
+			_disposed = true;
 		}
 
-		public Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
+
+		public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
 		{
-			throw new NotImplementedException();
+			if (_currentTransaction != null) return;
+			_currentTransaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 		}
 
-		public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+		public IGenericRepository<T> GenericRepository<T>() where T : class
 		{
-			throw new NotImplementedException();
+			var typeName = typeof(T).Name;
+			return (IGenericRepository<T>)_repositories.GetOrAdd(typeName,_ => new GenericRepository<T>(_context));
 		}
+
+		public async Task BeginTransactionIsolationLevelAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+		{
+			if (_currentTransaction != null) return;
+			_currentTransaction = await _context.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
+		}
+
+		public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+		{
+			if (_currentTransaction == null) return;
+			try{
+				await _context.SaveChangesAsync(cancellationToken);
+				await _currentTransaction.CommitAsync(cancellationToken);
+			}
+			catch{
+				await RollbackTransactionAsync(cancellationToken);
+				throw;
+			}
+			finally{
+				await _currentTransaction.DisposeAsync();
+				_currentTransaction = null;
+			}
+		}
+
+		
+
+		public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
+		{
+			if (_currentTransaction == null) return;
+			try{
+				_currentTransaction.RollbackAsync(cancellationToken);
+			}
+			finally{
+				await _currentTransaction.DisposeAsync();
+				_currentTransaction = null;
+			}
+		}
+
+		public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+		{
+			return await _context.SaveChangesAsync(cancellationToken);
+		}
+
+		
 	}
 }

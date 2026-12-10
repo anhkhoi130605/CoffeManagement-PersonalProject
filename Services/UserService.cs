@@ -6,11 +6,11 @@ using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
 namespace CoffeManagement.Services
 {
-	public class AccountService : IUserServices
+	public class UserService : IUserServices
 	{
 		private readonly IUnitOfWork _uow;
 
-		public AccountService(IUnitOfWork uow)
+		public UserService(IUnitOfWork uow)
 		{
 			_uow = uow;
 		}
@@ -37,7 +37,7 @@ namespace CoffeManagement.Services
 		/// <returns></returns>
 		public async Task<LoginResultDTO> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken)
 		{
-			var user = await _uow.Repository<NhanVien>().GetByUserNameAsync(x => x.TenDangNhap == request.Username, cancellationToken);
+			var user = await _uow.GenericRepository<NhanVien>().GetByUserNameAsync(x => x.TenDangNhap == request.Username, cancellationToken);
 			// 1. Validate Username and Password
 			if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			{
@@ -67,7 +67,7 @@ namespace CoffeManagement.Services
 				user.SoLanDangNhapSai++;
 				if (user.SoLanDangNhapSai >=5)
 				{
-					var lockedUser = await _uow.Repository<NhanVien>().GetByIdAsync(users.MaNhanVien, cancellationToken);
+					var lockedUser = await _uow.GenericRepository<NhanVien>().GetByIdAsync(users.MaNhanVien, cancellationToken);
 					if(lockedUser != null)
 					{
 						lockedUser.KhoaDenLuc = DateTime.Now.AddMinutes(15);

@@ -1,4 +1,4 @@
-﻿namespace CoffeManagement.DTOs
+﻿namespace CoffeManagement.DTOs.Auth
 {
 	public class LoginResultDTO
 	{

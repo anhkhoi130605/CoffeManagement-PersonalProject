@@ -1,6 +1,7 @@
 ﻿using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
-namespace CoffeManagement.DTOs
+
+namespace CoffeManagement.DTOs.Auth
 {
 	public class AccountRequestDTO
 	{

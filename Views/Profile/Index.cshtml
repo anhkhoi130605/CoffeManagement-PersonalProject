@@ -1,0 +1,54 @@
+@model CoffeManagement.DTOs.User.UserDTO
+@{
+    ViewData["SectionTitle"] = "Trang cá nhân";
+    ViewData["ActiveMenu"] = "Profile";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+<div class="profile-container">
+    <div class="profile-row">
+        <label asp-for="FullName" class="profile-label"><span>Họ và tên</span><span>:</span></label>
+        <input asp-for="FullName" class="profile-input" readonly />
+    </div>
+
+    <div class="profile-row">
+        <label asp-for="Role" class="profile-label"><span>Chức vụ</span><span>:</span></label>
+        <input asp-for="Role" class="profile-input" readonly />
+    </div>
+
+    <div class="profile-row">
+        <label asp-for="Address" class="profile-label"><span>Địa chỉ</span><span>:</span></label>
+        <input asp-for="Address" class="profile-input" readonly />
+    </div>
+
+    <div class="profile-row">
+        <label asp-for="PhoneNumber" class="profile-label"><span>Số điện thoại</span><span>:</span></label>
+        <input asp-for="PhoneNumber" class="profile-input" readonly />
+    </div>
+
+    <div class="profile-row">
+        <label asp-for="Salary" class="profile-label"><span>Lương</span><span>:</span></label>
+        <input asp-for="Salary" asp-format="{0:N0} VNĐ" type="text" class="profile-input" readonly />
+    </div>
+
+    <div class="profile-row">
+        <label asp-for="Username" class="profile-label"><span>Tên đăng nhập</span><span>:</span></label>
+        <span class="profile-static-value">@Model?.Username</span>
+    </div>
+
+    <div class="profile-row">
+        <span class="profile-label"><span>Mật khẩu</span><span>:</span></span>
+        <span class="profile-static-value">••••••••</span>
+    </div>
+
+    <div class="profile-actions">
+        <a asp-controller="Profile" asp-action="Edit" class="profile-btn">Chỉnh sửa</a>
+
+        <form asp-controller="Auth" asp-action="Logout" method="post" class="profile-inline-form">
+            <button type="submit" class="profile-btn profile-btn-logout">Đăng xuất</button>
+        </form>
+    </div>
+</div>

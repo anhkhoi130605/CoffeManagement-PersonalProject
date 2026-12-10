@@ -1,4 +1,4 @@
-using CoffeManagement.DTOs;
+using CoffeManagement.DTOs.Auth;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Services;
 using Microsoft.AspNetCore.Authentication;

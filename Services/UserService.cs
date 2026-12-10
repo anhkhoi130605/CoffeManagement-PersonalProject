@@ -1,4 +1,4 @@
-using CoffeManagement.DTOs;
+using CoffeManagement.DTOs.Auth;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;

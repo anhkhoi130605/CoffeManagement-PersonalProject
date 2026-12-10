@@ -1,8 +1,25 @@
-﻿@{
+@using System.Security.Claims
+@{
     ViewData["Title"] = "Home Page";
+    var username = User.FindFirstValue(ClaimTypes.Name);
+    var fullName = User.FindFirstValue("FullName");
+    var role = User.FindFirstValue(ClaimTypes.Role);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-4">
+    <div class="card shadow-sm mx-auto" style="max-width: 500px;">
+        <div class="card-body">
+            <h3 class="card-title mb-3">Đăng nhập thành công</h3>
+
+            <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item"><strong>Username:</strong> @username</li>
+                <li class="list-group-item"><strong>Họ và tên:</strong> @fullName</li>
+                <li class="list-group-item"><strong>Vai trò (Role):</strong> @role</li>
+            </ul>
+
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-outline-danger w-100">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
 </div>

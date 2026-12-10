@@ -1,7 +1,6 @@
-﻿@model CoffeManagement.DTOs.AccountRequestDTO
+@model CoffeManagement.DTOs.AccountRequestDTO
 
-<form asp-controller="Account" asp-action="Login" method="post">
-    @Html.AntiForgeryToken()
+<form asp-controller="Auth" asp-action="Login" method="post">
 
     <!-- Hiển thị thông báo lỗi (sai mật khẩu, khóa 15 phút...) -->
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>

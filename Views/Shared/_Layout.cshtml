@@ -1,50 +1,55 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var sectionTitle = ViewData["SectionTitle"]?.ToString() ?? "Trang chủ";
+    var activeMenu = ViewData["ActiveMenu"]?.ToString() ?? "Home";
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - CoffeManagement</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/CoffeManagement.styles.css" asp-append-version="true" />
+    <title>@sectionTitle - Phần mềm quản lý quán cà phê ver 1.0</title>
+    <link rel="stylesheet" href="~/css/main-layout.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CoffeManagement</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+    <div class="app-window">
+        <header class="app-topbar">
+            <span class="app-topbar-title">Phần mềm quản lý quán cà phê ver 1.0</span>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="app-logout-form">
+                <button type="submit" class="app-logout-btn">Đăng xuất</button>
+            </form>
+        </header>
+
+        <div class="app-body">
+            <aside class="app-sidebar">
+                <nav class="sidebar-menu" aria-label="Menu chức năng">
+                    <a asp-controller="Home" asp-action="Index" class="sidebar-item @(activeMenu == "Home" ? "active" : "")">Trang chủ</a>
+                    <a asp-controller="Profile" asp-action="Index" class="sidebar-item @(activeMenu == "Profile" ? "active" : "")">Trang cá nhân</a>
+                    <a asp-controller="Employee" asp-action="Index" class="sidebar-item @(activeMenu == "Employee" ? "active" : "")">Quản lý nhân viên</a>
+                    <a asp-controller="Sales" asp-action="Index" class="sidebar-item @(activeMenu == "Sales" ? "active" : "")">Quản lý bán hàng</a>
+                    <a asp-controller="Equipment" asp-action="Index" class="sidebar-item @(activeMenu == "Equipment" ? "active" : "")">Quản lý trang thiết bị</a>
+                    <a asp-controller="Inventory" asp-action="Index" class="sidebar-item @(activeMenu == "Inventory" ? "active" : "")">Quản lý kho hàng</a>
+                    <a asp-controller="Menu" asp-action="Index" class="sidebar-item @(activeMenu == "Menu" ? "active" : "")">Quản lý thực đơn</a>
+                    <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>
+                    <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>
+                    <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
+                    <a asp-controller="Report" asp-action="Index" class="sidebar-item @(activeMenu == "Report" ? "active" : "")">Thống kê, báo cáo</a>
+                </nav>
+
+                <a asp-controller="Home" asp-action="About" class="sidebar-about-btn">Giới thiệu</a>
+            </aside>
+
+            <main class="app-main">
+                <fieldset class="app-panel">
+                    <legend class="app-panel-legend">@sectionTitle</legend>
+                    @RenderBody()
+                </fieldset>
+            </main>
+        </div>
+
+        <footer class="app-footer"></footer>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CoffeManagement - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -3,6 +3,8 @@ using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+
 
 //using CoffeManagement.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -40,6 +42,7 @@ namespace CoffeManagement.Controllers
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
 		[HttpPost]
+		[AllowAnonymous]
 		[ValidateAntiForgeryToken] // Chống tấn công CSRF
 		public async Task<IActionResult> Login(AccountRequestDTO request, CancellationToken cancellationToken)
 		{

@@ -1,19 +1,47 @@
 @model CoffeManagement.DTOs.AccountRequestDTO
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - Phần mềm quản lý quán cà phê ver 1.0</title>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-window">
+        <header class="login-topbar">
+            <span class="login-topbar-title">Phần mềm quản lý quán cà phê ver 1.0</span>
+            <span class="login-topbar-icon" aria-hidden="true"></span>
+        </header>
 
-<form asp-controller="Auth" asp-action="Login" method="post">
+        <main class="login-content">
+            <h1 class="login-heading">ĐĂNG NHẬP</h1>
 
-    <!-- Hiển thị thông báo lỗi (sai mật khẩu, khóa 15 phút...) -->
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <form asp-controller="Auth" asp-action="Login" method="post" class="login-form">
+                <div asp-validation-summary="ModelOnly" class="login-validation-summary"></div>
 
-    <div class="mb-3">
-        <label asp-for="Username" class="form-label">Tên đăng nhập</label>
-        <input asp-for="Username" class="form-control" />
+                <div class="login-field-row">
+                    <label asp-for="Username" class="login-label">
+                        <span>Tên đăng nhập</span><span>:</span>
+                    </label>
+                    <input asp-for="Username" class="login-input" autocomplete="username" autofocus />
+                </div>
+
+                <div class="login-field-row">
+                    <label asp-for="Password" class="login-label">
+                        <span>Mật khẩu</span><span>:</span>
+                    </label>
+                    <input asp-for="Password" type="password" class="login-input" autocomplete="current-password" />
+                </div>
+
+                <div class="login-actions">
+                    <button type="submit" class="login-submit-btn">Đăng nhập</button>
+                </div>
+            </form>
+        </main>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label">Mật khẩu</label>
-        <input asp-for="Password" type="password" class="form-control" />
-    </div>
-
-    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
-</form>
+</body>
+</html>

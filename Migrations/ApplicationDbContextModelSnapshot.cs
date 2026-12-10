@@ -611,6 +611,11 @@ namespace CoffeManagement.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<int>("SoLanDangNhapSai")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("TenDangNhap")
                         .IsRequired()
                         .HasMaxLength(20)

@@ -1,4 +1,4 @@
-﻿using CoffeManagement.DTOs;
+﻿using CoffeManagement.DTOs.Auth;
 using CoffeManagement.Models.Entities;
 
 namespace CoffeManagement.Interfaces.Users

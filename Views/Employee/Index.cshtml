@@ -1,0 +1,67 @@
+@model List<CoffeManagement.DTOs.User.UserDTO>
+@using static CoffeManagement.Models.Entities.Enum.UserEnum
+@{
+    ViewData["SectionTitle"] = "Danh sách nhân viên";
+    ViewData["ActiveMenu"] = "Employee";
+    ViewData["ActiveSubMenu"] = "EmployeeList";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employee.css" asp-append-version="true" />
+}
+
+<div class="employee-table-wrapper">
+    <table class="employee-table">
+        <thead>
+            <tr>
+                <th class="employee-col-name">
+                    <div class="employee-th-content">
+                        <span>Họ tên</span>
+                        <span class="sort-icon-up" aria-hidden="true">&#9650;</span>
+                    </div>
+                </th>
+                <th class="employee-col-role">
+                    <div class="employee-th-content">
+                        <span>Chức vụ</span>
+                    </div>
+                </th>
+                <th class="employee-col-salary">
+                    <div class="employee-th-content">
+                        <span>Lương</span>
+                        <span class="sort-icon-both" aria-hidden="true">
+                            <span>&#9650;</span>
+                            <span>&#9660;</span>
+                        </span>
+                    </div>
+                </th>
+                <th class="employee-col-role">
+                    <div class="employee-th-content">
+                        <span>Trạng thái</span>
+                    </div>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Đổ dữ liệu danh sách nhân viên vào đây -->
+            @if (Model != null && Model.Any())
+            {
+				foreach (var employee in Model)
+				{
+                    <tr>
+                        <td>@employee.FullName</td>
+                        <td>@employee.Role</td>
+                        <td>@(employee.Salary?.ToString("N0") ?? "0") VNĐ</td>
+                        <td>@(employee.IsActive == ISActive.Active ? "Hoạt động" : "Ngừng hoạt động")</td>
+                    </tr>
+				}
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" style="text-align: center;">Chưa có dữ liệu nhân viên</td>
+                </tr>
+            }
+           
+        </tbody>
+    </table>
+</div>

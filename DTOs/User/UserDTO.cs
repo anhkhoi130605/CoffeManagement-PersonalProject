@@ -1,3 +1,6 @@
+using CoffeManagement.Migrations;
+using static CoffeManagement.Models.Entities.Enum.UserEnum;
+
 namespace CoffeManagement.DTOs.User
 {
 	public class UserDTO
@@ -9,5 +12,6 @@ namespace CoffeManagement.DTOs.User
 		public string? Role { get; set; }
 		public Decimal? Salary { get; set; }
 		public string? Username { get; set; }
+		public ISActive IsActive { get; set; }
 	}
 }

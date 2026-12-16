@@ -1,0 +1,9 @@
+namespace CoffeManagement.Interfaces.Budget
+{
+	/// <summary>
+	/// Interface xử lý nghiệp vụ 6.10 Quản lý ngân sách (Xem thu chi, thêm chi tiêu).
+	/// </summary>
+	public interface IBudgetService
+	{
+	}
+}

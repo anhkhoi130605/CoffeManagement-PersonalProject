@@ -39,9 +39,14 @@ namespace CoffeManagement.Models.Transactions.Implementations
 			 return await _dbSet.Where(predicate).ToListAsync(cancellationToken);
 		}
 
-		public async Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken = default)
+		public async Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken = default, params Expression<Func<T, object>>[] includes)
 		{
-			return await _dbSet.ToListAsync(cancellationToken);
+			IQueryable<T> query = _dbSet;
+			foreach (var include in includes)
+			{
+				query = query.Include(include);
+			}
+			return await query.ToListAsync(cancellationToken);
 		}
 
 		public async Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default)

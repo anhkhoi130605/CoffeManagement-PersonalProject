@@ -7,9 +7,10 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 		/// <summary>
 		/// Lấy tất cả
 		/// </summary>
+		/// <param name="includes"></param>
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
-		Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken = default);
+		Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken = default, params Expression<Func<T, object>>[] includes);
 
 
 

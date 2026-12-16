@@ -8,7 +8,7 @@ public partial class NhanVien
 {
     public Guid MaNhanVien { get; set; }
 
-    public string HoVaTen { get; set; } = null!;
+    public string? HoVaTen { get; set; } = null!;
 
     public string? DiaChi { get; set; }
 

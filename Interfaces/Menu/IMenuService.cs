@@ -1,0 +1,9 @@
+namespace CoffeManagement.Interfaces.Menu
+{
+	/// <summary>
+	/// Interface xử lý nghiệp vụ 6.8 Quản lý thực đơn (Xem, thêm, sửa, xóa, tìm kiếm món và định lượng thành phần).
+	/// </summary>
+	public interface IMenuService
+	{
+	}
+}

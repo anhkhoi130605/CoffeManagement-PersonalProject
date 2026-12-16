@@ -1,3 +1,4 @@
+using CoffeManagement.Interfaces.Employees;
 using CoffeManagement.Interfaces.Profile;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Transactions.Interfaces;
@@ -17,6 +18,7 @@ namespace CoffeManagement
 			builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 			builder.Services.AddScoped<IUserServices, UserService>();
 			builder.Services.AddScoped<IProfileService, ProfileService>();
+			builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 			// Cấu hình Cookie Authentication cho MVC
 			builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 				.AddCookie(options =>

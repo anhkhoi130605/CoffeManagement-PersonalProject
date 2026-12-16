@@ -26,25 +26,29 @@
                 <nav class="sidebar-menu" aria-label="Menu chức năng">
                     <a asp-controller="Home" asp-action="Index" class="sidebar-item @(activeMenu == "Home" ? "active" : "")">Trang chủ</a>
                     <a asp-controller="Profile" asp-action="Index" class="sidebar-item @(activeMenu == "Profile" ? "active" : "")">Trang cá nhân</a>
-                    <a asp-controller="Employee" asp-action="Index" class="sidebar-item @(activeMenu == "Employee" ? "active" : "")">Quản lý nhân viên</a>
-                    @if (activeMenu == "Employee")
-                    {
-                        <div class="sidebar-submenu">
-                            <a asp-controller="Employee" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "EmployeeList" ? "active" : "")">Xem danh sách nhân viên</a>
-                            <a asp-controller="Employee" asp-action="Create" class="sidebar-subitem @(activeSubMenu == "EmployeeCreate" ? "active" : "")">Thêm nhân viên</a>
-                            <a asp-controller="Employee" asp-action="Edit" class="sidebar-subitem @(activeSubMenu == "EmployeeEdit" ? "active" : "")">Chỉnh sửa nhân viên</a>
-                            <a asp-controller="Employee" asp-action="Delete" class="sidebar-subitem @(activeSubMenu == "EmployeeDelete" ? "active" : "")">Xóa nhân viên</a>
-                            <a asp-controller="Employee" asp-action="Search" class="sidebar-subitem @(activeSubMenu == "EmployeeSearch" ? "active" : "")">Tìm kiếm</a>
-                        </div>
-                    }
                     <a asp-controller="Sales" asp-action="Index" class="sidebar-item @(activeMenu == "Sales" ? "active" : "")">Quản lý bán hàng</a>
-                    <a asp-controller="Equipment" asp-action="Index" class="sidebar-item @(activeMenu == "Equipment" ? "active" : "")">Quản lý trang thiết bị</a>
-                    <a asp-controller="Inventory" asp-action="Index" class="sidebar-item @(activeMenu == "Inventory" ? "active" : "")">Quản lý kho hàng</a>
-                    <a asp-controller="Menu" asp-action="Index" class="sidebar-item @(activeMenu == "Menu" ? "active" : "")">Quản lý thực đơn</a>
-                    <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>
-                    <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>
-                    <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
-                    <a asp-controller="Report" asp-action="Index" class="sidebar-item @(activeMenu == "Report" ? "active" : "")">Thống kê, báo cáo</a>
+                    
+                    @if (User.IsInRole("Quản lý"))
+                        {
+                        <a asp-controller="Employee" asp-action="Index" class="sidebar-item @(activeMenu == "Employee" ? "active" : "")">Quản lý nhân viên</a>
+                            @if (activeMenu == "Employee")
+                            {
+                                <div class="sidebar-submenu">
+                                <a asp-controller="Employee" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "EmployeeList" ? "active" : "")">Xem danh sách nhân viên</a>
+                                <a asp-controller="Employee" asp-action="Create" class="sidebar-subitem @(activeSubMenu == "EmployeeCreate" ? "active" : "")">Thêm nhân viên</a>
+                                <a asp-controller="Employee" asp-action="Edit" class="sidebar-subitem @(activeSubMenu == "EmployeeEdit" ? "active" : "")">Chỉnh sửa nhân viên</a>
+                                <a asp-controller="Employee" asp-action="Delete" class="sidebar-subitem @(activeSubMenu == "EmployeeDelete" ? "active" : "")">Xóa nhân viên</a>
+                                <a asp-controller="Employee" asp-action="Search" class="sidebar-subitem @(activeSubMenu == "EmployeeSearch" ? "active" : "")">Tìm kiếm</a>
+                                </div>
+                            }
+                            <a asp-controller="Equipment" asp-action="Index" class="sidebar-item @(activeMenu == "Equipment" ? "active" : "")">Quản lý trang thiết bị</a>
+                            <a asp-controller="Inventory" asp-action="Index" class="sidebar-item @(activeMenu == "Inventory" ? "active" : "")">Quản lý kho hàng</a>
+                            <a asp-controller="Menu" asp-action="Index" class="sidebar-item @(activeMenu == "Menu" ? "active" : "")">Quản lý thực đơn</a>
+                            <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>
+                            <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>
+                            <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
+                            <a asp-controller="Report" asp-action="Index" class="sidebar-item @(activeMenu == "Report" ? "active" : "")">Thống kê, báo cáo</a>
+                        }
                 </nav>
 
                 <a asp-controller="Home" asp-action="About" class="sidebar-about-btn">Giới thiệu</a>

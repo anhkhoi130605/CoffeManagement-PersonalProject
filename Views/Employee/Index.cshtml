@@ -1,3 +1,5 @@
+@model List<CoffeManagement.DTOs.User.UserDTO>
+@using static CoffeManagement.Models.Entities.Enum.UserEnum
 @{
     ViewData["SectionTitle"] = "Danh sách nhân viên";
     ViewData["ActiveMenu"] = "Employee";
@@ -41,31 +43,25 @@
         </thead>
         <tbody>
             <!-- Đổ dữ liệu danh sách nhân viên vào đây -->
-            <tr>
-                <td>&nbsp;</td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td></td>
-                <td></td>
-            </tr>
+            @if (Model != null && Model.Any())
+            {
+				foreach (var employee in Model)
+				{
+                    <tr>
+                        <td>@employee.FullName</td>
+                        <td>@employee.Role</td>
+                        <td>@(employee.Salary?.ToString("N0") ?? "0") VNĐ</td>
+                        <td>@(employee.IsActive == ISActive.Active ? "Hoạt động" : "Ngừng hoạt động")</td>
+                    </tr>
+				}
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" style="text-align: center;">Chưa có dữ liệu nhân viên</td>
+                </tr>
+            }
+           
         </tbody>
     </table>
 </div>

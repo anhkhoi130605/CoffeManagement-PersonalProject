@@ -22,6 +22,16 @@ namespace CoffeManagement.Controllers
 		{
 			_accountService = accountService;
 		}
+
+
+
+
+
+
+		/// <summary>
+		/// GET Auth/Login
+		/// </summary>
+		/// <returns></returns>
 		[HttpGet]
 		public IActionResult Login()
 		{
@@ -32,6 +42,9 @@ namespace CoffeManagement.Controllers
 			}
 			return View();
 		}
+
+
+
 
 
 
@@ -68,6 +81,11 @@ namespace CoffeManagement.Controllers
 			await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 			return RedirectToAction("Index", "Home");
 		}
+
+
+
+
+
 		/// <summary>
 		/// Post Auth/Logout
 		/// </summary>

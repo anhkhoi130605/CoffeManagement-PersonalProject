@@ -83,3 +83,228 @@
 .employee-col-salary {
     width: 28%;
 }
+
+/* Form Thêm nhân viên */
+.employee-create-form {
+    padding: 12px 10px 8px;
+}
+
+.employee-create-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 36px;
+    max-width: 780px;
+}
+
+.employee-create-fields {
+    flex: 1;
+    min-width: 0;
+    max-width: 520px;
+}
+
+.employee-form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.employee-form-label {
+    width: 130px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.employee-form-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 4px 10px;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.employee-form-input:focus,
+.employee-form-select:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.employee-input-readonly {
+    background-color: #c8c8c8;
+    cursor: default;
+}
+
+.employee-input-readonly:focus {
+    border-color: #555555;
+    box-shadow: none;
+}
+
+.employee-role-salary-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.employee-select-wrapper {
+    position: relative;
+    width: 135px;
+    flex-shrink: 0;
+}
+
+.employee-form-select {
+    width: 100%;
+    height: 32px;
+    padding: 0 30px 0 8px;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    outline: none;
+    cursor: pointer;
+}
+
+.employee-select-arrow {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #d9d9d9;
+    border-left: 1px solid #555555;
+    color: #444444;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.employee-inline-label {
+    white-space: nowrap;
+    font-size: 15px;
+    color: #111111;
+}
+
+.employee-form-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 36px;
+    margin-top: 32px;
+    padding-left: 142px;
+}
+
+.employee-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 96px;
+    height: 32px;
+    padding: 0 18px;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.employee-btn:hover {
+    background-color: #cccccc;
+    color: #111111;
+}
+
+.employee-btn-submit:hover {
+    background-color: #cfe2ff;
+    border-color: #3d8bfd;
+}
+
+.employee-required-note {
+    margin: 44px 0 0 0;
+    font-size: 15px;
+    color: #e05a5a;
+}
+
+/* Khu vực ảnh đại diện bên phải */
+.employee-avatar-section {
+    width: 185px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.employee-avatar-box {
+    width: 185px;
+    height: 160px;
+    border: 1px solid #555555;
+    background-color: #6e6e6e;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.employee-avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.employee-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.employee-avatar-btn {
+    min-width: 120px;
+}
+
+@media (max-width: 900px) {
+    .employee-create-layout {
+        flex-direction: column-reverse;
+        gap: 24px;
+    }
+
+    .employee-create-fields {
+        width: 100%;
+        max-width: none;
+    }
+
+    .employee-form-actions {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    .employee-form-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .employee-form-label {
+        width: auto;
+    }
+
+    .employee-role-salary-group {
+        flex-wrap: wrap;
+    }
+}

@@ -92,14 +92,49 @@
 .employee-create-layout {
     display: flex;
     align-items: flex-start;
-    gap: 36px;
-    max-width: 780px;
+    gap: 48px;
+    max-width: 960px;
 }
 
 .employee-create-fields {
     flex: 1;
     min-width: 0;
-    max-width: 520px;
+    max-width: 660px;
+}
+
+.employee-field-group {
+    margin-bottom: 18px;
+}
+
+.employee-field-group .employee-form-row {
+    margin-bottom: 4px;
+}
+
+.employee-validation-summary {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    color: #b02a37;
+    background-color: #f8d7da;
+    border: 1px solid #f1aeb5;
+    border-radius: 2px;
+    font-size: 14px;
+}
+
+.employee-validation-summary.validation-summary-valid {
+    display: none;
+}
+
+.employee-validation-summary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.employee-field-error {
+    display: block;
+    margin-left: 142px;
+    color: #d93025;
+    font-size: 13px;
 }
 
 .employee-form-row {
@@ -150,12 +185,12 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 
 .employee-select-wrapper {
     position: relative;
-    width: 135px;
+    width: 215px;
     flex-shrink: 0;
 }
 
@@ -241,7 +276,7 @@
 
 /* Khu vực ảnh đại diện bên phải */
 .employee-avatar-section {
-    width: 185px;
+    width: 210px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -250,8 +285,8 @@
 }
 
 .employee-avatar-box {
-    width: 185px;
-    height: 160px;
+    width: 210px;
+    height: 185px;
     border: 1px solid #555555;
     background-color: #6e6e6e;
     display: flex;
@@ -271,6 +306,10 @@
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.employee-avatar-img[hidden] {
+    display: none;
 }
 
 .employee-avatar-btn {
@@ -306,5 +345,9 @@
 
     .employee-role-salary-group {
         flex-wrap: wrap;
+    }
+
+    .employee-field-error {
+        margin-left: 0;
     }
 }

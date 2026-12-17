@@ -18,9 +18,10 @@ public partial class NhanVien
 
     public string MatKhau { get; set; } = null!;
 
-    public string? Anh { get; set; }
+	public string? AvatarUrl { get; set; }
+	public string? AvatarPublicId { get; set; }
 
-    public string? MaChucVu { get; set; }
+	public string? MaChucVu { get; set; }
 
     public DateTime? KhoaDenLuc { get; set; }
     public ISActive IsActive { get; set; }

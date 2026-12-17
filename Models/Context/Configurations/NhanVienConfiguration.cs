@@ -18,10 +18,12 @@ namespace CoffeManagement.Models.Context.Configurations
             entity.ToTable("NhanVien");
 
             entity.HasIndex(e => e.TenDangNhap, "UQ__NhanVien__55F68FC0E87B4353").IsUnique();
+            
 
             entity.Property(e => e.MaNhanVien).HasDefaultValueSql("(newid())");
-            entity.Property(e => e.Anh).HasMaxLength(255);
-            entity.Property(e => e.DiaChi).HasMaxLength(20);
+            entity.Property(e => e.AvatarUrl).HasMaxLength(255);
+			entity.Property(e => e.AvatarPublicId).HasMaxLength(255);
+			entity.Property(e => e.DiaChi).HasMaxLength(255);
             entity.Property(e => e.HoVaTen)
                 .IsRequired()
                 .HasMaxLength(30);

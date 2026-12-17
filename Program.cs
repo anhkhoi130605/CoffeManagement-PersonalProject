@@ -1,6 +1,8 @@
 using CoffeManagement.Interfaces.Employees;
+using CoffeManagement.Interfaces.Photo;
 using CoffeManagement.Interfaces.Profile;
 using CoffeManagement.Interfaces.Users;
+using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
 using CoffeManagement.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -15,10 +17,17 @@ namespace CoffeManagement
 
 			// Add services to the container.
 			builder.Services.AddControllersWithViews();
+			builder.Services.Configure<CloudinarySettings>
+			(
+				builder.Configuration.GetSection("CloudinarySettings")
+			);
 			builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 			builder.Services.AddScoped<IUserServices, UserService>();
 			builder.Services.AddScoped<IProfileService, ProfileService>();
+			builder.Services.AddScoped<IRoleServices, RoleService>();
 			builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+			builder.Services.AddScoped<IPhotoService, PhotoService>();
 			// Cấu hình Cookie Authentication cho MVC
 			builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 				.AddCookie(options =>

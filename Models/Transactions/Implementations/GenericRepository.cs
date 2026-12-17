@@ -51,7 +51,7 @@ namespace CoffeManagement.Models.Transactions.Implementations
 
 		public async Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default)
 		{
-			return await _dbSet.FindAsync(id, cancellationToken);
+			return await _dbSet.FindAsync(new object[] { id }, cancellationToken);
 		}
 
 		public async Task<T?> GetByUserNameAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)

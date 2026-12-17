@@ -14,6 +14,14 @@ public class ProfileController : Controller
 		_profileService = profileService;
 	}
 
+
+
+
+	/// <summary>
+	/// GET Profile/Index
+	/// </summary>
+	/// <param name="cancellationToken"></param>
+	/// <returns></returns>
 	[HttpGet]
 	[Authorize]
 	public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -35,6 +43,13 @@ public class ProfileController : Controller
 
 
 
+
+
+	/// <summary>
+	/// GET Profile/UpdateProfile
+	/// </summary>
+	/// <param name="cancellationToken"></param>
+	/// <returns></returns>
 	[HttpGet]
 	[Authorize]
 	public async Task<IActionResult> UpdateProfile(CancellationToken cancellationToken)
@@ -67,6 +82,14 @@ public class ProfileController : Controller
 
 
 
+
+
+	/// <summary>
+	/// POST Profile/UpdateProfile
+	/// </summary>
+	/// <param name="updateUserDTO"></param>
+	/// <param name="cancellationToken"></param>
+	/// <returns></returns>
 	[HttpPost]
 	[Authorize]
 	[ValidateAntiForgeryToken]

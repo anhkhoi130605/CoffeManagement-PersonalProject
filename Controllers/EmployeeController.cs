@@ -84,7 +84,7 @@ namespace CoffeManagement.Controllers
 			{
 				await _employeeService.AddUser(user, cancellationToken);
 				TempData["SuccessMessage"] = "Thêm nhân viên thành công!";
-				return RedirectToAction("CreateUserView");
+				return RedirectToAction(nameof(Index));
 			}
 			catch (Exception ex)
 			{

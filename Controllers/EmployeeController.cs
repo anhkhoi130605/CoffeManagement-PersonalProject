@@ -94,7 +94,82 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
-		// TODO: Edit (GET/POST - Chỉnh sửa nhân viên)
+		/// <summary>
+		/// Xem form chỉnh sửa nhân viên
+		/// GET Employee/Edit?userName=...
+		/// </summary>
+		/// <param name="userName"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		[HttpGet]
+		[Authorize]
+		public async Task<IActionResult> UpdateUser(string? userName, CancellationToken cancellationToken)
+		{
+			ViewBag.Roles = await _roleServices.GetAllRolesAsync(cancellationToken);
+			ViewBag.Employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
+
+			if (string.IsNullOrWhiteSpace(userName))
+			{
+				return View(new UpdateUserDTO());
+			}
+
+			var user = await _employeeService.GetUserByUserNameAsync(userName, cancellationToken);
+			if (user == null)
+			{
+				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
+				return RedirectToAction(nameof(Index));
+			}
+
+			ViewBag.UserName = userName;
+			return View(user);
+		}
+
+
+
+
+
+		/// <summary>
+		/// Cập nhật thông tin nhân viên
+		/// POST Employee/Edit
+		/// </summary>
+		/// <param name="userId"></param>
+		/// <param name="user"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize]
+		public async Task<IActionResult> UpdateUser([FromQuery] string userName, UpdateUserDTO user, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(userName))
+			{
+				ModelState.AddModelError(string.Empty, "Vui lòng chọn nhân viên cần chỉnh sửa.");
+			}
+
+			if (!ModelState.IsValid)
+			{
+				ViewBag.UserName = userName;
+				ViewBag.Roles = await _roleServices.GetAllRolesAsync(cancellationToken);
+				ViewBag.Employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
+				return View(user);
+			}
+
+			try
+			{
+				await _employeeService.UpdateUser(userName, user, cancellationToken);
+				TempData["SuccessMessage"] = "Cập nhật nhân viên thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (Exception ex)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.UserName = userName;
+				ViewBag.Roles = await _roleServices.GetAllRolesAsync(cancellationToken);
+				ViewBag.Employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
+				return View(user);
+			}
+		}
+
 		// TODO: Delete (GET/POST - Xóa nhân viên)
 		// TODO: Search (Tìm kiếm nhân viên)
 	}

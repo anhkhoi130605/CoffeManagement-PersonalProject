@@ -170,7 +170,85 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
-		// TODO: Delete (GET/POST - Xóa nhân viên)
+		/// <summary>
+		/// Xem trang chọn / xác nhận xóa nhân viên
+		/// GET Employee/Delete?userName=...
+		/// </summary>
+		/// <param name="userName"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		[HttpGet]
+		[Authorize(Roles = "Quản lý")]
+		public async Task<IActionResult> Delete(string? userName, CancellationToken cancellationToken)
+		{
+			var employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
+			ViewBag.Employees = employees;
+
+			if (string.IsNullOrWhiteSpace(userName))
+			{
+				return View(new DeleteUserDTO());
+			}
+
+			var user = await _employeeService.GetUserByUserNameAsync(userName, cancellationToken);
+			if (user == null)
+			{
+				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			ViewBag.UserName = user.Username;
+			var model = new DeleteUserDTO
+			{
+				FullName = user.FullName,
+				Salary = user.Salary,
+				Username = user.Username,
+				IsActive = user.IsActive ?? Models.Entities.Enum.UserEnum.ISActive.Active
+			};
+
+			return View(model);
+		}
+
+
+
+
+
+		/// <summary>
+		/// Xác nhận xóa nhân viên
+		/// POST Employee/Delete
+		/// </summary>
+		/// <param name="userName"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		[HttpPost, ActionName("Delete")]
+		[ValidateAntiForgeryToken]
+		[Authorize(Roles = "Quản lý")]
+		public async Task<IActionResult> DeleteConfirmed(string userName, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(userName))
+			{
+				TempData["ErrorMessage"] = "Vui lòng chọn nhân viên cần xóa.";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			if (string.Equals(userName.Trim(), User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+			{
+				TempData["ErrorMessage"] = "Không thể xóa tài khoản đang đăng nhập!";
+				return RedirectToAction(nameof(Delete), new { userName });
+			}
+
+			try
+			{
+				await _employeeService.DeleteUser(userName, cancellationToken);
+				TempData["SuccessMessage"] = "Xóa nhân viên thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (Exception ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete), new { userName });
+			}
+		}
+
 		// TODO: Search (Tìm kiếm nhân viên)
 	}
 }

@@ -304,5 +304,69 @@ namespace CoffeManagement.Interfaces.Employees
 				RowVersion = existingUser.RowVersion
 			};
 		}
+
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xóa 1 nhân viên
+		/// </summary>
+		/// <param name="userName"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		/// <exception cref="ArgumentException"></exception>
+		/// <exception cref="KeyNotFoundException"></exception>
+		/// <exception cref="InvalidOperationException"></exception>
+		public async Task<DeleteUserDTO> DeleteUser(string userName, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(userName))
+			{
+				throw new ArgumentException("Tên đăng nhập không hợp lệ.", nameof(userName));
+			}
+
+			userName = userName.Trim();
+
+			var user = await _unitOfWork.GenericRepository<NhanVien>()
+				.Query()
+				.Include(x => x.MaChucVuNavigation)
+				.FirstOrDefaultAsync(x => x.TenDangNhap == userName, cancellationToken);
+
+			if (user == null)
+			{
+				throw new KeyNotFoundException("Người dùng không tồn tại.");
+			}
+
+			var avatarPublicId = user.AvatarPublicId;
+			var result = new DeleteUserDTO
+			{
+				FullName = user.HoVaTen,
+				Salary = user.MaChucVuNavigation?.Luong,
+				Username = user.TenDangNhap,
+				IsActive = user.IsActive
+			};
+
+			_unitOfWork.GenericRepository<NhanVien>().Delete(user);
+
+			try
+			{
+				await _unitOfWork.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateException)
+			{
+				throw new InvalidOperationException("Không thể xóa nhân viên này vì đang có dữ liệu liên quan (đơn hàng, thu chi...).");
+			}
+
+			// Dọn ảnh trên Cloudinary sau khi đã xóa thành công khỏi DB
+			if (!string.IsNullOrWhiteSpace(avatarPublicId))
+			{
+				await _photoService.DeleteImageAsync(avatarPublicId);
+			}
+
+			return result;
+		}
 	}
 }

@@ -288,6 +288,37 @@
     border-color: #3d8bfd;
 }
 
+.employee-btn-danger:hover:not(:disabled) {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #842029;
+}
+
+.employee-btn-sm {
+    min-width: 64px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.employee-delete-warning {
+    margin: 12px 0 0 142px;
+    font-size: 14px;
+    color: #b02a37;
+}
+
+.employee-delete-table-wrapper {
+    margin-top: 24px;
+}
+
+.employee-col-action {
+    width: 110px;
+}
+
+.employee-table tbody tr.employee-row-selected {
+    background-color: #cfe2ff;
+}
+
 .employee-required-note {
     margin: 44px 0 0 0;
     font-size: 15px;

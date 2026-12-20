@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 
 namespace CoffeManagement.Models.Transactions.Interfaces
 {
@@ -83,6 +83,15 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 		/// </summary>
 		/// <param name="entity"></param>
 		void Update(T entity);
+
+
+
+		/// <summary>
+		/// Gán OriginalValue cho cột RowVersion để EF Core kiểm tra khóa lạc quan (Optimistic Concurrency)
+		/// </summary>
+		/// <param name="entity"></param>
+		/// <param name="rowVersion"></param>
+		void SetOriginalRowVersion(T entity, byte[] rowVersion);
 
 
 

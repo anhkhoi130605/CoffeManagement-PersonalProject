@@ -610,6 +610,12 @@ namespace CoffeManagement.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("SoDienThoai")
                         .HasMaxLength(20)
                         .IsUnicode(false)

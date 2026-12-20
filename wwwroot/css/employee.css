@@ -84,7 +84,27 @@
     width: 28%;
 }
 
-/* Form Thêm nhân viên */
+/* Form Thêm / Chỉnh sửa nhân viên */
+.employee-selector-form {
+    padding: 8px 10px 14px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #b8cde0;
+    max-width: 960px;
+}
+
+.employee-selector-row {
+    margin-bottom: 0;
+}
+
+.employee-selector-wrapper {
+    width: 340px;
+}
+
+.employee-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .employee-create-form {
     padding: 12px 10px 8px;
 }

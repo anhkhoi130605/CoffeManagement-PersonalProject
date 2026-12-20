@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using CoffeManagement.Models.Context;
 using CoffeManagement.Models.Transactions.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -67,6 +67,11 @@ namespace CoffeManagement.Models.Transactions.Implementations
 		public void Update(T entity)
 		{
 			 _dbSet.Update(entity);
+		}
+
+		public void SetOriginalRowVersion(T entity, byte[] rowVersion)
+		{
+			_context.Entry(entity).Property("RowVersion").OriginalValue = rowVersion;
 		}
 	}
 }

@@ -1,3 +1,4 @@
+using CoffeManagement.Models.Entities;
 using System.Linq.Expressions;
 
 namespace CoffeManagement.Models.Transactions.Interfaces

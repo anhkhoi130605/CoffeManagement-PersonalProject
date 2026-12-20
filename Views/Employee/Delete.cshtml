@@ -1,0 +1,150 @@
+@model CoffeManagement.DTOs.User.DeleteUserDTO
+@using static CoffeManagement.Models.Entities.Enum.UserEnum
+@{
+    ViewData["SectionTitle"] = "Xóa nhân viên";
+    ViewData["ActiveMenu"] = "Employee";
+    ViewData["ActiveSubMenu"] = "EmployeeDelete";
+
+    var employees = ViewBag.Employees as List<CoffeManagement.DTOs.User.UserDTO> ?? new();
+    var selectedUserName = ViewBag.UserName as string ?? Model?.Username ?? string.Empty;
+    var hasSelectedUser = !string.IsNullOrWhiteSpace(selectedUserName);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employee.css" asp-append-version="true" />
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="employee-validation-summary">@TempData["ErrorMessage"]</div>
+}
+
+<!-- Thanh chọn nhân viên cần xóa -->
+<form asp-controller="Employee" asp-action="Delete" method="get" class="employee-selector-form">
+    <div class="employee-form-row employee-selector-row">
+        <label for="selectDeleteEmployee" class="employee-form-label">Chọn nhân viên:</label>
+        <div class="employee-select-wrapper employee-selector-wrapper">
+            <select id="selectDeleteEmployee" name="userName" class="employee-form-select" onchange="this.form.submit()">
+                <option value="">-- Chọn nhân viên cần xóa --</option>
+                @foreach (var emp in employees)
+                {
+                    var isSelected = string.Equals(emp.Username, selectedUserName, StringComparison.OrdinalIgnoreCase);
+                    <option value="@emp.Username" selected="@(isSelected ? "selected" : null)">
+                        @emp.FullName (@emp.Username)
+                    </option>
+                }
+            </select>
+            <span class="employee-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form xác nhận thông tin nhân viên trước khi xóa -->
+<form asp-controller="Employee" asp-action="Delete" method="post" class="employee-create-form" id="employeeDeleteForm">
+    <input type="hidden" name="userName" value="@selectedUserName" />
+
+    <div class="employee-create-fields">
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Họ và tên:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasSelectedUser ? Model?.FullName : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Tên đăng nhập:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasSelectedUser ? Model?.Username : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Lương:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasSelectedUser ? $"{Model?.Salary?.ToString("N0") ?? "0"} VNĐ" : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Trạng thái:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasSelectedUser ? (Model?.IsActive == ISActive.Active ? "Hoạt động" : "Ngừng hoạt động") : "")" readonly />
+            </div>
+        </div>
+
+        @if (hasSelectedUser)
+        {
+            <p class="employee-delete-warning">
+                Bạn có chắc chắn muốn xóa nhân viên <strong>@Model?.FullName</strong> (@Model?.Username) không?
+            </p>
+        }
+
+        <div class="employee-form-actions">
+            <button type="submit" class="employee-btn employee-btn-danger" disabled="@(!hasSelectedUser ? "disabled" : null)">Xóa</button>
+            <a asp-controller="Employee" asp-action="Index" class="employee-btn">Hủy</a>
+        </div>
+    </div>
+</form>
+
+<!-- Danh sách nhân viên để chọn nhanh -->
+<div class="employee-table-wrapper employee-delete-table-wrapper">
+    <table class="employee-table">
+        <thead>
+            <tr>
+                <th class="employee-col-name">Họ tên</th>
+                <th class="employee-col-role">Tên đăng nhập</th>
+                <th class="employee-col-role">Chức vụ</th>
+                <th class="employee-col-salary">Trạng thái</th>
+                <th class="employee-col-action">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (employees.Any())
+            {
+                foreach (var emp in employees)
+                {
+                    var isCurrent = string.Equals(emp.Username, selectedUserName, StringComparison.OrdinalIgnoreCase);
+                    <tr class="@(isCurrent ? "employee-row-selected" : "")">
+                        <td>@emp.FullName</td>
+                        <td>@emp.Username</td>
+                        <td>@emp.Role</td>
+                        <td>@(emp.IsActive == ISActive.Active ? "Hoạt động" : "Ngừng hoạt động")</td>
+                        <td>
+                            <a asp-controller="Employee" asp-action="Delete" asp-route-userName="@emp.Username" class="employee-btn employee-btn-sm">Chọn</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" style="text-align: center;">Chưa có dữ liệu nhân viên</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const deleteForm = document.getElementById('employeeDeleteForm');
+            if (!deleteForm) return;
+
+            deleteForm.addEventListener('submit', function (e) {
+                const userNameInput = deleteForm.querySelector('input[name="userName"]');
+                const userName = userNameInput ? userNameInput.value : '';
+                if (!userName) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn nhân viên cần xóa.');
+                    return;
+                }
+
+                const confirmed = confirm('Bạn có chắc chắn muốn xóa nhân viên "' + userName + '" không?');
+                if (!confirmed) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
+}

@@ -28,9 +28,9 @@ namespace CoffeManagement.Interfaces.Employees
 		/// <returns></returns>
 		public async Task<List<UserDTO>> GetAllUserProfileAsync(CancellationToken cancellationToken)
 		{
-			var user = await _unitOfWork.GenericRepository<NhanVien>()
+			var existinguser = await _unitOfWork.GenericRepository<NhanVien>()
 				.GetAllAsync(cancellationToken, x => x.MaChucVuNavigation!);
-			var dto = user.Select(x => new UserDTO
+			var dto = existinguser.Select(x => new UserDTO
 			{
 				FullName = x.HoVaTen,
 				Address = x.DiaChi,

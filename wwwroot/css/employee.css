@@ -100,6 +100,14 @@
     width: 340px;
 }
 
+.employee-search-input-group {
+    flex: 1;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .employee-btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;

@@ -1,0 +1,192 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.sales-container {
+    width: 100%;
+    max-width: 740px;
+    margin: 14px auto 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Lưới danh sách bàn (4 cột giống mẫu thiết kế) */
+.sales-table-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid #555555;
+    border-left: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.sales-table-cell {
+    min-height: 82px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: inherit;
+    color: #111111;
+    background-color: #eef3ed;
+    border: none;
+    border-right: 1px solid #555555;
+    border-bottom: 1px solid #555555;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sales-table-cell:hover {
+    filter: brightness(0.95);
+}
+
+.sales-table-cell:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+}
+
+/* Màu nền theo trạng thái bàn */
+.sales-table-cell.status-available {
+    background-color: #eef3ed;
+}
+
+.sales-table-cell.status-occupied,
+.sales-table-cell.status-inuse {
+    background-color: #bdbdbd;
+}
+
+.sales-table-cell.status-reserved {
+    background-color: #d6e6fa;
+}
+
+.sales-table-cell.status-cleaning {
+    background-color: #f3ead3;
+}
+
+.sales-table-cell.status-maintenance {
+    background-color: #f2d4d4;
+}
+
+/* Bàn đang được chọn */
+.sales-table-cell.is-selected {
+    background-color: #cfe2ff;
+    box-shadow: inset 0 0 0 2px #2b6cb0;
+}
+
+.sales-table-name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #111111;
+}
+
+.sales-table-status {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #111111;
+}
+
+.sales-empty {
+    grid-column: 1 / -1;
+    padding: 36px 16px;
+    text-align: center;
+    font-size: 15px;
+    color: #444444;
+    background-color: #eef3ed;
+    border-right: 1px solid #555555;
+    border-bottom: 1px solid #555555;
+}
+
+/* Thanh thao tác bên dưới lưới bàn */
+.sales-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sales-action-row {
+    display: grid;
+    width: 100%;
+}
+
+.sales-action-row-top {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.sales-action-row-bottom {
+    grid-template-columns: 1.35fr 1.1fr 0.75fr;
+}
+
+.sales-action-btn {
+    height: 32px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 14px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-left: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.sales-action-btn:first-child {
+    border-left: 1px solid #555555;
+}
+
+.sales-action-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+.sales-action-btn.is-primary {
+    background-color: #8cb4f5;
+}
+
+.sales-action-btn.is-primary:hover {
+    background-color: #74a2f0;
+}
+
+.sales-feedback {
+    min-height: 20px;
+    font-size: 14px;
+    color: #1f4e79;
+    text-align: center;
+}
+
+.sales-feedback.is-warning {
+    color: #b02a37;
+}
+
+@media (max-width: 768px) {
+    .sales-table-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-action-row-top {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sales-action-row-top .sales-action-btn {
+        border-left: 1px solid #555555;
+        margin-top: -1px;
+    }
+
+    .sales-action-row-bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-action-row-bottom .sales-action-btn {
+        border-left: 1px solid #555555;
+        margin-top: -1px;
+    }
+}

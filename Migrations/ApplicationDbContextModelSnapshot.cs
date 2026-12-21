@@ -70,11 +70,11 @@ namespace CoffeManagement.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("TrangThaiBan")
+                    b.Property<int>("TrangThaiBan")
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)")
-                        .HasDefaultValue("Trống");
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.HasKey("MaBan")
                         .HasName("PK__Ban__3520ED6C19670D7B");

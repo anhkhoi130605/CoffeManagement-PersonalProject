@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CoffeManagement.Models.Entities.Enum;
+using System;
 using System.Collections.Generic;
 
 namespace CoffeManagement.Models.Entities;
@@ -9,7 +10,7 @@ public partial class Ban
 
     public string? TenBan { get; set; }
 
-    public string? TrangThaiBan { get; set; }
+    public TableEnum TrangThaiBan { get; set; }
 
     public virtual ICollection<DonHang> DonHangs { get; set; } = new List<DonHang>();
 

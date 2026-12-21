@@ -1,3 +1,5 @@
+using CoffeManagement.Interfaces.Sales;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoffeManagement.Controllers
@@ -6,9 +8,32 @@ namespace CoffeManagement.Controllers
 	/// 6.5 Quản lý bán hàng (UC04 - Quản lý và Nhân viên).
 	/// Chức năng: Xem danh sách bàn, xem bàn, chuyển/gộp/tách/hủy/đặt bàn, chọn thực đơn, thanh toán, cài đặt in ấn.
 	/// </summary>
+	[Authorize]
 	public class SalesController : Controller
 	{
-		// TODO: Index (Xem danh sách bàn và trạng thái)
+		private readonly ISalesService _salesService;
+
+		public SalesController(ISalesService salesService)
+		{
+			_salesService = salesService;
+		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xem danh sách bàn
+		/// GET Sales/Index
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Index(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(tables);
+		}
 		// TODO: TableDetail (Xem chi tiết món của bàn)
 		// TODO: TransferTable (GET/POST - Chuyển bàn)
 		// TODO: MergeTable (GET/POST - Gộp bàn)

@@ -1,0 +1,142 @@
+@model CoffeManagement.DTOs.User.UserDTO
+@using static CoffeManagement.Models.Entities.Enum.UserEnum
+@{
+    ViewData["SectionTitle"] = "Tìm kiếm nhân viên";
+    ViewData["ActiveMenu"] = "Employee";
+    ViewData["ActiveSubMenu"] = "EmployeeSearch";
+
+    var employees = ViewBag.Employees as List<CoffeManagement.DTOs.User.UserDTO> ?? new();
+    var searchedUserName = ViewBag.UserName as string ?? Model?.Username ?? string.Empty;
+    var hasResult = !string.IsNullOrWhiteSpace(Model?.Username);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employee.css" asp-append-version="true" />
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="employee-validation-summary">@TempData["ErrorMessage"]</div>
+}
+
+<!-- Thanh tìm kiếm theo tên đăng nhập -->
+<form asp-controller="Employee" asp-action="SearchUser" method="get" class="employee-selector-form">
+    <div class="employee-form-row employee-selector-row">
+        <label for="searchUserName" class="employee-form-label">Tên đăng nhập:</label>
+        <div class="employee-search-input-group">
+            <input id="searchUserName"
+                   name="userName"
+                   type="text"
+                   value="@searchedUserName"
+                   list="employeeUsernameList"
+                   class="employee-form-input"
+                   placeholder="Nhập tên đăng nhập cần tìm..." />
+            <datalist id="employeeUsernameList">
+                @foreach (var emp in employees)
+                {
+                    <option value="@emp.Username">@emp.FullName - @emp.Role</option>
+                }
+            </datalist>
+            <button type="submit" class="employee-btn employee-btn-submit">Tìm kiếm</button>
+            <a asp-controller="Employee" asp-action="SearchUser" class="employee-btn">Làm mới</a>
+        </div>
+    </div>
+</form>
+
+<!-- Kết quả thông tin chi tiết nhân viên -->
+<div class="employee-create-form">
+    <div class="employee-create-fields">
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Họ và tên:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? Model?.FullName : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Tên đăng nhập:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? Model?.Username : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Chức vụ:</label>
+                <div class="employee-role-salary-group">
+                    <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? Model?.Role : "")" readonly />
+                    <label class="employee-inline-label">Lương:</label>
+                    <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? $"{Model?.Salary?.ToString("N0") ?? "0"} VNĐ" : "")" readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Số điện thoại:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? Model?.PhoneNumber : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Địa chỉ:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? Model?.Address : "")" readonly />
+            </div>
+        </div>
+
+        <div class="employee-field-group">
+            <div class="employee-form-row">
+                <label class="employee-form-label">Trạng thái:</label>
+                <input type="text" class="employee-form-input employee-input-readonly" value="@(hasResult ? (Model?.IsActive == ISActive.Active ? "Hoạt động" : "Ngừng hoạt động") : "")" readonly />
+            </div>
+        </div>
+
+        @if (hasResult)
+        {
+            <div class="employee-form-actions">
+                <a asp-controller="Employee" asp-action="UpdateUser" asp-route-userName="@Model!.Username" class="employee-btn employee-btn-submit">Chỉnh sửa</a>
+                <a asp-controller="Employee" asp-action="Delete" asp-route-userName="@Model!.Username" class="employee-btn employee-btn-danger">Xóa</a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Bảng danh sách nhân viên để tra cứu nhanh -->
+<div class="employee-table-wrapper employee-delete-table-wrapper">
+    <table class="employee-table">
+        <thead>
+            <tr>
+                <th class="employee-col-name">Họ tên</th>
+                <th class="employee-col-role">Tên đăng nhập</th>
+                <th class="employee-col-role">Chức vụ</th>
+                <th class="employee-col-salary">Lương</th>
+                <th class="employee-col-action">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (employees.Any())
+            {
+                foreach (var emp in employees)
+                {
+                    var isCurrent = string.Equals(emp.Username, searchedUserName, StringComparison.OrdinalIgnoreCase);
+                    <tr class="@(isCurrent ? "employee-row-selected" : "")">
+                        <td>@emp.FullName</td>
+                        <td>@emp.Username</td>
+                        <td>@emp.Role</td>
+                        <td>@(emp.Salary?.ToString("N0") ?? "0") VNĐ</td>
+                        <td>
+                            <a asp-controller="Employee" asp-action="SearchUser" asp-route-userName="@emp.Username" class="employee-btn employee-btn-sm">Xem</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" style="text-align: center;">Chưa có dữ liệu nhân viên</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -38,7 +38,7 @@ namespace CoffeManagement.Controllers
 				return RedirectToAction("Login", "Auth");
 			}
 			var listUser = await _employeeService.GetAllUserProfileAsync(cancellationToken);
-			return View(listUser);
+			return View("IndexUserView", listUser);
 		}
 
 
@@ -186,7 +186,7 @@ namespace CoffeManagement.Controllers
 
 			if (string.IsNullOrWhiteSpace(userName))
 			{
-				return View(new DeleteUserDTO());
+				return View("DeleteUserView", new DeleteUserDTO());
 			}
 
 			var user = await _employeeService.GetUserByUserNameAsync(userName, cancellationToken);
@@ -205,7 +205,7 @@ namespace CoffeManagement.Controllers
 				IsActive = user.IsActive ?? Models.Entities.Enum.UserEnum.ISActive.Active
 			};
 
-			return View(model);
+			return View("DeleteUserView", model);
 		}
 
 
@@ -250,5 +250,36 @@ namespace CoffeManagement.Controllers
 		}
 
 		// TODO: Search (Tìm kiếm nhân viên)
+
+
+
+
+
+		[HttpGet]
+		[Authorize(Roles = "Quản lý")]
+		public async Task<IActionResult> SearchUser(string? userName, CancellationToken cancellationToken)
+		{
+			var employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
+			ViewBag.Employees = employees;
+
+			if (string.IsNullOrWhiteSpace(userName))
+			{
+				return View("SearchUserView", new UserDTO());
+			}
+
+			userName = userName.Trim();
+			// employees đã Include sẵn ChucVu nên có đủ Role (TenChucVu) và Salary (Luong)
+			var user = employees.FirstOrDefault(x =>
+				string.Equals(x.Username, userName, StringComparison.OrdinalIgnoreCase));
+
+			if (user == null)
+			{
+				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
+				return RedirectToAction(nameof(SearchUser));
+			}
+
+			ViewBag.UserName = user.Username;
+			return View("SearchUserView", user); // user đã là UserDTO có đủ FullName, Role, Salary, IsActive...
+		}
 	}
 }

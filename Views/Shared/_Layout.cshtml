@@ -34,11 +34,11 @@
                             @if (activeMenu == "Employee")
                             {
                                 <div class="sidebar-submenu">
-                                <a asp-controller="Employee" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "EmployeeList" ? "active" : "")">Xem danh sách nhân viên</a>
+                                <a asp-controller="Employee" asp-action="IndexUserView" class="sidebar-subitem @(activeSubMenu == "EmployeeList" ? "active" : "")">Xem danh sách nhân viên</a>
                                 <a asp-controller="Employee" asp-action="CreateUserView" class="sidebar-subitem @(activeSubMenu == "EmployeeCreate" ? "active" : "")">Thêm nhân viên</a>
                                 <a asp-controller="Employee" asp-action="UpdateUser" class="sidebar-subitem @(activeSubMenu == "EmployeeEdit" ? "active" : "")">Chỉnh sửa nhân viên</a>
-                                <a asp-controller="Employee" asp-action="Delete" class="sidebar-subitem @(activeSubMenu == "EmployeeDelete" ? "active" : "")">Xóa nhân viên</a>
-                                <a asp-controller="Employee" asp-action="Search" class="sidebar-subitem @(activeSubMenu == "EmployeeSearch" ? "active" : "")">Tìm kiếm</a>
+                                <a asp-controller="Employee" asp-action="DeleteUserView" class="sidebar-subitem @(activeSubMenu == "EmployeeDelete" ? "active" : "")">Xóa nhân viên</a>
+                                <a asp-controller="Employee" asp-action="SearchUser" class="sidebar-subitem @(activeSubMenu == "EmployeeSearch" ? "active" : "")">Tìm kiếm</a>
                                 </div>
                             }
                             <a asp-controller="Equipment" asp-action="Index" class="sidebar-item @(activeMenu == "Equipment" ? "active" : "")">Quản lý trang thiết bị</a>

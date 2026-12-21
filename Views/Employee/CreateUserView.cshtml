@@ -146,15 +146,18 @@
             cancelBtn.addEventListener('click', function () {
                 // Xóa tất cả input (bỏ qua type="hidden" để không xóa AntiForgeryToken của ASP.NET)
                 form.querySelectorAll('input:not([type="hidden"])').forEach(input => {
-                    input.value = '';
-                    input.classList.remove('input-validation-error');
+                    if (input instanceof HTMLInputElement) {
+                        input.value = '';
+                        input.classList.remove('input-validation-error');
+                    }
                 });
 
                 // Reset dropdown chức vụ về mặc định
-                form.querySelectorAll('input').forEach(input => {
-                    if (input.type === 'hidden') return;
-                    input.value = '';
-                    input.classList.remove('input-validation-error');
+                form.querySelectorAll('select').forEach(select => {
+                    if (select instanceof HTMLSelectElement) {
+                        select.selectedIndex = 0;
+                        select.classList.remove('input-validation-error');
+                    }
                 });
                 // Reset ảnh đại diện preview về icon mặc định
                 const avatarPreview = document.getElementById('employeeAvatarPreview');

@@ -30,6 +30,7 @@
     gap: 3px;
     font-family: inherit;
     color: #111111;
+    text-decoration: none;
     background-color: #eef3ed;
     border: none;
     border-right: 1px solid #555555;
@@ -167,7 +168,167 @@
     color: #b02a37;
 }
 
+/* Cửa sổ popup Xem thông tin bàn đè lên lưới bàn */
+.sales-stage {
+    position: relative;
+    width: 100%;
+    min-height: 520px;
+}
+
+.sales-backdrop-grid {
+    pointer-events: none;
+    user-select: none;
+}
+
+.sales-detail-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10;
+}
+
+.sales-detail-dialog {
+    width: 100%;
+    max-width: 540px;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.sales-detail-header {
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #111111;
+    border-bottom: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.sales-detail-body {
+    padding: 28px 46px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.detail-groupbox {
+    margin: 0;
+    padding: 12px 18px 16px;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.detail-groupbox legend {
+    width: auto;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 15px;
+    font-weight: 400;
+    color: #111111;
+    background-color: #ffffff;
+}
+
+.detail-items-scroll {
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.detail-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.detail-items-table th,
+.detail-items-table td {
+    padding: 5px 10px;
+    font-size: 15px;
+    color: #111111;
+    vertical-align: middle;
+}
+
+.detail-items-table thead th {
+    font-weight: 400;
+    border-bottom: 1px solid #555555;
+}
+
+.detail-items-table .col-dish {
+    width: 72%;
+    text-align: left;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table thead .col-dish {
+    text-align: center;
+}
+
+.detail-items-table .col-qty {
+    width: 28%;
+    text-align: center;
+}
+
+.detail-empty-text {
+    margin: 6px 0;
+    font-size: 14px;
+    color: #555555;
+    text-align: center;
+}
+
+.detail-reservation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 36px;
+    justify-content: center;
+}
+
+.detail-reservation-item {
+    font-size: 15px;
+    color: #111111;
+    line-height: 1.4;
+}
+
+.detail-reservation-empty {
+    font-size: 14px;
+    color: #555555;
+}
+
+.detail-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 2px;
+}
+
+.detail-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 96px;
+    height: 30px;
+    padding: 0 20px;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.detail-close-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
 @media (max-width: 768px) {
+    .sales-detail-body {
+        padding: 18px 16px 20px;
+    }
     .sales-table-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }

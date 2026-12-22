@@ -34,7 +34,35 @@ namespace CoffeManagement.Controllers
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
 			return View(tables);
 		}
-		// TODO: TableDetail (Xem chi tiết món của bàn)
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xem chi tiết thông tin bàn (các món đã gọi và thông tin đặt trước)
+		/// GET Sales/TableDetail?tableId=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> TableDetail(string tableId, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(tableId))
+			{
+				return RedirectToAction(nameof(Index));
+			}
+
+			var table = await _salesService.GetTableByIdAsync(tableId, cancellationToken);
+			if (table == null)
+			{
+				return RedirectToAction(nameof(Index));
+			}
+
+			ViewBag.AllTables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(table);
+		}
+
 		// TODO: TransferTable (GET/POST - Chuyển bàn)
 		// TODO: MergeTable (GET/POST - Gộp bàn)
 		// TODO: SplitTable (GET/POST - Tách bàn)

@@ -8,5 +8,6 @@ namespace CoffeManagement.Interfaces.Sales
 	public interface ISalesService
 	{
 		Task<List<TableDTO>> GetAllTablesAsync(CancellationToken cancellationToken = default);
+		Task<TableDTO?> GetTableByIdAsync(string tableId, CancellationToken cancellationToken = default);
 	}
 }

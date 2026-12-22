@@ -18,7 +18,7 @@
                 var statusText = table.Status.GetDisplayName().ToLower();
                 var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
 
-                <button type="button"
+                <a asp-controller="Sales" asp-action="TableDetail" asp-route-tableId="@table.Id" type="button"
                         class="sales-table-cell @statusClass"
                         data-table-id="@table.Id"
                         data-table-name="@table.Name"
@@ -26,7 +26,7 @@
                         aria-pressed="false">
                     <span class="sales-table-name">@table.Name</span>
                     <span class="sales-table-status">&lt;@statusText&gt;</span>
-                </button>
+                </a>
             }
         }
         else

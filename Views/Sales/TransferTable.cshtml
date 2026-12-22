@@ -1,39 +1,244 @@
 @model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
 @using CoffeManagement.Models.Entities.Enum
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
     ViewData["ActiveSalesTab"] = "TransferTable";
+
+    var selectedFromTable = ViewBag.SelectedFromTable as TableDTO;
+    var availableTables = (Model ?? new List<TableDTO>())
+        .Where(t => t.Status == TableEnum.Available && t.Id != selectedFromTable?.Id)
+        .ToList();
+
+    var displayFromTableName = selectedFromTable != null && !string.IsNullOrWhiteSpace(selectedFromTable.Name)
+        ? char.ToLower(selectedFromTable.Name[0]) + selectedFromTable.Name[1..]
+        : selectedFromTable?.Id;
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
 }
 
-<div class="sales-container">
-    <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Chuyển bàn">
-        @if (Model != null && Model.Any())
-        {
-            foreach (var table in Model)
-            {
-                var statusText = table.Status.GetDisplayName().ToLower();
-                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+<div class="sales-stage">
+    <div class="sales-container @(selectedFromTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedFromTable != null ? "true" : "false")">
 
-                <button type="button"
-                        class="sales-table-cell @statusClass"
-                        data-table-id="@table.Id"
-                        data-table-name="@table.Name"
-                        data-table-status="@statusText">
-                    <span class="sales-table-name">@table.Name</span>
-                    <span class="sales-table-status">&lt;@statusText&gt;</span>
-                </button>
-            }
-        }
-        else
+        @if (!string.IsNullOrWhiteSpace(successMessage))
         {
-            <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
         }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedFromTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Chuyển bàn">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var table in Model)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedFromTable != null && table.Id == selectedFromTable.Id ? "is-selected" : "";
+                    var canTransferFrom = table.Status == TableEnum.Occupied || table.Status == TableEnum.InUse;
+
+                    if (canTransferFrom)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="TransferTable"
+                           asp-route-fromTableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-transfer-source"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="transferFeedback" class="sales-feedback" aria-live="polite">
+            Chọn một bàn đang có khách hoặc đang dùng để chuyển sang bàn trống.
+        </div>
     </div>
 
-    @await Html.PartialAsync("_SalesActionBar")
+    @if (selectedFromTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="transferDialogTitle">
+                <div class="sales-detail-header" id="transferDialogTitle">
+                    Chuyển @displayFromTableName
+                </div>
+
+                <div class="sales-detail-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="TransferTable"
+                          method="post"
+                          class="transfer-form"
+                          id="transferTableForm">
+                        <input type="hidden" name="fromTableId" value="@selectedFromTable.Id" />
+                        <input type="hidden" name="fromRowVersion" value="@selectedFromTable.RowVersionBase64" />
+                        <input type="hidden" name="toRowVersion" id="toRowVersionInput" value="" />
+
+                        <div class="transfer-row">
+                            <label class="transfer-label" for="fromTableDisplay">Bàn hiện tại:</label>
+                            <input type="text"
+                                   id="fromTableDisplay"
+                                   class="transfer-input"
+                                   value="@selectedFromTable.Name (@selectedFromTable.Status.GetDisplayName().ToLower())"
+                                   readonly />
+                        </div>
+
+                        <div class="transfer-row">
+                            <label class="transfer-label" for="toTableSelect">Chuyển sang bàn:</label>
+                            <select name="toTableId"
+                                    id="toTableSelect"
+                                    class="transfer-select"
+                                    @(availableTables.Any() ? "" : "disabled")
+                                    required>
+                                @if (availableTables.Any())
+                                {
+                                    foreach (var target in availableTables)
+                                    {
+                                        <option value="@target.Id" data-rowversion="@target.RowVersionBase64">@target.Name (trống)</option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="">-- Không còn bàn trống --</option>
+                                }
+                            </select>
+                        </div>
+
+                        <fieldset class="detail-groupbox">
+                            <legend>Các món sẽ được chuyển</legend>
+                            <div class="detail-items-scroll">
+                                @if (selectedFromTable.OrderedItems != null && selectedFromTable.OrderedItems.Any())
+                                {
+                                    <table class="detail-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-dish">Tên món</th>
+                                                <th class="col-qty">SL</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in selectedFromTable.OrderedItems)
+                                            {
+                                                <tr>
+                                                    <td class="col-dish">@item.DishName</td>
+                                                    <td class="col-qty">@item.Quantity</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <p class="detail-empty-text">Bàn này chưa có món nào được gọi.</p>
+                                }
+                            </div>
+                        </fieldset>
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-submit-btn"
+                                    id="confirmTransferBtn"
+                                    @(availableTables.Any() ? "" : "disabled")>
+                                Chuyển bàn
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="TransferTable"
+                               class="detail-close-btn"
+                               id="closeTransferDialogBtn">
+                                Đóng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("transferFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-transfer-source");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}>. Chỉ có thể chuyển từ bàn đang có khách hoặc đang dùng.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const toSelect = document.getElementById("toTableSelect");
+            const toRowVersionInput = document.getElementById("toRowVersionInput");
+
+            function syncToRowVersion() {
+                if (!toSelect || !toRowVersionInput) return;
+                const selectedOption = toSelect.options[toSelect.selectedIndex];
+                toRowVersionInput.value = selectedOption ? (selectedOption.dataset.rowversion || "") : "";
+            }
+
+            if (toSelect) {
+                syncToRowVersion();
+                toSelect.addEventListener("change", syncToRowVersion);
+            }
+
+            const transferForm = document.getElementById("transferTableForm");
+            const confirmBtn = document.getElementById("confirmTransferBtn");
+
+            if (transferForm && confirmBtn) {
+                transferForm.addEventListener("submit", function () {
+                    syncToRowVersion();
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang chuyển...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeTransferDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

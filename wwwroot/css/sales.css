@@ -325,9 +325,118 @@
     color: #111111;
 }
 
+/* Thông báo thành công / lỗi cho các tab bán hàng */
+.sales-alert {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+.sales-alert-success {
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+    color: #0f5132;
+}
+
+.sales-alert-error {
+    background-color: #f8d7da;
+    border-color: #f1aeb5;
+    color: #842029;
+}
+
+/* Form popup Chuyển bàn */
+.transfer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.transfer-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.transfer-label {
+    width: 135px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.transfer-input,
+.transfer-select {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.transfer-input[readonly] {
+    background-color: #e9ecef;
+    cursor: default;
+}
+
+.transfer-select:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.transfer-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding-top: 6px;
+}
+
+.detail-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 112px;
+    height: 30px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #8cb4f5;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.detail-submit-btn:hover:not(:disabled) {
+    background-color: #74a2f0;
+}
+
+.detail-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
     .sales-detail-body {
         padding: 18px 16px 20px;
+    }
+
+    .transfer-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .transfer-label {
+        width: auto;
     }
     .sales-table-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

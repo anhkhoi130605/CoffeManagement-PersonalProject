@@ -1,6 +1,7 @@
-﻿using CoffeManagement.Models.Entities.Enum;
+using CoffeManagement.Models.Entities.Enum;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace CoffeManagement.Models.Entities;
 
@@ -11,6 +12,9 @@ public partial class Ban
     public string? TenBan { get; set; }
 
     public TableEnum TrangThaiBan { get; set; }
+
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     public virtual ICollection<DonHang> DonHangs { get; set; } = new List<DonHang>();
 

@@ -1,0 +1,353 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.sales-container {
+    width: 100%;
+    max-width: 740px;
+    margin: 14px auto 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Lưới danh sách bàn (4 cột giống mẫu thiết kế) */
+.sales-table-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid #555555;
+    border-left: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.sales-table-cell {
+    min-height: 82px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: inherit;
+    color: #111111;
+    text-decoration: none;
+    background-color: #eef3ed;
+    border: none;
+    border-right: 1px solid #555555;
+    border-bottom: 1px solid #555555;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sales-table-cell:hover {
+    filter: brightness(0.95);
+}
+
+.sales-table-cell:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+}
+
+/* Màu nền theo trạng thái bàn */
+.sales-table-cell.status-available {
+    background-color: #eef3ed;
+}
+
+.sales-table-cell.status-occupied,
+.sales-table-cell.status-inuse {
+    background-color: #bdbdbd;
+}
+
+.sales-table-cell.status-reserved {
+    background-color: #d6e6fa;
+}
+
+.sales-table-cell.status-cleaning {
+    background-color: #f3ead3;
+}
+
+.sales-table-cell.status-maintenance {
+    background-color: #f2d4d4;
+}
+
+/* Bàn đang được chọn */
+.sales-table-cell.is-selected {
+    background-color: #cfe2ff;
+    box-shadow: inset 0 0 0 2px #2b6cb0;
+}
+
+.sales-table-name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #111111;
+}
+
+.sales-table-status {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #111111;
+}
+
+.sales-empty {
+    grid-column: 1 / -1;
+    padding: 36px 16px;
+    text-align: center;
+    font-size: 15px;
+    color: #444444;
+    background-color: #eef3ed;
+    border-right: 1px solid #555555;
+    border-bottom: 1px solid #555555;
+}
+
+/* Thanh thao tác bên dưới lưới bàn */
+.sales-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sales-action-row {
+    display: grid;
+    width: 100%;
+}
+
+.sales-action-row-top {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.sales-action-row-bottom {
+    grid-template-columns: 1.35fr 1.1fr 0.75fr;
+}
+
+.sales-action-btn {
+    height: 32px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 14px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-left: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.sales-action-btn:first-child {
+    border-left: 1px solid #555555;
+}
+
+.sales-action-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+.sales-action-btn.is-primary {
+    background-color: #8cb4f5;
+}
+
+.sales-action-btn.is-primary:hover {
+    background-color: #74a2f0;
+}
+
+.sales-feedback {
+    min-height: 20px;
+    font-size: 14px;
+    color: #1f4e79;
+    text-align: center;
+}
+
+.sales-feedback.is-warning {
+    color: #b02a37;
+}
+
+/* Cửa sổ popup Xem thông tin bàn đè lên lưới bàn */
+.sales-stage {
+    position: relative;
+    width: 100%;
+    min-height: 520px;
+}
+
+.sales-backdrop-grid {
+    pointer-events: none;
+    user-select: none;
+}
+
+.sales-detail-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10;
+}
+
+.sales-detail-dialog {
+    width: 100%;
+    max-width: 540px;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.sales-detail-header {
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #111111;
+    border-bottom: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.sales-detail-body {
+    padding: 28px 46px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.detail-groupbox {
+    margin: 0;
+    padding: 12px 18px 16px;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.detail-groupbox legend {
+    width: auto;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 15px;
+    font-weight: 400;
+    color: #111111;
+    background-color: #ffffff;
+}
+
+.detail-items-scroll {
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.detail-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.detail-items-table th,
+.detail-items-table td {
+    padding: 5px 10px;
+    font-size: 15px;
+    color: #111111;
+    vertical-align: middle;
+}
+
+.detail-items-table thead th {
+    font-weight: 400;
+    border-bottom: 1px solid #555555;
+}
+
+.detail-items-table .col-dish {
+    width: 72%;
+    text-align: left;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table thead .col-dish {
+    text-align: center;
+}
+
+.detail-items-table .col-qty {
+    width: 28%;
+    text-align: center;
+}
+
+.detail-empty-text {
+    margin: 6px 0;
+    font-size: 14px;
+    color: #555555;
+    text-align: center;
+}
+
+.detail-reservation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 36px;
+    justify-content: center;
+}
+
+.detail-reservation-item {
+    font-size: 15px;
+    color: #111111;
+    line-height: 1.4;
+}
+
+.detail-reservation-empty {
+    font-size: 14px;
+    color: #555555;
+}
+
+.detail-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 2px;
+}
+
+.detail-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 96px;
+    height: 30px;
+    padding: 0 20px;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.detail-close-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+@media (max-width: 768px) {
+    .sales-detail-body {
+        padding: 18px 16px 20px;
+    }
+    .sales-table-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-action-row-top {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sales-action-row-top .sales-action-btn {
+        border-left: 1px solid #555555;
+        margin-top: -1px;
+    }
+
+    .sales-action-row-bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-action-row-bottom .sales-action-btn {
+        border-left: 1px solid #555555;
+        margin-top: -1px;
+    }
+}

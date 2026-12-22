@@ -1,0 +1,130 @@
+@model CoffeManagement.DTOs.Sale.TableDTO
+@using CoffeManagement.DTOs.Sale
+@using CoffeManagement.Models.Entities.Enum
+@{
+    ViewData["SectionTitle"] = "Quản lý bán hàng";
+    ViewData["ActiveMenu"] = "Sales";
+
+    var allTables = ViewBag.AllTables as List<TableDTO> ?? new List<TableDTO>();
+    var displayTableName = !string.IsNullOrWhiteSpace(Model.Name)
+        ? char.ToLower(Model.Name[0]) + Model.Name[1..]
+        : Model.Id;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+}
+
+<div class="sales-stage">
+    <!-- Lưới bàn làm nền phía sau giống mẫu thiết kế -->
+    <div class="sales-container sales-backdrop-grid" aria-hidden="true">
+        <div class="sales-table-grid">
+            @foreach (var table in allTables)
+            {
+                var statusText = table.Status.GetDisplayName().ToLower();
+                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                var isSelected = table.Id == Model.Id ? "is-selected" : "";
+
+                <div class="sales-table-cell @statusClass @isSelected">
+                    <span class="sales-table-name">@table.Name</span>
+                    <span class="sales-table-status">&lt;@statusText&gt;</span>
+                </div>
+            }
+        </div>
+
+        <div class="sales-actions">
+            <div class="sales-action-row sales-action-row-top">
+                <span class="sales-action-btn is-primary">Xem bàn</span>
+                <span class="sales-action-btn">Chuyển bàn</span>
+                <span class="sales-action-btn">Tách bàn</span>
+                <span class="sales-action-btn">Gộp bàn</span>
+                <span class="sales-action-btn">Hủy bàn</span>
+                <span class="sales-action-btn">Đặt bàn</span>
+            </div>
+            <div class="sales-action-row sales-action-row-bottom">
+                <span class="sales-action-btn">Chọn thực đơn......</span>
+                <span class="sales-action-btn">Thanh toán.....</span>
+                <span class="sales-action-btn">In ấn.....</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hộp thoại Xem thông tin bàn -->
+    <div class="sales-detail-overlay">
+        <div class="sales-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="tableDetailTitle">
+            <div class="sales-detail-header" id="tableDetailTitle">
+                Xem thông tin @displayTableName
+            </div>
+
+            <div class="sales-detail-body">
+                <fieldset class="detail-groupbox">
+                    <legend>Các món đã gọi</legend>
+                    <div class="detail-items-scroll">
+                        @if (Model.OrderedItems != null && Model.OrderedItems.Any())
+                        {
+                            <table class="detail-items-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-dish">Tên món</th>
+                                        <th class="col-qty">SL</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderedItems)
+                                    {
+                                        <tr>
+                                            <td class="col-dish">@item.DishName</td>
+                                            <td class="col-qty">@item.Quantity</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="detail-empty-text">Chưa có món nào được gọi.</p>
+                        }
+                    </div>
+                </fieldset>
+
+                <fieldset class="detail-groupbox">
+                    <legend>Đặt trước</legend>
+                    <div class="detail-reservation-list">
+                        @if (Model.Reservations != null && Model.Reservations.Any())
+                        {
+                            foreach (var reservation in Model.Reservations)
+                            {
+                                <div class="detail-reservation-item">@reservation.DisplayText</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="detail-reservation-empty">Chưa có thông tin đặt trước.</div>
+                        }
+                    </div>
+                </fieldset>
+
+                <div class="detail-footer">
+                    <a asp-controller="Sales" asp-action="Index" class="detail-close-btn" id="closeTableDetailBtn">
+                        Đóng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeTableDetailBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

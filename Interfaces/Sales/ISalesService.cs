@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Sale;
+
 namespace CoffeManagement.Interfaces.Sales
 {
 	/// <summary>
@@ -5,5 +7,7 @@ namespace CoffeManagement.Interfaces.Sales
 	/// </summary>
 	public interface ISalesService
 	{
+		Task<List<TableDTO>> GetAllTablesAsync(CancellationToken cancellationToken = default);
+		Task<TableDTO?> GetTableByIdAsync(string tableId, CancellationToken cancellationToken = default);
 	}
 }

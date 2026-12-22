@@ -1,0 +1,39 @@
+@model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.Models.Entities.Enum
+@{
+    ViewData["SectionTitle"] = "Quản lý bán hàng";
+    ViewData["ActiveMenu"] = "Sales";
+    ViewData["ActiveSalesTab"] = "CancelTable";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+}
+
+<div class="sales-container">
+    <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Hủy bàn">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var table in Model)
+            {
+                var statusText = table.Status.GetDisplayName().ToLower();
+                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+
+                <button type="button"
+                        class="sales-table-cell @statusClass"
+                        data-table-id="@table.Id"
+                        data-table-name="@table.Name"
+                        data-table-status="@statusText">
+                    <span class="sales-table-name">@table.Name</span>
+                    <span class="sales-table-status">&lt;@statusText&gt;</span>
+                </button>
+            }
+        }
+        else
+        {
+            <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+        }
+    </div>
+
+    @await Html.PartialAsync("_SalesActionBar")
+</div>

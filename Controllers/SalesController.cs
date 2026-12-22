@@ -63,11 +63,61 @@ namespace CoffeManagement.Controllers
 			return View(table);
 		}
 
-		// TODO: TransferTable (GET/POST - Chuyển bàn)
-		// TODO: MergeTable (GET/POST - Gộp bàn)
-		// TODO: SplitTable (GET/POST - Tách bàn)
-		// TODO: CancelTable (POST - Hủy bàn)
-		// TODO: ReserveTable (GET/POST - Đặt bàn)
+		/// <summary>
+		/// Tab Chuyển bàn
+		/// GET Sales/TransferTable
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> TransferTable(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(tables);
+		}
+
+		/// <summary>
+		/// Tab Tách bàn
+		/// GET Sales/SplitTable
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> SplitTable(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(tables);
+		}
+
+		/// <summary>
+		/// Tab Gộp bàn
+		/// GET Sales/MergeTable
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> MergeTable(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(tables);
+		}
+
+		/// <summary>
+		/// Tab Hủy bàn
+		/// GET Sales/CancelTable
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> CancelTable(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(tables);
+		}
+
+		/// <summary>
+		/// Tab Đặt bàn
+		/// GET Sales/ReserveTable
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> ReserveTable(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			return View(tables);
+		}
+
 		// TODO: SelectMenu (GET/POST - Chọn thực đơn cho bàn)
 		// TODO: Checkout (GET/POST - Thanh toán và in hóa đơn)
 		// TODO: PrintSettings (GET/POST - Cài đặt máy in, khổ giấy, giới hạn in)

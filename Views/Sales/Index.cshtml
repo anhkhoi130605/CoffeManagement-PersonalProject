@@ -3,6 +3,7 @@
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
+    ViewData["ActiveSalesTab"] = "Index";
 }
 
 @section Styles {
@@ -18,12 +19,13 @@
                 var statusText = table.Status.GetDisplayName().ToLower();
                 var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
 
-                <a asp-controller="Sales" asp-action="TableDetail" asp-route-tableId="@table.Id" type="button"
-                        class="sales-table-cell @statusClass"
-                        data-table-id="@table.Id"
-                        data-table-name="@table.Name"
-                        data-table-status="@statusText"
-                        aria-pressed="false">
+                <a asp-controller="Sales"
+                   asp-action="TableDetail"
+                   asp-route-tableId="@table.Id"
+                   class="sales-table-cell @statusClass"
+                   data-table-id="@table.Id"
+                   data-table-name="@table.Name"
+                   data-table-status="@statusText">
                     <span class="sales-table-name">@table.Name</span>
                     <span class="sales-table-status">&lt;@statusText&gt;</span>
                 </a>
@@ -35,136 +37,5 @@
         }
     </div>
 
-    <div class="sales-actions">
-        <div class="sales-action-row sales-action-row-top">
-            <button type="button"
-                    class="sales-action-btn is-primary"
-                    data-action="table"
-                    data-url="@Url.Action("TableDetail", "Sales")">
-                Xem bàn
-            </button>
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="table"
-                    data-url="@Url.Action("TransferTable", "Sales")">
-                Chuyển bàn
-            </button>
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="table"
-                    data-url="@Url.Action("SplitTable", "Sales")">
-                Tách bàn
-            </button>
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="table"
-                    data-url="@Url.Action("MergeTable", "Sales")">
-                Gộp bàn
-            </button>
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="cancel"
-                    data-url="@Url.Action("CancelTable", "Sales")">
-                Hủy bàn
-            </button>
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="table"
-                    data-url="@Url.Action("ReserveTable", "Sales")">
-                Đặt bàn
-            </button>
-        </div>
-
-        <div class="sales-action-row sales-action-row-bottom">
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="table"
-                    data-url="@Url.Action("SelectMenu", "Sales")">
-                Chọn thực đơn......
-            </button>
-            <button type="button"
-                    class="sales-action-btn"
-                    data-action="table"
-                    data-url="@Url.Action("Checkout", "Sales")">
-                Thanh toán.....
-            </button>
-            <a class="sales-action-btn"
-               asp-controller="Sales"
-               asp-action="PrintSettings">
-                In ấn.....
-            </a>
-        </div>
-    </div>
-
-    <div id="salesFeedback" class="sales-feedback" aria-live="polite"></div>
-
-    <form id="cancelTableForm" asp-controller="Sales" asp-action="CancelTable" method="post" hidden>
-        <input type="hidden" name="tableId" id="cancelTableId" />
-    </form>
+    @await Html.PartialAsync("_SalesActionBar")
 </div>
-
-@section Scripts {
-    <script>
-        (function () {
-            const cells = document.querySelectorAll(".sales-table-cell");
-            const actionButtons = document.querySelectorAll(".sales-action-btn[data-action]");
-            const feedback = document.getElementById("salesFeedback");
-            const cancelForm = document.getElementById("cancelTableForm");
-            const cancelTableId = document.getElementById("cancelTableId");
-
-            let selectedTable = null;
-
-            function setFeedback(message, isWarning) {
-                if (!feedback) return;
-                feedback.textContent = message || "";
-                feedback.classList.toggle("is-warning", Boolean(isWarning));
-            }
-
-            cells.forEach(function (cell) {
-                cell.addEventListener("click", function () {
-                    cells.forEach(function (item) {
-                        item.classList.remove("is-selected");
-                        item.setAttribute("aria-pressed", "false");
-                    });
-
-                    cell.classList.add("is-selected");
-                    cell.setAttribute("aria-pressed", "true");
-
-                    selectedTable = {
-                        id: cell.dataset.tableId,
-                        name: cell.dataset.tableName,
-                        status: cell.dataset.tableStatus
-                    };
-
-                    setFeedback(`Đang chọn: ${selectedTable.name} (${selectedTable.status})`, false);
-                });
-            });
-
-            actionButtons.forEach(function (button) {
-                button.addEventListener("click", function () {
-                    if (!selectedTable || !selectedTable.id) {
-                        setFeedback("Vui lòng chọn một bàn trước khi thực hiện thao tác.", true);
-                        return;
-                    }
-
-                    const actionType = button.dataset.action;
-                    const targetUrl = button.dataset.url;
-
-                    if (actionType === "cancel") {
-                        if (!confirm(`Bạn có chắc muốn hủy ${selectedTable.name} không?`)) {
-                            return;
-                        }
-                        cancelTableId.value = selectedTable.id;
-                        cancelForm.submit();
-                        return;
-                    }
-
-                    if (targetUrl) {
-                        const separator = targetUrl.includes("?") ? "&" : "?";
-                        window.location.href = `${targetUrl}${separator}tableId=${encodeURIComponent(selectedTable.id)}`;
-                    }
-                });
-            });
-        })();
-    </script>
-}

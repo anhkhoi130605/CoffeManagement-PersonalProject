@@ -1,6 +1,7 @@
 using CoffeManagement.Interfaces.Sales;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CoffeManagement.Controllers
 {
@@ -65,13 +66,61 @@ namespace CoffeManagement.Controllers
 
 		/// <summary>
 		/// Tab Chuyển bàn
-		/// GET Sales/TransferTable
+		/// GET Sales/TransferTable?fromTableId=...
 		/// </summary>
 		[HttpGet]
-		public async Task<IActionResult> TransferTable(CancellationToken cancellationToken)
+		public async Task<IActionResult> TransferTable(string? fromTableId, CancellationToken cancellationToken)
 		{
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(fromTableId))
+			{
+				ViewBag.SelectedFromTable = await _salesService.GetTableByIdAsync(fromTableId, cancellationToken);
+			}
+
 			return View(tables);
+		}
+
+		/// <summary>
+		/// Xử lý chuyển bàn (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG chống gửi trùng)
+		/// POST Sales/TransferTable
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> TransferTable(
+			string fromTableId,
+			string toTableId,
+			byte[]? fromRowVersion,
+			byte[]? toRowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.TransferTableAsync(
+					fromTableId,
+					toTableId,
+					username,
+					fromRowVersion,
+					toRowVersion,
+					cancellationToken);
+
+				var fromName = result?.FromTable?.Name ?? fromTableId;
+				var toName = result?.ToTable?.Name ?? toTableId;
+				TempData["SuccessMessage"] = $"Đã chuyển thành công từ {fromName} sang {toName}.";
+				return RedirectToAction(nameof(TransferTable));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(TransferTable));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(TransferTable), new { fromTableId });
+			}
 		}
 
 		/// <summary>

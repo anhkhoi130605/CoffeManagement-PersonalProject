@@ -66,6 +66,12 @@ namespace CoffeManagement.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("TenBan")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -364,11 +370,10 @@ namespace CoffeManagement.Migrations
                         .HasColumnType("decimal(18, 2)")
                         .HasDefaultValue(0m);
 
-                    b.Property<string>("TrangThai")
+                    b.Property<int>("TrangThai")
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasDefaultValue("Chưa thanh toán");
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.HasKey("MaDonHang")
                         .HasName("PK__DonHang__129584AD1EEF6A2E");

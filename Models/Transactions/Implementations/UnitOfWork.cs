@@ -1,4 +1,4 @@
-﻿using CoffeManagement.Models.Context;
+using CoffeManagement.Models.Context;
 using CoffeManagement.Models.Transactions.Implementations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -9,7 +9,6 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 {
 	public class UnitOfWork : IUnitOfWork
 	{
-		private IDbContextTransaction? _transaction;
 		private readonly ApplicationDbContext _context;
 		private IDbContextTransaction? _currentTransaction;
 		private readonly ConcurrentDictionary<string, object> _repositories = new ConcurrentDictionary<string, object>();
@@ -87,31 +86,40 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 		public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
 		{
 			if (_currentTransaction == null) return;
-			try{
+			try
+			{
 				await _context.SaveChangesAsync(cancellationToken);
 				await _currentTransaction.CommitAsync(cancellationToken);
 			}
-			catch{
+			catch
+			{
 				await RollbackTransactionAsync(cancellationToken);
 				throw;
 			}
-			finally{
-				await _currentTransaction.DisposeAsync();
-				_currentTransaction = null;
+			finally
+			{
+				if (_currentTransaction != null)
+				{
+					await _currentTransaction.DisposeAsync();
+					_currentTransaction = null;
+				}
 			}
 		}
-
-		
 
 		public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
 		{
 			if (_currentTransaction == null) return;
-			try{
-				_currentTransaction.RollbackAsync(cancellationToken);
+			try
+			{
+				await _currentTransaction.RollbackAsync(cancellationToken);
 			}
-			finally{
-				await _currentTransaction.DisposeAsync();
-				_currentTransaction = null;
+			finally
+			{
+				if (_currentTransaction != null)
+				{
+					await _currentTransaction.DisposeAsync();
+					_currentTransaction = null;
+				}
 			}
 		}
 

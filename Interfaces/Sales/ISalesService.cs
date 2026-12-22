@@ -9,5 +9,12 @@ namespace CoffeManagement.Interfaces.Sales
 	{
 		Task<List<TableDTO>> GetAllTablesAsync(CancellationToken cancellationToken = default);
 		Task<TableDTO?> GetTableByIdAsync(string tableId, CancellationToken cancellationToken = default);
+		Task<TransferTableDTO?> TransferTableAsync(
+			string fromTableId,
+			string toTableId,
+			string? username = null,
+			byte[]? fromRowVersion = null,
+			byte[]? toRowVersion = null,
+			CancellationToken cancellationToken = default);
 	}
 }

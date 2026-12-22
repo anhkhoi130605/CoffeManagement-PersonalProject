@@ -1,39 +1,296 @@
 @model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
 @using CoffeManagement.Models.Entities.Enum
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
     ViewData["ActiveSalesTab"] = "MergeTable";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var selectedTable = ViewBag.SelectedTable as TableDTO;
+
+    // Bàn nguồn hợp lệ: đang có khách hoặc đang dùng
+    var sourceCandidateTables = allTables
+        .Where(t => t.Status == TableEnum.Occupied || t.Status == TableEnum.InUse)
+        .ToList();
+
+    // Bàn đích hợp lệ: đang có khách, đang dùng hoặc bàn trống
+    var targetCandidateTables = allTables
+        .Where(t => t.Status == TableEnum.Occupied
+            || t.Status == TableEnum.InUse
+            || t.Status == TableEnum.Available)
+        .ToList();
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
 }
 
-<div class="sales-container">
-    <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Gộp bàn">
-        @if (Model != null && Model.Any())
-        {
-            foreach (var table in Model)
-            {
-                var statusText = table.Status.GetDisplayName().ToLower();
-                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+<div class="sales-stage">
+    <div class="sales-container @(selectedTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedTable != null ? "true" : "false")">
 
-                <button type="button"
-                        class="sales-table-cell @statusClass"
-                        data-table-id="@table.Id"
-                        data-table-name="@table.Name"
-                        data-table-status="@statusText">
-                    <span class="sales-table-name">@table.Name</span>
-                    <span class="sales-table-status">&lt;@statusText&gt;</span>
-                </button>
-            }
-        }
-        else
+        @if (!string.IsNullOrWhiteSpace(successMessage))
         {
-            <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
         }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Gộp bàn">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedTable != null && table.Id == selectedTable.Id ? "is-selected" : "";
+                    var canOpenMerge = table.Status == TableEnum.Occupied
+                        || table.Status == TableEnum.InUse
+                        || table.Status == TableEnum.Available;
+
+                    if (canOpenMerge)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="MergeTable"
+                           asp-route-selectedTableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-merge-table"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="mergeFeedback" class="sales-feedback" aria-live="polite">
+            Chọn bàn đích (đang có khách, đang dùng hoặc trống) để gộp các bàn khác vào.
+        </div>
     </div>
 
-    @await Html.PartialAsync("_SalesActionBar")
+    @if (selectedTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="mergeDialogTitle">
+                <div class="sales-detail-header" id="mergeDialogTitle">
+                    Gộp bàn
+                </div>
+
+                <div class="sales-detail-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="MergeTable"
+                          method="post"
+                          class="transfer-form"
+                          id="mergeTableForm">
+                        <input type="hidden" name="toRowVersion" id="mergeToRowVersionInput" value="" />
+
+                        <div class="transfer-row">
+                            <label class="transfer-label" for="mergeToTableSelect">Gộp vào bàn đích:</label>
+                            <select name="toTableId"
+                                    id="mergeToTableSelect"
+                                    class="transfer-select"
+                                    @(targetCandidateTables.Any() ? "" : "disabled")
+                                    required>
+                                @if (targetCandidateTables.Any())
+                                {
+                                    foreach (var target in targetCandidateTables)
+                                    {
+                                        var targetStatus = target.Status.GetDisplayName().ToLower();
+                                        <option value="@target.Id"
+                                                data-rowversion="@target.RowVersionBase64"
+                                                selected="@(target.Id == selectedTable.Id ? "selected" : null)">
+                                            @target.Name (@targetStatus)
+                                        </option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="">-- Không có bàn đích hợp lệ --</option>
+                                }
+                            </select>
+                        </div>
+
+                        <fieldset class="detail-groupbox">
+                            <legend>Chọn các bàn nguồn cần gộp</legend>
+                            @if (sourceCandidateTables.Any())
+                            {
+                                <div class="merge-source-list" id="mergeSourceList">
+                                    @foreach (var src in sourceCandidateTables)
+                                    {
+                                        var srcStatus = src.Status.GetDisplayName().ToLower();
+                                        <label class="merge-source-item" data-source-wrapper="@src.Id">
+                                            <input type="checkbox"
+                                                   name="fromTableIds"
+                                                   value="@src.Id"
+                                                   class="js-merge-source-cb"
+                                                   data-table-id="@src.Id" />
+                                            <span>@src.Name (@srcStatus)</span>
+                                            <input type="hidden"
+                                                   name="fromRowVersions[@src.Id]"
+                                                   value="@src.RowVersionBase64"
+                                                   class="js-merge-source-rv"
+                                                   data-table-id="@src.Id"
+                                                   disabled />
+                                        </label>
+                                    }
+                                </div>
+                                <p class="merge-hint" id="mergeSelectionHint">
+                                    Chọn ít nhất 1 bàn đang có khách hoặc đang dùng để gộp vào bàn đích.
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="detail-empty-text">Hiện không có bàn nào đang có khách hoặc đang dùng để gộp.</p>
+                            }
+                        </fieldset>
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-submit-btn"
+                                    id="confirmMergeBtn"
+                                    disabled>
+                                Gộp bàn
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="MergeTable"
+                               class="detail-close-btn"
+                               id="closeMergeDialogBtn">
+                                Đóng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("mergeFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-merge-table");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}> nên không thể dùng làm bàn đích để gộp.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const toSelect = document.getElementById("mergeToTableSelect");
+            const toRowVersionInput = document.getElementById("mergeToRowVersionInput");
+            const checkboxes = document.querySelectorAll(".js-merge-source-cb");
+            const confirmBtn = document.getElementById("confirmMergeBtn");
+            const hint = document.getElementById("mergeSelectionHint");
+            const mergeForm = document.getElementById("mergeTableForm");
+
+            function syncMergeState() {
+                if (!toSelect) return;
+
+                const selectedOption = toSelect.options[toSelect.selectedIndex];
+                const targetId = toSelect.value || "";
+
+                if (toRowVersionInput) {
+                    toRowVersionInput.value = selectedOption ? (selectedOption.dataset.rowversion || "") : "";
+                }
+
+                let checkedCount = 0;
+
+                checkboxes.forEach(function (cb) {
+                    const tableId = cb.dataset.tableId;
+                    const wrapper = cb.closest(".merge-source-item");
+                    const rvInput = wrapper ? wrapper.querySelector(".js-merge-source-rv") : null;
+                    const isSameAsTarget = tableId && targetId && tableId.toLowerCase() === targetId.toLowerCase();
+
+                    if (isSameAsTarget) {
+                        cb.checked = false;
+                        cb.disabled = true;
+                        if (wrapper) {
+                            wrapper.classList.add("is-disabled");
+                            wrapper.classList.remove("is-checked");
+                        }
+                        if (rvInput) rvInput.disabled = true;
+                    } else {
+                        cb.disabled = false;
+                        if (wrapper) {
+                            wrapper.classList.remove("is-disabled");
+                            wrapper.classList.toggle("is-checked", cb.checked);
+                        }
+                        if (rvInput) rvInput.disabled = !cb.checked;
+                        if (cb.checked) checkedCount++;
+                    }
+                });
+
+                if (confirmBtn) {
+                    confirmBtn.disabled = !targetId || checkedCount === 0;
+                }
+
+                if (hint) {
+                    hint.textContent = checkedCount > 0
+                        ? `Đã chọn ${checkedCount} bàn nguồn để gộp vào ${selectedOption ? selectedOption.textContent.trim() : targetId}.`
+                        : "Chọn ít nhất 1 bàn đang có khách hoặc đang dùng để gộp vào bàn đích.";
+                }
+            }
+
+            if (toSelect) {
+                toSelect.addEventListener("change", syncMergeState);
+                checkboxes.forEach(function (cb) {
+                    cb.addEventListener("change", syncMergeState);
+                });
+                syncMergeState();
+            }
+
+            if (mergeForm && confirmBtn) {
+                mergeForm.addEventListener("submit", function () {
+                    syncMergeState();
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang gộp...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeMergeDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

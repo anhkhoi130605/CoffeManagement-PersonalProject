@@ -64,6 +64,11 @@ namespace CoffeManagement.Controllers
 			return View(table);
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// Tab Chuyển bàn
 		/// GET Sales/TransferTable?fromTableId=...
@@ -80,6 +85,12 @@ namespace CoffeManagement.Controllers
 
 			return View(tables);
 		}
+
+
+
+
+
+
 
 		/// <summary>
 		/// Xử lý chuyển bàn (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG chống gửi trùng)
@@ -123,6 +134,12 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
+
+
+
+
+
+
 		/// <summary>
 		/// Tab Tách bàn
 		/// GET Sales/SplitTable
@@ -134,16 +151,90 @@ namespace CoffeManagement.Controllers
 			return View(tables);
 		}
 
+
+
+
+
+
+
 		/// <summary>
 		/// Tab Gộp bàn
-		/// GET Sales/MergeTable
+		/// GET Sales/MergeTable?selectedTableId=...
 		/// </summary>
 		[HttpGet]
-		public async Task<IActionResult> MergeTable(CancellationToken cancellationToken)
+		public async Task<IActionResult> MergeTable(string? selectedTableId, CancellationToken cancellationToken)
 		{
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(selectedTableId))
+			{
+				ViewBag.SelectedTable = await _salesService.GetTableByIdAsync(selectedTableId, cancellationToken);
+			}
+
 			return View(tables);
 		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xử lý gộp nhiều bàn nguồn vào một bàn đích (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST Sales/MergeTable
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> MergeTable(
+			List<string> fromTableIds,
+			string toTableId,
+			Dictionary<string, byte[]>? fromRowVersions,
+			byte[]? toRowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.MergeTablesAsync(
+					fromTableIds,
+					toTableId,
+					username,
+					fromRowVersions,
+					toRowVersion,
+					cancellationToken);
+
+				var fromNames = result?.FromListTable
+					.Where(t => t != null)
+					.Select(t => t!.Name ?? t.Id)
+					.ToList();
+
+				var fromLabel = fromNames != null && fromNames.Any()
+					? string.Join(", ", fromNames)
+					: string.Join(", ", fromTableIds ?? new List<string>());
+				var toName = result?.ToTable?.Name ?? toTableId;
+
+				TempData["SuccessMessage"] = $"Đã gộp thành công {fromLabel} vào {toName}.";
+				return RedirectToAction(nameof(MergeTable));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(MergeTable));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(MergeTable));
+			}
+		}
+
+
+
+
+
+
 
 		/// <summary>
 		/// Tab Hủy bàn
@@ -155,6 +246,12 @@ namespace CoffeManagement.Controllers
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
 			return View(tables);
 		}
+
+
+
+
+
+
 
 		/// <summary>
 		/// Tab Đặt bàn

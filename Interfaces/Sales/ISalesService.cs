@@ -16,5 +16,12 @@ namespace CoffeManagement.Interfaces.Sales
 			byte[]? fromRowVersion = null,
 			byte[]? toRowVersion = null,
 			CancellationToken cancellationToken = default);
+		Task<MergeTableDTO?> MergeTablesAsync(
+			List<string> fromTableIds,
+			string toTableId,
+			string? username = null,
+			Dictionary<string, byte[]>? fromRowVersions = null,
+			byte[]? toRowVersion = null,
+			CancellationToken cancellationToken = default);
 	}
 }

@@ -1,0 +1,68 @@
+@{
+    var activeTab = ViewData["ActiveSalesTab"]?.ToString() ?? "Index";
+}
+
+<div class="sales-actions">
+    <div class="sales-action-row sales-action-row-top" role="tablist" aria-label="Chức năng quản lý bàn">
+        <a asp-controller="Sales"
+           asp-action="Index"
+           role="tab"
+           aria-selected="@(activeTab == "Index" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "Index" ? "is-primary" : "")">
+            Xem bàn
+        </a>
+        <a asp-controller="Sales"
+           asp-action="TransferTable"
+           role="tab"
+           aria-selected="@(activeTab == "TransferTable" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "TransferTable" ? "is-primary" : "")">
+            Chuyển bàn
+        </a>
+        <a asp-controller="Sales"
+           asp-action="SplitTable"
+           role="tab"
+           aria-selected="@(activeTab == "SplitTable" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "SplitTable" ? "is-primary" : "")">
+            Tách bàn
+        </a>
+        <a asp-controller="Sales"
+           asp-action="MergeTable"
+           role="tab"
+           aria-selected="@(activeTab == "MergeTable" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "MergeTable" ? "is-primary" : "")">
+            Gộp bàn
+        </a>
+        <a asp-controller="Sales"
+           asp-action="CancelTable"
+           role="tab"
+           aria-selected="@(activeTab == "CancelTable" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "CancelTable" ? "is-primary" : "")">
+            Hủy bàn
+        </a>
+        <a asp-controller="Sales"
+           asp-action="ReserveTable"
+           role="tab"
+           aria-selected="@(activeTab == "ReserveTable" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "ReserveTable" ? "is-primary" : "")">
+            Đặt bàn
+        </a>
+    </div>
+
+    <div class="sales-action-row sales-action-row-bottom">
+        <a asp-controller="Sales"
+           asp-action="SelectMenu"
+           class="sales-action-btn">
+            Chọn thực đơn......
+        </a>
+        <a asp-controller="Sales"
+           asp-action="Checkout"
+           class="sales-action-btn">
+            Thanh toán.....
+        </a>
+        <a asp-controller="Sales"
+           asp-action="PrintSettings"
+           class="sales-action-btn">
+            In ấn.....
+        </a>
+    </div>
+</div>

@@ -4,6 +4,7 @@
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
+    ViewData["ActiveSalesTab"] = "Index";
 
     var allTables = ViewBag.AllTables as List<TableDTO> ?? new List<TableDTO>();
     var displayTableName = !string.IsNullOrWhiteSpace(Model.Name)
@@ -32,21 +33,7 @@
             }
         </div>
 
-        <div class="sales-actions">
-            <div class="sales-action-row sales-action-row-top">
-                <span class="sales-action-btn is-primary">Xem bàn</span>
-                <span class="sales-action-btn">Chuyển bàn</span>
-                <span class="sales-action-btn">Tách bàn</span>
-                <span class="sales-action-btn">Gộp bàn</span>
-                <span class="sales-action-btn">Hủy bàn</span>
-                <span class="sales-action-btn">Đặt bàn</span>
-            </div>
-            <div class="sales-action-row sales-action-row-bottom">
-                <span class="sales-action-btn">Chọn thực đơn......</span>
-                <span class="sales-action-btn">Thanh toán.....</span>
-                <span class="sales-action-btn">In ấn.....</span>
-            </div>
-        </div>
+        @await Html.PartialAsync("_SalesActionBar")
     </div>
 
     <!-- Hộp thoại Xem thông tin bàn -->

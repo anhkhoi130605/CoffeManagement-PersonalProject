@@ -4,6 +4,7 @@ using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Entities.Enum;
 using CoffeManagement.Models.Transactions.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace CoffeManagement.Services
 {
@@ -108,6 +109,7 @@ namespace CoffeManagement.Services
 			}
 
 			var toTable = await _unitOfWork.GenericRepository<Ban>()
+
 				.Query()
 				.Include(t => t.ThongTinDatBans)
 				.Include(t => t.DonHangs.Where(dh => dh.TrangThai == OrderEnum.Unpaid))
@@ -406,6 +408,85 @@ namespace CoffeManagement.Services
 				ToTable = MapToTableDTO(toTable, allMergedOrders),
 				EmployeeId = employeeId?.ToString()
 			};
+		}
+
+
+
+
+
+
+		/// <summary>
+		/// Tách món ăn từ bàn này sang bàn khác
+		/// </summary>
+		/// <param name="fromTableId"></param>
+		/// <param name="toTableId"></param>
+		/// <param name="username"></param>
+		/// <param name="fromRowVersion"></param>
+		/// <param name="toRowVersion"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		/// <exception cref="NotImplementedException"></exception>
+		public async Task<SplitTableDTO?> SplitTableAsync(string fromTableId, string toTableId, string? username = null, byte[]? fromRowVersion = null, byte[]? toRowVersion = null, CancellationToken cancellationToken = default)
+		{
+			toTableId = toTableId.Trim();
+			fromTableId = fromTableId.Trim();
+
+			// 1. Validate đầu vào
+			if (string.IsNullOrWhiteSpace(fromTableId) || string.IsNullOrWhiteSpace(toTableId))
+			{
+				throw new ArgumentException("Vui lòng chọn đầy đủ bàn nguồn và bàn đích.");
+			}
+
+			if (string.Equals(fromTableId, toTableId, StringComparison.OrdinalIgnoreCase))
+			{
+				throw new InvalidOperationException("Bàn nguồn và bàn đích không được trùng nhau.");
+			}
+
+
+			// 2. Lấy danh sách bàn nguồn và bàn đích từ DB (kèm đơn chưa thanh toán và lịch đặt bàn)
+			var fromTable = await _unitOfWork.GenericRepository<Ban>()
+				.Query()
+				.Include(t => t.ThongTinDatBans)
+				.Include(t => t.DonHangs.Where(dh => dh.TrangThai == OrderEnum.Unpaid))
+					.ThenInclude(dh => dh.ChiTietDonHangs)
+						.ThenInclude(td => td.MaMonNavigation)
+				.FirstOrDefaultAsync(b => b.MaBan == fromTableId, cancellationToken);
+
+			var toTable = await _unitOfWork.GenericRepository<Ban>()
+				.Query()
+				.Include(t => t.ThongTinDatBans)
+				.Include(t => t.DonHangs.Where(dh => dh.TrangThai == OrderEnum.Unpaid || dh.TrangThai == OrderEnum.Paid))
+					.ThenInclude(dh => dh.ChiTietDonHangs)
+						.ThenInclude(td => td.MaMonNavigation)
+				.FirstOrDefaultAsync(b => b.MaBan == toTableId, cancellationToken);
+			if (fromTable == null)
+			{
+				throw new KeyNotFoundException("Không tìm thấy bàn nguồn.");
+			}
+
+			if (toTable == null)
+			{
+				throw new KeyNotFoundException("Không tìm thấy bàn đích.");
+			}
+		}
+		
+
+
+
+
+
+		/// <summary>
+		/// Hủy toàn bộ thực đơn của bàn
+		/// </summary>
+		/// <param name="tableId"></param>
+		/// <param name="username"></param>
+		/// <param name="rowVersion"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
+		/// <exception cref="NotImplementedException"></exception>
+		public Task<TableDTO?> CancelTableAsync(string tableId, string? username = null, byte[]? rowVersion = null, CancellationToken cancellationToken = default)
+		{
+			throw new NotImplementedException();
 		}
 
 

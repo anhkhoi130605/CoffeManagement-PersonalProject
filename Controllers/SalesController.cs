@@ -1,3 +1,4 @@
+using CoffeManagement.DTOs.Sale;
 using CoffeManagement.Interfaces.Sales;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -142,13 +143,71 @@ namespace CoffeManagement.Controllers
 
 		/// <summary>
 		/// Tab Tách bàn
-		/// GET Sales/SplitTable
+		/// GET Sales/SplitTable?fromTableId=...
 		/// </summary>
 		[HttpGet]
-		public async Task<IActionResult> SplitTable(CancellationToken cancellationToken)
+		public async Task<IActionResult> SplitTable(string? fromTableId, CancellationToken cancellationToken)
 		{
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(fromTableId))
+			{
+				ViewBag.SelectedFromTable = await _salesService.GetTableByIdAsync(fromTableId, cancellationToken);
+			}
+
 			return View(tables);
+		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xử lý tách món từ bàn nguồn sang bàn đích (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST Sales/SplitTable
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> SplitTable(
+			string fromTableId,
+			string toTableId,
+			Dictionary<string, int> itemsToSplit,
+			byte[]? fromRowVersion,
+			byte[]? toRowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.SplitTableAsync(
+					fromTableId,
+					toTableId,
+					itemsToSplit,
+					username,
+					fromRowVersion,
+					toRowVersion,
+					cancellationToken);
+
+				var fromName = result?.FromTable?.Name ?? fromTableId;
+				var toName = result?.ToTable?.Name ?? toTableId;
+				var totalQty = result?.SplitItems.Sum(i => i.Quantity) ?? 0;
+
+				TempData["SuccessMessage"] = $"Đã tách thành công {totalQty} phần món từ {fromName} sang {toName}.";
+				return RedirectToAction(nameof(SplitTable));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(SplitTable));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(SplitTable), new { fromTableId });
+			}
 		}
 
 
@@ -238,12 +297,18 @@ namespace CoffeManagement.Controllers
 
 		/// <summary>
 		/// Tab Hủy bàn
-		/// GET Sales/CancelTable
+		/// GET Sales/CancelTable?tableId=...
 		/// </summary>
 		[HttpGet]
-		public async Task<IActionResult> CancelTable(CancellationToken cancellationToken)
+		public async Task<IActionResult> CancelTable(string? tableId, CancellationToken cancellationToken)
 		{
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(tableId))
+			{
+				ViewBag.SelectedTable = await _salesService.GetTableByIdAsync(tableId, cancellationToken);
+			}
+
 			return View(tables);
 		}
 
@@ -254,14 +319,119 @@ namespace CoffeManagement.Controllers
 
 
 		/// <summary>
+		/// Xử lý hủy bàn và toàn bộ đơn chưa thanh toán của bàn (hỗ trợ RowVersion và chuẩn PRG)
+		/// POST Sales/CancelTable
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> CancelTable(
+			string tableId,
+			byte[]? rowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.CancelTableAsync(
+					tableId,
+					username,
+					rowVersion,
+					cancellationToken);
+
+				var tableName = result?.Table?.Name ?? tableId;
+				var cancelledOrders = result?.CancelledOrderCount ?? 0;
+				TempData["SuccessMessage"] = cancelledOrders > 0
+					? $"Đã hủy thành công {tableName} ({cancelledOrders} đơn chưa thanh toán)."
+					: $"Đã hủy thành công {tableName}.";
+				return RedirectToAction(nameof(CancelTable));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(CancelTable));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(CancelTable), new { tableId });
+			}
+		}
+
+
+
+
+
+
+
+		/// <summary>
 		/// Tab Đặt bàn
-		/// GET Sales/ReserveTable
+		/// GET Sales/ReserveTable?tableId=...
 		/// </summary>
 		[HttpGet]
-		public async Task<IActionResult> ReserveTable(CancellationToken cancellationToken)
+		public async Task<IActionResult> ReserveTable(string? tableId, CancellationToken cancellationToken)
 		{
 			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(tableId))
+			{
+				ViewBag.SelectedTable = await _salesService.GetTableByIdAsync(tableId, cancellationToken);
+			}
+
 			return View(tables);
+		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xử lý đặt bàn trước cho khách (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST Sales/ReserveTable
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> ReserveTable(
+			ReservationDTO request,
+			byte[]? rowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.ReserveTableAsync(
+					request,
+					username,
+					rowVersion,
+					cancellationToken);
+
+				var tableName = result?.Table?.Name ?? request.TableId;
+				var display = result?.Reservation?.DisplayText;
+				TempData["SuccessMessage"] = !string.IsNullOrWhiteSpace(display)
+					? $"Đã đặt thành công {tableName} ({display})."
+					: $"Đã đặt thành công {tableName}.";
+				return RedirectToAction(nameof(ReserveTable));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(ReserveTable));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				TempData["ReserveCustomerName"] = request?.CustomerName;
+				TempData["ReservePhoneNumber"] = request?.PhoneNumber;
+				if (request != null && request.Date != default)
+				{
+					TempData["ReserveDate"] = request.Date.ToString("yyyy-MM-dd");
+					TempData["ReserveTime"] = request.Time.ToString("HH:mm");
+				}
+				return RedirectToAction(nameof(ReserveTable), new { tableId = request?.TableId });
+			}
 		}
 
 		// TODO: SelectMenu (GET/POST - Chọn thực đơn cho bàn)

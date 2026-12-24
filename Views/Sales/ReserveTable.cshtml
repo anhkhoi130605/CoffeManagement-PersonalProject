@@ -1,39 +1,233 @@
 @model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
 @using CoffeManagement.Models.Entities.Enum
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
     ViewData["ActiveSalesTab"] = "ReserveTable";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var selectedTable = ViewBag.SelectedTable as TableDTO;
+
+    var displayTableName = selectedTable != null && !string.IsNullOrWhiteSpace(selectedTable.Name)
+        ? char.ToLower(selectedTable.Name[0]) + selectedTable.Name[1..]
+        : selectedTable?.Id;
+
+    var defaultDateTime = DateTime.Now.AddMinutes(30);
+    var customerNameValue = TempData["ReserveCustomerName"]?.ToString() ?? string.Empty;
+    var phoneNumberValue = TempData["ReservePhoneNumber"]?.ToString() ?? string.Empty;
+    var dateValue = TempData["ReserveDate"]?.ToString() ?? defaultDateTime.ToString("yyyy-MM-dd");
+    var timeValue = TempData["ReserveTime"]?.ToString() ?? defaultDateTime.ToString("HH:mm");
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
 }
 
-<div class="sales-container">
-    <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Đặt bàn">
-        @if (Model != null && Model.Any())
-        {
-            foreach (var table in Model)
-            {
-                var statusText = table.Status.GetDisplayName().ToLower();
-                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+<div class="sales-stage">
+    <div class="sales-container @(selectedTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedTable != null ? "true" : "false")">
 
-                <button type="button"
-                        class="sales-table-cell @statusClass"
-                        data-table-id="@table.Id"
-                        data-table-name="@table.Name"
-                        data-table-status="@statusText">
-                    <span class="sales-table-name">@table.Name</span>
-                    <span class="sales-table-status">&lt;@statusText&gt;</span>
-                </button>
-            }
-        }
-        else
+        @if (!string.IsNullOrWhiteSpace(successMessage))
         {
-            <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
         }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Đặt bàn">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedTable != null && table.Id == selectedTable.Id ? "is-selected" : "";
+                    var canReserve = table.Status != TableEnum.Cleaning && table.Status != TableEnum.Maintenance;
+
+                    if (canReserve)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="ReserveTable"
+                           asp-route-tableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-reserve-table"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="reserveFeedback" class="sales-feedback" aria-live="polite">
+            Chọn một bàn để nhập thông tin đặt trước cho khách hàng.
+        </div>
     </div>
 
-    @await Html.PartialAsync("_SalesActionBar")
+    @if (selectedTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog reserve-dialog" role="dialog" aria-modal="true" aria-labelledby="reserveDialogTitle">
+                <div class="sales-detail-header" id="reserveDialogTitle">
+                    Đặt @displayTableName
+                </div>
+
+                <div class="sales-detail-body reserve-dialog-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="ReserveTable"
+                          method="post"
+                          class="transfer-form"
+                          id="reserveTableForm">
+                        <input type="hidden" name="TableId" value="@selectedTable.Id" />
+                        <input type="hidden" name="rowVersion" value="@selectedTable.RowVersionBase64" />
+
+                        <div class="reserve-grid">
+                            <div class="reserve-field">
+                                <label class="reserve-label" for="reserveCustomerName">Khách hàng:</label>
+                                <input type="text"
+                                       id="reserveCustomerName"
+                                       name="CustomerName"
+                                       class="transfer-input"
+                                       value="@customerNameValue"
+                                       maxlength="20"
+                                       placeholder="Nhập tên khách"
+                                       required />
+                            </div>
+
+                            <div class="reserve-field">
+                                <label class="reserve-label reserve-label-short" for="reservePhoneNumber">SĐT:</label>
+                                <input type="tel"
+                                       id="reservePhoneNumber"
+                                       name="PhoneNumber"
+                                       class="transfer-input"
+                                       value="@phoneNumberValue"
+                                       maxlength="10"
+                                       pattern="0[0-9]{9}"
+                                       title="Số điện thoại bắt đầu bằng số 0 và gồm 10 chữ số"
+                                       placeholder="0xxxxxxxxx"
+                                       required />
+                            </div>
+
+                            <div class="reserve-field">
+                                <label class="reserve-label" for="reserveDate">Ngày:</label>
+                                <input type="date"
+                                       id="reserveDate"
+                                       name="Date"
+                                       class="transfer-input"
+                                       value="@dateValue"
+                                       min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                       required />
+                            </div>
+
+                            <div class="reserve-field">
+                                <label class="reserve-label reserve-label-short" for="reserveTime">Giờ:</label>
+                                <input type="time"
+                                       id="reserveTime"
+                                       name="Time"
+                                       class="transfer-input"
+                                       value="@timeValue"
+                                       required />
+                            </div>
+                        </div>
+
+                        @if (selectedTable.Reservations != null && selectedTable.Reservations.Any())
+                        {
+                            <fieldset class="detail-groupbox">
+                                <legend>Lịch đã đặt trước của bàn</legend>
+                                <div class="detail-reservation-list">
+                                    @foreach (var reservation in selectedTable.Reservations)
+                                    {
+                                        <div class="detail-reservation-item">@reservation.DisplayText</div>
+                                    }
+                                </div>
+                            </fieldset>
+                        }
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-submit-btn"
+                                    id="confirmReserveBtn">
+                                Đặt bàn
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="ReserveTable"
+                               class="detail-close-btn"
+                               id="closeReserveDialogBtn">
+                                Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("reserveFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-reserve-table");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}> nên không thể đặt trước.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const reserveForm = document.getElementById("reserveTableForm");
+            const confirmBtn = document.getElementById("confirmReserveBtn");
+
+            if (reserveForm && confirmBtn) {
+                reserveForm.addEventListener("submit", function () {
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang đặt...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeReserveDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

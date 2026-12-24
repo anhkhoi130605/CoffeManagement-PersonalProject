@@ -1,39 +1,308 @@
 @model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
 @using CoffeManagement.Models.Entities.Enum
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
     ViewData["ActiveSalesTab"] = "SplitTable";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var selectedFromTable = ViewBag.SelectedFromTable as TableDTO;
+
+    // Bàn đích hợp lệ: trống, đang có khách hoặc đang dùng (khác bàn nguồn)
+    var targetCandidateTables = allTables
+        .Where(t => t.Id != selectedFromTable?.Id
+            && (t.Status == TableEnum.Available
+                || t.Status == TableEnum.Occupied
+                || t.Status == TableEnum.InUse))
+        .ToList();
+
+    var displayFromTableName = selectedFromTable != null && !string.IsNullOrWhiteSpace(selectedFromTable.Name)
+        ? char.ToLower(selectedFromTable.Name[0]) + selectedFromTable.Name[1..]
+        : selectedFromTable?.Id;
+
+    var hasItemsToSplit = selectedFromTable?.OrderedItems != null && selectedFromTable.OrderedItems.Any();
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
 }
 
-<div class="sales-container">
-    <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Tách bàn">
-        @if (Model != null && Model.Any())
-        {
-            foreach (var table in Model)
-            {
-                var statusText = table.Status.GetDisplayName().ToLower();
-                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+<div class="sales-stage">
+    <div class="sales-container @(selectedFromTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedFromTable != null ? "true" : "false")">
 
-                <button type="button"
-                        class="sales-table-cell @statusClass"
-                        data-table-id="@table.Id"
-                        data-table-name="@table.Name"
-                        data-table-status="@statusText">
-                    <span class="sales-table-name">@table.Name</span>
-                    <span class="sales-table-status">&lt;@statusText&gt;</span>
-                </button>
-            }
-        }
-        else
+        @if (!string.IsNullOrWhiteSpace(successMessage))
         {
-            <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
         }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedFromTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Tách bàn">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedFromTable != null && table.Id == selectedFromTable.Id ? "is-selected" : "";
+                    var canSplitFrom = table.Status == TableEnum.Occupied || table.Status == TableEnum.InUse;
+
+                    if (canSplitFrom)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="SplitTable"
+                           asp-route-fromTableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-split-source"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="splitFeedback" class="sales-feedback" aria-live="polite">
+            Chọn một bàn đang có khách hoặc đang dùng để tách món sang bàn khác.
+        </div>
     </div>
 
-    @await Html.PartialAsync("_SalesActionBar")
+    @if (selectedFromTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="splitDialogTitle">
+                <div class="sales-detail-header" id="splitDialogTitle">
+                    Tách @displayFromTableName
+                </div>
+
+                <div class="sales-detail-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="SplitTable"
+                          method="post"
+                          class="transfer-form"
+                          id="splitTableForm">
+                        <input type="hidden" name="fromTableId" value="@selectedFromTable.Id" />
+                        <input type="hidden" name="fromRowVersion" value="@selectedFromTable.RowVersionBase64" />
+                        <input type="hidden" name="toRowVersion" id="splitToRowVersionInput" value="" />
+
+                        <div class="transfer-row">
+                            <label class="transfer-label" for="splitFromTableDisplay">Bàn nguồn:</label>
+                            <input type="text"
+                                   id="splitFromTableDisplay"
+                                   class="transfer-input"
+                                   value="@selectedFromTable.Name (@selectedFromTable.Status.GetDisplayName().ToLower())"
+                                   readonly />
+                        </div>
+
+                        <div class="transfer-row">
+                            <label class="transfer-label" for="splitToTableSelect">Tách sang bàn:</label>
+                            <select name="toTableId"
+                                    id="splitToTableSelect"
+                                    class="transfer-select"
+                                    @(targetCandidateTables.Any() ? "" : "disabled")
+                                    required>
+                                @if (targetCandidateTables.Any())
+                                {
+                                    foreach (var target in targetCandidateTables)
+                                    {
+                                        var targetStatus = target.Status.GetDisplayName().ToLower();
+                                        <option value="@target.Id" data-rowversion="@target.RowVersionBase64">
+                                            @target.Name (@targetStatus)
+                                        </option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="">-- Không có bàn đích hợp lệ --</option>
+                                }
+                            </select>
+                        </div>
+
+                        <fieldset class="detail-groupbox">
+                            <legend>Chọn món và số lượng cần tách</legend>
+                            <div class="detail-items-scroll">
+                                @if (hasItemsToSplit)
+                                {
+                                    <table class="detail-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-split-dish">Tên món</th>
+                                                <th class="col-split-have">Hiện có</th>
+                                                <th class="col-split-qty">SL tách</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in selectedFromTable.OrderedItems)
+                                            {
+                                                <tr>
+                                                    <td class="col-split-dish">@item.DishName</td>
+                                                    <td class="col-split-have">@item.Quantity</td>
+                                                    <td class="col-split-qty">
+                                                        <input type="number"
+                                                               name="itemsToSplit[@item.DishId]"
+                                                               value="0"
+                                                               min="0"
+                                                               max="@item.Quantity"
+                                                               step="1"
+                                                               class="split-qty-input js-split-qty"
+                                                               aria-label="Số lượng tách cho @item.DishName" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <p class="detail-empty-text">Bàn này hiện chưa có món nào chưa thanh toán để tách.</p>
+                                }
+                            </div>
+                            @if (hasItemsToSplit)
+                            {
+                                <p class="merge-hint" id="splitSelectionHint">
+                                    Nhập số lượng cần tách cho ít nhất 1 món.
+                                </p>
+                            }
+                        </fieldset>
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-submit-btn"
+                                    id="confirmSplitBtn"
+                                    disabled>
+                                Tách bàn
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="SplitTable"
+                               class="detail-close-btn"
+                               id="closeSplitDialogBtn">
+                                Đóng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("splitFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-split-source");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}>. Chỉ có thể tách từ bàn đang có khách hoặc đang dùng.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const toSelect = document.getElementById("splitToTableSelect");
+            const toRowVersionInput = document.getElementById("splitToRowVersionInput");
+            const qtyInputs = document.querySelectorAll(".js-split-qty");
+            const confirmBtn = document.getElementById("confirmSplitBtn");
+            const hint = document.getElementById("splitSelectionHint");
+            const splitForm = document.getElementById("splitTableForm");
+
+            function syncSplitState() {
+                if (toSelect && toRowVersionInput) {
+                    const selectedOption = toSelect.options[toSelect.selectedIndex];
+                    toRowVersionInput.value = selectedOption ? (selectedOption.dataset.rowversion || "") : "";
+                }
+
+                let totalQty = 0;
+                let dishCount = 0;
+
+                qtyInputs.forEach(function (input) {
+                    const max = parseInt(input.max, 10) || 0;
+                    let val = parseInt(input.value, 10);
+                    if (isNaN(val) || val < 0) val = 0;
+                    if (val > max) {
+                        val = max;
+                        input.value = String(max);
+                    }
+                    if (val > 0) {
+                        totalQty += val;
+                        dishCount++;
+                    }
+                });
+
+                const hasTarget = toSelect && Boolean(toSelect.value);
+                if (confirmBtn) {
+                    confirmBtn.disabled = !hasTarget || totalQty === 0;
+                }
+
+                if (hint) {
+                    hint.textContent = totalQty > 0
+                        ? `Đã chọn tách ${totalQty} phần (${dishCount} món).`
+                        : "Nhập số lượng cần tách cho ít nhất 1 món.";
+                }
+            }
+
+            if (toSelect) {
+                toSelect.addEventListener("change", syncSplitState);
+            }
+
+            qtyInputs.forEach(function (input) {
+                input.addEventListener("input", syncSplitState);
+                input.addEventListener("change", syncSplitState);
+            });
+
+            syncSplitState();
+
+            if (splitForm && confirmBtn) {
+                splitForm.addEventListener("submit", function () {
+                    syncSplitState();
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang tách...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeSplitDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

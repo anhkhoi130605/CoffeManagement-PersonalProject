@@ -1,39 +1,211 @@
 @model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
 @using CoffeManagement.Models.Entities.Enum
 @{
     ViewData["SectionTitle"] = "Quản lý bán hàng";
     ViewData["ActiveMenu"] = "Sales";
     ViewData["ActiveSalesTab"] = "CancelTable";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var selectedTable = ViewBag.SelectedTable as TableDTO;
+
+    var displayTableName = selectedTable != null && !string.IsNullOrWhiteSpace(selectedTable.Name)
+        ? char.ToLower(selectedTable.Name[0]) + selectedTable.Name[1..]
+        : selectedTable?.Id;
+
+    var hasReservations = selectedTable?.Reservations != null && selectedTable.Reservations.Any();
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
 }
 
-<div class="sales-container">
-    <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Hủy bàn">
-        @if (Model != null && Model.Any())
-        {
-            foreach (var table in Model)
-            {
-                var statusText = table.Status.GetDisplayName().ToLower();
-                var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+<div class="sales-stage">
+    <div class="sales-container @(selectedTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedTable != null ? "true" : "false")">
 
-                <button type="button"
-                        class="sales-table-cell @statusClass"
-                        data-table-id="@table.Id"
-                        data-table-name="@table.Name"
-                        data-table-status="@statusText">
-                    <span class="sales-table-name">@table.Name</span>
-                    <span class="sales-table-status">&lt;@statusText&gt;</span>
-                </button>
-            }
-        }
-        else
+        @if (!string.IsNullOrWhiteSpace(successMessage))
         {
-            <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
         }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Hủy bàn">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedTable != null && table.Id == selectedTable.Id ? "is-selected" : "";
+                    var canCancel = table.Status == TableEnum.Occupied || table.Status == TableEnum.InUse;
+
+                    if (canCancel)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="CancelTable"
+                           asp-route-tableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-cancel-table"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="cancelFeedback" class="sales-feedback" aria-live="polite">
+            Chọn một bàn đang có khách hoặc đang dùng để hủy bàn và toàn bộ đơn chưa thanh toán.
+        </div>
     </div>
 
-    @await Html.PartialAsync("_SalesActionBar")
+    @if (selectedTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="cancelDialogTitle">
+                <div class="sales-detail-header" id="cancelDialogTitle">
+                    Hủy @displayTableName
+                </div>
+
+                <div class="sales-detail-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="CancelTable"
+                          method="post"
+                          class="transfer-form"
+                          id="cancelTableForm">
+                        <input type="hidden" name="tableId" value="@selectedTable.Id" />
+                        <input type="hidden" name="rowVersion" value="@selectedTable.RowVersionBase64" />
+
+                        <p class="cancel-confirm-note">
+                            Bạn có chắc chắn muốn hủy <strong>@selectedTable.Name</strong>? Toàn bộ đơn chưa thanh toán của bàn sẽ chuyển sang trạng thái đã hủy.
+                        </p>
+
+                        <fieldset class="detail-groupbox">
+                            <legend>Các món sẽ bị hủy</legend>
+                            <div class="detail-items-scroll">
+                                @if (selectedTable.OrderedItems != null && selectedTable.OrderedItems.Any())
+                                {
+                                    <table class="detail-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-dish">Tên món</th>
+                                                <th class="col-qty">SL</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in selectedTable.OrderedItems)
+                                            {
+                                                <tr>
+                                                    <td class="col-dish">@item.DishName</td>
+                                                    <td class="col-qty">@item.Quantity</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <p class="detail-empty-text">Bàn này chưa gọi món nào.</p>
+                                }
+                            </div>
+                        </fieldset>
+
+                        <p class="merge-hint">
+                            @if (hasReservations)
+                            {
+                                <text>Bàn đang có lịch đặt trước nên sau khi hủy sẽ chuyển về trạng thái &lt;đã đặt&gt;.</text>
+                            }
+                            else
+                            {
+                                <text>Sau khi hủy, bàn sẽ chuyển về trạng thái &lt;trống&gt;.</text>
+                            }
+                        </p>
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-danger-btn"
+                                    id="confirmCancelBtn">
+                                Hủy bàn
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="CancelTable"
+                               class="detail-close-btn"
+                               id="closeCancelDialogBtn">
+                                Đóng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("cancelFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-cancel-table");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}>. Chỉ có thể hủy bàn đang có khách hoặc đang dùng.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const cancelForm = document.getElementById("cancelTableForm");
+            const confirmBtn = document.getElementById("confirmCancelBtn");
+
+            if (cancelForm && confirmBtn) {
+                cancelForm.addEventListener("submit", function () {
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang hủy...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeCancelDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

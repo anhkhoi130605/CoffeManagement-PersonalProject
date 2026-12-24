@@ -96,6 +96,15 @@ namespace CoffeManagement.Models.Transactions.Interfaces
 
 
 
+		/// <summary>
+		/// Đánh dấu một thuộc tính là đã thay đổi để EF Core luôn sinh câu UPDATE (kèm kiểm tra và tăng RowVersion)
+		/// </summary>
+		/// <param name="entity"></param>
+		/// <param name="propertyName"></param>
+		void MarkPropertyModified(T entity, string propertyName);
+
+
+
 
 		/// <summary>
 		/// Xóa 1 phần tử

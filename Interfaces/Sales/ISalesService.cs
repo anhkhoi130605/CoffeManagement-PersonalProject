@@ -23,5 +23,24 @@ namespace CoffeManagement.Interfaces.Sales
 			Dictionary<string, byte[]>? fromRowVersions = null,
 			byte[]? toRowVersion = null,
 			CancellationToken cancellationToken = default);
+		Task<SplitTableDTO?> SplitTableAsync(
+			string fromTableId,
+			string toTableId,
+			Dictionary<string, int> itemsToSplit,
+			string? username = null,
+			byte[]? fromRowVersion = null,
+			byte[]? toRowVersion = null,
+			CancellationToken cancellationToken = default);
+		Task<CancelTableDTO?> CancelTableAsync(
+			string tableId,
+			string? username = null,
+			byte[]? rowVersion = null,
+			CancellationToken cancellationToken = default);
+		Task<ReserveTableDTO?> ReserveTableAsync(
+			ReservationDTO request,
+			string? username = null,
+			byte[]? rowVersion = null,
+			CancellationToken cancellationToken = default);
 	}
+
 }

@@ -73,5 +73,10 @@ namespace CoffeManagement.Models.Transactions.Implementations
 		{
 			_context.Entry(entity).Property("RowVersion").OriginalValue = rowVersion;
 		}
+
+		public void MarkPropertyModified(T entity, string propertyName)
+		{
+			_context.Entry(entity).Property(propertyName).IsModified = true;
+		}
 	}
 }

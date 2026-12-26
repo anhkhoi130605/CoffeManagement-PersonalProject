@@ -6,6 +6,7 @@ using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
 using CoffeManagement.Services;
+using CoffeManagement.Services.SaleServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 namespace CoffeManagement
@@ -27,7 +28,7 @@ namespace CoffeManagement
 			builder.Services.AddScoped<IProfileService, ProfileService>();
 			builder.Services.AddScoped<IRoleServices, RoleService>();
 			builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-			builder.Services.AddScoped<ISalesService, SalesService>();
+			builder.Services.AddScoped<ISalesService, SaleService>();
 
 			builder.Services.AddScoped<IPhotoService, PhotoService>();
 			// Cấu hình Cookie Authentication cho MVC

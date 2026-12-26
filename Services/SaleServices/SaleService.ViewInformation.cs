@@ -1,21 +1,15 @@
 ﻿using CoffeManagement.DTOs.Sale;
 using CoffeManagement.Interfaces.Sales;
 using CoffeManagement.Models.Entities;
+using CoffeManagement.Models.Entities.Enum;
 using CoffeManagement.Models.Transactions.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoffeManagement.Services.SaleServices
 {
-	public partial class SaleService : ISalesService
+	public partial class SaleService 
 	{
-		private readonly IUnitOfWork _unitOfWork;
-
-		public SalesService(IUnitOfWork unitOfWork)
-		{
-			_unitOfWork = unitOfWork;
-		}
-
-
+		
 		/// <summary>
 		/// Xem tất cả các bàn
 		/// </summary>

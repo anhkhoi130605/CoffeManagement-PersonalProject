@@ -20,7 +20,7 @@
 }
 
 <!-- Thanh tìm kiếm theo tên đăng nhập -->
-<form asp-controller="Employee" asp-action="SearchUser" method="get" class="employee-selector-form">
+<form asp-controller="Employee" asp-action="SearchUserView" method="get" class="employee-selector-form">
     <div class="employee-form-row employee-selector-row">
         <label for="searchUserName" class="employee-form-label">Tên đăng nhập:</label>
         <div class="employee-search-input-group">
@@ -38,7 +38,7 @@
                 }
             </datalist>
             <button type="submit" class="employee-btn employee-btn-submit">Tìm kiếm</button>
-            <a asp-controller="Employee" asp-action="SearchUser" class="employee-btn">Làm mới</a>
+            <a asp-controller="Employee" asp-action="SearchUserView" class="employee-btn">Làm mới</a>
         </div>
     </div>
 </form>
@@ -96,7 +96,7 @@
         {
             <div class="employee-form-actions">
                 <a asp-controller="Employee" asp-action="UpdateUser" asp-route-userName="@Model!.Username" class="employee-btn employee-btn-submit">Chỉnh sửa</a>
-                <a asp-controller="Employee" asp-action="Delete" asp-route-userName="@Model!.Username" class="employee-btn employee-btn-danger">Xóa</a>
+                <a asp-controller="Employee" asp-action="DeleteUserView" asp-route-userName="@Model!.Username" class="employee-btn employee-btn-danger">Xóa</a>
             </div>
         }
     </div>
@@ -126,7 +126,7 @@
                         <td>@emp.Role</td>
                         <td>@(emp.Salary?.ToString("N0") ?? "0") VNĐ</td>
                         <td>
-                            <a asp-controller="Employee" asp-action="SearchUser" asp-route-userName="@emp.Username" class="employee-btn employee-btn-sm">Xem</a>
+                            <a asp-controller="Employee" asp-action="SearchUserView" asp-route-userName="@emp.Username" class="employee-btn employee-btn-sm">Xem</a>
                         </td>
                     </tr>
                 }

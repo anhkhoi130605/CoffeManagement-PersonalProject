@@ -1,0 +1,302 @@
+@model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
+@using CoffeManagement.Models.Entities.Enum
+@{
+    ViewData["SectionTitle"] = "Quản lý bán hàng";
+    ViewData["ActiveMenu"] = "Sales";
+    ViewData["ActiveSalesTab"] = "SelectMenuView";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var selectedTable = ViewBag.SelectedTable as TableDTO;
+    var menuItems = ViewBag.MenuItems as List<MenuItemDTO> ?? new List<MenuItemDTO>();
+
+    var displayTableName = selectedTable != null && !string.IsNullOrWhiteSpace(selectedTable.Name)
+        ? char.ToLower(selectedTable.Name[0]) + selectedTable.Name[1..]
+        : selectedTable?.Id;
+
+    var hasMenuItems = menuItems.Any();
+    var hasOrderedItems = selectedTable?.OrderedItems != null && selectedTable.OrderedItems.Any();
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+}
+
+<div class="sales-stage">
+    <div class="sales-container @(selectedTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedTable != null ? "true" : "false")">
+
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Chọn thực đơn">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedTable != null && table.Id == selectedTable.Id ? "is-selected" : "";
+                    var canOrder = table.Status != TableEnum.Cleaning && table.Status != TableEnum.Maintenance;
+
+                    if (canOrder)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="SelectMenuView"
+                           asp-route-tableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-menu-table"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="selectMenuFeedback" class="sales-feedback" aria-live="polite">
+            Chọn một bàn để mở thực đơn và gọi món cho khách hàng.
+        </div>
+    </div>
+
+    @if (selectedTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog menu-dialog" role="dialog" aria-modal="true" aria-labelledby="selectMenuDialogTitle">
+                <div class="sales-detail-header" id="selectMenuDialogTitle">
+                    Chọn thực đơn cho @displayTableName
+                </div>
+
+                <div class="sales-detail-body menu-dialog-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="SelectMenu"
+                          method="post"
+                          class="transfer-form"
+                          id="selectMenuForm">
+                        <input type="hidden" name="tableId" value="@selectedTable.Id" />
+                        <input type="hidden" name="rowVersion" value="@selectedTable.RowVersionBase64" />
+
+                        <div class="transfer-row">
+                            <label class="transfer-label" for="selectMenuTableDisplay">Bàn gọi món:</label>
+                            <input type="text"
+                                   id="selectMenuTableDisplay"
+                                   class="transfer-input"
+                                   value="@selectedTable.Name (@selectedTable.Status.GetDisplayName().ToLower())"
+                                   readonly />
+                        </div>
+
+                        <fieldset class="detail-groupbox">
+                            <legend>Danh sách thực đơn</legend>
+                            <div class="detail-items-scroll menu-items-scroll">
+                                @if (hasMenuItems)
+                                {
+                                    <table class="detail-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-menu-stt">STT</th>
+                                                <th class="col-menu-dish">Tên món</th>
+                                                <th class="col-menu-price">Đơn giá</th>
+                                                <th class="col-menu-qty">SL gọi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (var i = 0; i < menuItems.Count; i++)
+                                            {
+                                                var item = menuItems[i];
+                                                var stt = item.OrderNumber ?? (i + 1);
+                                                <tr>
+                                                    <td class="col-menu-stt">@stt</td>
+                                                    <td class="col-menu-dish">@item.Name</td>
+                                                    <td class="col-menu-price">@item.UnitPrice.ToString("N0") đ</td>
+                                                    <td class="col-menu-qty">
+                                                        <input type="number"
+                                                               name="itemsToOrder[@item.DishId]"
+                                                               value="0"
+                                                               min="0"
+                                                               step="1"
+                                                               data-price="@item.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                               class="split-qty-input js-order-qty"
+                                                               aria-label="Số lượng gọi cho @item.Name" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <p class="detail-empty-text">Hiện chưa có món nào trong thực đơn.</p>
+                                }
+                            </div>
+                            @if (hasMenuItems)
+                            {
+                                <p class="merge-hint" id="orderSelectionHint">
+                                    Nhập số lượng cho ít nhất 1 món để gọi.
+                                </p>
+                            }
+                        </fieldset>
+
+                        @if (hasOrderedItems)
+                        {
+                            <fieldset class="detail-groupbox">
+                                <legend>Món bàn đã gọi</legend>
+                                <div class="detail-items-scroll menu-ordered-scroll">
+                                    <table class="detail-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-dish">Tên món</th>
+                                                <th class="col-qty">Số lượng</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var ordered in selectedTable.OrderedItems)
+                                            {
+                                                <tr>
+                                                    <td class="col-dish">@ordered.DishName</td>
+                                                    <td class="col-qty">@ordered.Quantity</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </fieldset>
+                        }
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-submit-btn"
+                                    id="confirmOrderBtn"
+                                    disabled>
+                                Gọi món
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="SelectMenuView"
+                               class="detail-close-btn"
+                               id="closeSelectMenuDialogBtn">
+                                Đóng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("selectMenuFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-menu-table");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}> nên không thể gọi món.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const qtyInputs = document.querySelectorAll(".js-order-qty");
+            const confirmBtn = document.getElementById("confirmOrderBtn");
+            const hint = document.getElementById("orderSelectionHint");
+            const orderForm = document.getElementById("selectMenuForm");
+            const currencyFormatter = new Intl.NumberFormat("vi-VN");
+
+            function syncOrderState() {
+                let totalQty = 0;
+                let dishCount = 0;
+                let totalAmount = 0;
+
+                qtyInputs.forEach(function (input) {
+                    let val = parseInt(input.value, 10);
+                    if (isNaN(val) || val < 0) {
+                        val = 0;
+                    }
+                    const price = parseFloat(input.dataset.price) || 0;
+                    if (val > 0) {
+                        totalQty += val;
+                        dishCount++;
+                        totalAmount += val * price;
+                    }
+                });
+
+                if (confirmBtn) {
+                    confirmBtn.disabled = totalQty === 0;
+                }
+
+                if (hint) {
+                    hint.textContent = totalQty > 0
+                        ? `Đã chọn ${totalQty} phần (${dishCount} món) — Tạm tính: ${currencyFormatter.format(totalAmount)} đ.`
+                        : "Nhập số lượng cho ít nhất 1 món để gọi.";
+                }
+            }
+
+            qtyInputs.forEach(function (input) {
+                input.addEventListener("input", syncOrderState);
+                input.addEventListener("change", function () {
+                    const val = parseInt(input.value, 10);
+                    if (isNaN(val) || val < 0) {
+                        input.value = "0";
+                    }
+                    syncOrderState();
+                });
+            });
+
+            syncOrderState();
+
+            if (orderForm && confirmBtn) {
+                orderForm.addEventListener("submit", function () {
+                    syncOrderState();
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang gọi món...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeSelectMenuDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

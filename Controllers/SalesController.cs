@@ -434,7 +434,77 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
-		// TODO: SelectMenu (GET/POST - Chọn thực đơn cho bàn)
+
+
+
+
+
+		/// <summary>
+		/// Tab Chọn thực đơn cho bàn
+		/// GET Sales/SelectMenu?tableId=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> SelectMenuView(string? tableId, CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(tableId))
+			{
+				ViewBag.SelectedTable = await _salesService.GetTableByIdAsync(tableId, cancellationToken);
+				ViewBag.MenuItems = await _salesService.GetMenuAsync(cancellationToken);
+			}
+
+			return View("SelectMenu", tables);
+		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xử lý gọi món tại bàn (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST Sales/SelectMenu
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> SelectMenu(
+			string tableId,
+			Dictionary<string, int> itemsToOrder,
+			byte[]? rowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.OrderMenuAsync(
+					tableId,
+					itemsToOrder,
+					username,
+					rowVersion,
+					cancellationToken);
+
+				var tableName = result?.Table?.Name ?? tableId;
+				var totalQty = result?.OrderedItems.Sum(i => i.Quantity) ?? 0;
+				var addedAmount = result?.AddedAmount ?? 0m;
+
+				TempData["SuccessMessage"] = $"Đã gọi thành công {totalQty} phần món cho {tableName} (+{addedAmount:N0} đ).";
+				return RedirectToAction(nameof(SelectMenuView));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(SelectMenuView));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(SelectMenuView), new { tableId });
+			}
+		}
+
 		// TODO: Checkout (GET/POST - Thanh toán và in hóa đơn)
 		// TODO: PrintSettings (GET/POST - Cài đặt máy in, khổ giấy, giới hạn in)
 	}

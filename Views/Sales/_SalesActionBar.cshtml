@@ -50,8 +50,10 @@
 
     <div class="sales-action-row sales-action-row-bottom">
         <a asp-controller="Sales"
-           asp-action="SelectMenu"
-           class="sales-action-btn">
+           asp-action="SelectMenuView"
+           role="tab"
+           aria-selected="@(activeTab == "SelectMenuView" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "SelectMenuView" ? "is-primary" : "")">
             Chọn thực đơn......
         </a>
         <a asp-controller="Sales"

@@ -2,7 +2,6 @@ using CoffeManagement.DTOs.Equipment;
 using CoffeManagement.Interfaces.Equipments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace CoffeManagement.Controllers
 {
@@ -13,8 +12,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class EquipmentController : Controller
 	{
-		// TODO: Create (GET/POST - Thêm thiết bị)
-		// TODO: Edit (GET/POST - Chỉnh sửa thiết bị)
 		// TODO: Delete (GET/POST - Xóa thiết bị)
 		private readonly IEquipmentService _equipmentService;
 
@@ -83,6 +80,82 @@ namespace CoffeManagement.Controllers
 			{
 				ModelState.AddModelError(string.Empty, ex.Message);
 				return View("CreateEquipmentView", equipment);
+			}
+		}
+
+
+
+
+
+		/// <summary>
+		/// Tab Chỉnh sửa thông tin thiết bị
+		/// GET: Equipment/UpdateEquipmentView?id=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> UpdateEquipmentView(string? id, CancellationToken cancellationToken)
+		{
+			ViewBag.Equipments = await _equipmentService.GetAllEquipmentsAsync(cancellationToken);
+
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				ViewBag.SelectedId = string.Empty;
+				return View("UpdateEquipmentView", new EquipmentDTO
+				{
+					PurchaseDate = DateOnly.FromDateTime(DateTime.Today),
+					Quantity = 1
+				});
+			}
+
+			var equipment = await _equipmentService.GetEquipmentByIdAsync(id, cancellationToken);
+			if (equipment == null)
+			{
+				TempData["ErrorMessage"] = "Trang thiết bị không tồn tại!";
+				return RedirectToAction(nameof(IndexViewEquipment));
+			}
+
+			ViewBag.SelectedId = equipment.Id;
+			return View("UpdateEquipmentView", equipment);
+		}
+
+
+
+
+
+		/// <summary>
+		/// Cập nhật thông tin trang thiết bị
+		/// POST: Equipment/UpdateEquipment
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> UpdateEquipment(string? id, EquipmentDTO equipment, CancellationToken cancellationToken)
+		{
+			var targetId = !string.IsNullOrWhiteSpace(id) ? id.Trim() : equipment.Id?.Trim();
+			equipment.Id = targetId;
+
+			if (string.IsNullOrWhiteSpace(targetId))
+			{
+				ModelState.AddModelError(string.Empty, "Vui lòng chọn trang thiết bị cần chỉnh sửa.");
+			}
+
+			if (!ModelState.IsValid)
+			{
+				ViewBag.Equipments = await _equipmentService.GetAllEquipmentsAsync(cancellationToken);
+				ViewBag.SelectedId = targetId ?? string.Empty;
+				return View("UpdateEquipmentView", equipment);
+			}
+
+			try
+			{
+				await _equipmentService.UpdateEquipmentAsync(targetId!, equipment, cancellationToken);
+				TempData["SuccessMessage"] = $"Cập nhật trang thiết bị \"{equipment.Name?.Trim()}\" thành công!";
+				return RedirectToAction(nameof(IndexViewEquipment));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.Equipments = await _equipmentService.GetAllEquipmentsAsync(cancellationToken);
+				ViewBag.SelectedId = targetId ?? string.Empty;
+				return View("UpdateEquipmentView", equipment);
 			}
 		}
 	}

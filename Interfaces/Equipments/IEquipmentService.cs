@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Equipment;
+
 namespace CoffeManagement.Interfaces.Equipments
 {
 	/// <summary>
@@ -5,5 +7,6 @@ namespace CoffeManagement.Interfaces.Equipments
 	/// </summary>
 	public interface IEquipmentService
 	{
+		Task<List<EquipmentDTO>> GetAllEquipmentsAsync(CancellationToken cancellationToken = default);
 	}
 }

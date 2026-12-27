@@ -41,7 +41,17 @@
                                 <a asp-controller="Employee" asp-action="SearchUserView" class="sidebar-subitem @(activeSubMenu == "EmployeeSearch" ? "active" : "")">Tìm kiếm</a>
                                 </div>
                             }
-                            <a asp-controller="Equipment" asp-action="Index" class="sidebar-item @(activeMenu == "Equipment" ? "active" : "")">Quản lý trang thiết bị</a>
+                            <a asp-controller="Equipment" asp-action="IndexViewEquipment" class="sidebar-item">Quản lý trang thiết bị</a>
+                            @if (activeMenu == "Equipment")
+                            {
+                                <div class="sidebar-submenu">
+                                    <a asp-controller="Equipment" asp-action="IndexViewEquipment" class="sidebar-subitem @(activeSubMenu == "EquipmentList" ? "active" : "")">Xem danh sách thiết bị</a>
+                                    <a asp-controller="Equipment" asp-action="CreateViewEquipment" class="sidebar-subitem @(activeSubMenu == "EquipmentCreate" ? "active" : "")">Thêm thiết bị</a>
+                                    <a asp-controller="Equipment" asp-action="UpdateViewEquipment" class="sidebar-subitem @(activeSubMenu == "EquipmentEdit" ? "active" : "")">Chỉnh sửa thiết bị</a>
+                                    <a asp-controller="Equipment" asp-action="DeleteViewEquipment" class="sidebar-subitem @(activeSubMenu == "EquipmentDelete" ? "active" : "")">Xóa thiết bị</a>
+                                    <a asp-controller="Equipment" asp-action="SearchViewEquipment" class="sidebar-subitem @(activeSubMenu == "EquipmentSearch" ? "active" : "")">Tìm kiếm</a>
+                                </div>
+                            }
                             <a asp-controller="Inventory" asp-action="Index" class="sidebar-item @(activeMenu == "Inventory" ? "active" : "")">Quản lý kho hàng</a>
                             <a asp-controller="Menu" asp-action="Index" class="sidebar-item @(activeMenu == "Menu" ? "active" : "")">Quản lý thực đơn</a>
                             <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>

@@ -5,6 +5,11 @@ namespace CoffeManagement.Services.EquipmentServices
 {
 	public partial class EquipmentService
 	{
+		/// <summary>
+		/// Lấy danh sách tất cả các thiết bị
+		/// </summary>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
 		public async Task<List<EquipmentDTO>> GetAllEquipmentsAsync(CancellationToken cancellationToken = default)
 		{
 			var equipments = await _unitOfWork.GenericRepository<TrangThietBi>().GetAllAsync(cancellationToken);

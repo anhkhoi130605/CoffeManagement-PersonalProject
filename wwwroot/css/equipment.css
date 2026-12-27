@@ -1,0 +1,238 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.equipment-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.equipment-alert {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+.equipment-alert-success {
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+    color: #0f5132;
+}
+
+.equipment-alert-error {
+    background-color: #f8d7da;
+    border-color: #f1aeb5;
+    color: #842029;
+}
+
+.equipment-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+    table-layout: fixed;
+}
+
+.equipment-table th,
+.equipment-table td {
+    height: 34px;
+    padding: 6px 10px;
+    font-size: 15px;
+    color: #111111;
+    border-right: 1px solid #555555;
+    vertical-align: middle;
+}
+
+.equipment-table th:last-child,
+.equipment-table td:last-child {
+    border-right: none;
+}
+
+.equipment-table thead th {
+    background-color: #cccccc;
+    font-weight: 400;
+    border-bottom: 1px solid #999999;
+    user-select: none;
+}
+
+.equipment-table thead th.js-sortable {
+    cursor: pointer;
+}
+
+.equipment-table thead th.js-sortable:hover {
+    background-color: #bfbfbf;
+}
+
+.equipment-th-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sort-icon-both {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 9px;
+    line-height: 0.9;
+    color: #111111;
+}
+
+.equipment-table tbody tr:nth-child(odd) {
+    background-color: #eeeeee;
+}
+
+.equipment-table tbody tr:nth-child(even) {
+    background-color: #ffffff;
+}
+
+.equipment-table tbody tr.js-equipment-row {
+    cursor: pointer;
+}
+
+.equipment-table tbody tr.js-equipment-row:hover {
+    background-color: #dbeafe;
+}
+
+.equipment-table tbody tr.js-equipment-row.is-selected {
+    background-color: #cfe2ff;
+    font-weight: 600;
+}
+
+.equipment-col-stt {
+    width: 7%;
+    text-align: center;
+}
+
+.equipment-col-name {
+    width: 31%;
+    text-align: left;
+}
+
+.equipment-col-date {
+    width: 16%;
+    text-align: center;
+}
+
+.equipment-col-qty {
+    width: 12%;
+    text-align: center;
+}
+
+.equipment-col-price {
+    width: 17%;
+    text-align: right;
+}
+
+.equipment-col-total {
+    width: 17%;
+    text-align: right;
+}
+
+.equipment-table thead .equipment-col-price,
+.equipment-table thead .equipment-col-total {
+    text-align: left;
+}
+
+.equipment-empty-cell {
+    text-align: center;
+    color: #555555;
+    padding: 20px 10px;
+}
+
+.equipment-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+}
+
+.equipment-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+.equipment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 112px;
+    height: 32px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.equipment-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+.equipment-btn-primary {
+    background-color: #8cb4f5;
+}
+
+.equipment-btn-primary:hover {
+    background-color: #74a2f0;
+}
+
+.equipment-btn-danger {
+    color: #ffffff;
+    background-color: #c93b3b;
+}
+
+.equipment-btn-danger:hover {
+    background-color: #b02a2a;
+    color: #ffffff;
+}
+
+.equipment-btn.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.equipment-feedback {
+    min-height: 20px;
+    font-size: 14px;
+    color: #1f4e79;
+    text-align: center;
+}
+
+.equipment-feedback.is-warning {
+    color: #b02a37;
+}
+
+@media (max-width: 768px) {
+    .equipment-table {
+        min-width: 640px;
+    }
+
+    .equipment-actions {
+        flex-wrap: wrap;
+    }
+}

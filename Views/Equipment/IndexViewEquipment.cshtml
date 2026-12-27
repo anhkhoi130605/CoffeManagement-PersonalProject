@@ -1,0 +1,255 @@
+@model List<CoffeManagement.DTOs.Equipment.EquipmentDTO>
+@using CoffeManagement.DTOs.Equipment
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Danh sách trang thiết bị";
+    ViewData["ActiveMenu"] = "Equipment";
+    ViewData["ActiveSubMenu"] = "EquipmentList";
+
+    var equipments = Model ?? new List<EquipmentDTO>();
+    var totalCount = equipments.Count;
+    var totalQuantity = equipments.Sum(e => e.Quantity);
+    var grandTotal = equipments.Sum(e => e.TotalPrice);
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/equipment.css" asp-append-version="true" />
+}
+
+<div class="equipment-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="equipment-alert equipment-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="equipment-alert equipment-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <div class="equipment-table-wrapper">
+        <table class="equipment-table" id="equipmentTable">
+            <thead>
+                <tr>
+                    <th class="equipment-col-stt">STT</th>
+                    <th class="equipment-col-name js-sortable" data-sort-key="name" data-sort-type="text" title="Sắp xếp theo tên thiết bị">
+                        <div class="equipment-th-content">
+                            <span>Tên thiết bị</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="equipment-col-date js-sortable" data-sort-key="date" data-sort-type="date" title="Sắp xếp theo ngày mua">
+                        <div class="equipment-th-content">
+                            <span>Ngày mua</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="equipment-col-qty js-sortable" data-sort-key="qty" data-sort-type="number" title="Sắp xếp theo số lượng">
+                        <div class="equipment-th-content">
+                            <span>Số lượng</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="equipment-col-price js-sortable" data-sort-key="price" data-sort-type="number" title="Sắp xếp theo đơn giá">
+                        <div class="equipment-th-content">
+                            <span>Đơn giá</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="equipment-col-total js-sortable" data-sort-key="total" data-sort-type="number" title="Sắp xếp theo thành tiền">
+                        <div class="equipment-th-content">
+                            <span>Thành tiền</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="equipmentTableBody">
+                @if (equipments.Any())
+                {
+                    for (var i = 0; i < equipments.Count; i++)
+                    {
+                        var item = equipments[i];
+                        var purchaseDateText = item.PurchaseDate != default
+                            ? item.PurchaseDate.ToString("dd/MM/yyyy")
+                            : "-";
+                        var purchaseDateSort = item.PurchaseDate != default
+                            ? item.PurchaseDate.ToString("yyyy-MM-dd")
+                            : string.Empty;
+
+                        <tr class="js-equipment-row"
+                            data-id="@item.Id"
+                            data-name="@item.Name"
+                            data-date="@purchaseDateSort"
+                            data-qty="@item.Quantity"
+                            data-price="@item.UnitPrice.ToString(CultureInfo.InvariantCulture)"
+                            data-total="@item.TotalPrice.ToString(CultureInfo.InvariantCulture)">
+                            <td class="equipment-col-stt js-row-stt">@(i + 1)</td>
+                            <td class="equipment-col-name">@item.Name</td>
+                            <td class="equipment-col-date">@purchaseDateText</td>
+                            <td class="equipment-col-qty">@item.Quantity.ToString("N0")</td>
+                            <td class="equipment-col-price">@item.UnitPrice.ToString("N0") đ</td>
+                            <td class="equipment-col-total">@item.TotalPrice.ToString("N0") đ</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="equipment-empty-cell">Chưa có dữ liệu trang thiết bị.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="equipment-summary">
+        <span>Tổng số thiết bị: <strong>@totalCount</strong> (Tổng SL: <strong>@totalQuantity.ToString("N0")</strong>)</span>
+        <span>Tổng giá trị: <strong>@grandTotal.ToString("N0") đ</strong></span>
+    </div>
+
+    <div class="equipment-actions">
+        <a asp-controller="Equipment"
+           asp-action="CreateViewEquipment"
+           class="equipment-btn equipment-btn-primary">
+            Thêm
+        </a>
+        <a asp-controller="Equipment"
+           asp-action="UpdateViewEquipment"
+           class="equipment-btn is-disabled"
+           id="editEquipmentBtn"
+           data-base-url="@Url.Action("UpdateViewEquipment", "Equipment")"
+           aria-disabled="true">
+            Chỉnh sửa
+        </a>
+        <a asp-controller="Equipment"
+           asp-action="DeleteViewEquipment"
+           class="equipment-btn equipment-btn-danger is-disabled"
+           id="deleteEquipmentBtn"
+           data-base-url="@Url.Action("DeleteViewEquipment", "Equipment")"
+           aria-disabled="true">
+            Xóa
+        </a>
+    </div>
+
+    <div id="equipmentFeedback" class="equipment-feedback" aria-live="polite">
+        Chọn một dòng thiết bị trong danh sách để chỉnh sửa hoặc xóa.
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tbody = document.getElementById("equipmentTableBody");
+            const rows = document.querySelectorAll(".js-equipment-row");
+            const editBtn = document.getElementById("editEquipmentBtn");
+            const deleteBtn = document.getElementById("deleteEquipmentBtn");
+            const feedback = document.getElementById("equipmentFeedback");
+
+            let selectedId = "";
+
+            function updateActionLinks() {
+                const hasSelection = Boolean(selectedId);
+                [editBtn, deleteBtn].forEach(function (btn) {
+                    if (!btn) return;
+                    const baseUrl = btn.dataset.baseUrl || "";
+                    if (hasSelection) {
+                        btn.href = `${baseUrl}?id=${encodeURIComponent(selectedId)}`;
+                        btn.classList.remove("is-disabled");
+                        btn.setAttribute("aria-disabled", "false");
+                    } else {
+                        btn.href = baseUrl;
+                        btn.classList.add("is-disabled");
+                        btn.setAttribute("aria-disabled", "true");
+                    }
+                });
+            }
+
+            rows.forEach(function (row) {
+                row.addEventListener("click", function () {
+                    rows.forEach(function (r) { r.classList.remove("is-selected"); });
+                    row.classList.add("is-selected");
+                    selectedId = row.dataset.id || "";
+                    const name = row.dataset.name || selectedId;
+                    if (feedback) {
+                        feedback.textContent = `Đang chọn thiết bị: ${name}.`;
+                        feedback.classList.remove("is-warning");
+                    }
+                    updateActionLinks();
+                });
+            });
+
+            [editBtn, deleteBtn].forEach(function (btn) {
+                if (!btn) return;
+                btn.addEventListener("click", function (event) {
+                    if (!selectedId) {
+                        event.preventDefault();
+                        if (feedback) {
+                            feedback.textContent = "Vui lòng chọn một thiết bị trong bảng trước khi thao tác.";
+                            feedback.classList.add("is-warning");
+                        }
+                    }
+                });
+            });
+
+            // Sắp xếp nhanh các cột phía client
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tbody) return;
+                    const key = th.dataset.sortKey;
+                    const type = th.dataset.sortType;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rowArray = Array.from(tbody.querySelectorAll(".js-equipment-row"));
+                    rowArray.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        let cmp = 0;
+
+                        if (type === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rowArray.forEach(function (row, idx) {
+                        const sttCell = row.querySelector(".js-row-stt");
+                        if (sttCell) sttCell.textContent = String(idx + 1);
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

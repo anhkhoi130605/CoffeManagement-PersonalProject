@@ -587,6 +587,55 @@
     width: 44px;
 }
 
+/* Popup Chọn thực đơn */
+.menu-dialog {
+    max-width: 620px;
+}
+
+.menu-dialog-body {
+    padding: 20px 28px 22px;
+    gap: 16px;
+}
+
+.menu-items-scroll {
+    max-height: 210px;
+}
+
+.menu-ordered-scroll {
+    max-height: 110px;
+}
+
+.detail-items-table .col-menu-stt {
+    width: 11%;
+    text-align: center;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table .col-menu-dish {
+    width: 45%;
+    text-align: left;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table thead .col-menu-dish {
+    text-align: center;
+}
+
+.detail-items-table .col-menu-price {
+    width: 24%;
+    text-align: right;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table thead .col-menu-price {
+    text-align: center;
+}
+
+.detail-items-table .col-menu-qty {
+    width: 20%;
+    text-align: center;
+}
+
 @media (max-width: 768px) {
     .reserve-grid {
         grid-template-columns: 1fr;

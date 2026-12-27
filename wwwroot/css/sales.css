@@ -786,7 +786,78 @@
     cursor: inherit;
 }
 
+/* Popup Cài đặt in ấn hóa đơn (theo mẫu SRS 6.5.10) */
+.print-dialog {
+    max-width: 470px;
+}
+
+.print-dialog-body {
+    padding: 28px 38px 24px;
+    gap: 16px;
+}
+
+.print-form {
+    gap: 24px;
+}
+
+.print-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.print-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.print-label {
+    width: 96px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.print-select-paper {
+    flex: 0 0 auto;
+    width: 92px;
+}
+
+.print-select-printer {
+    flex: 0 0 auto;
+    width: 195px;
+}
+
+.print-limit-input {
+    flex: 0 0 auto;
+    width: 78px;
+    text-align: center;
+}
+
+.print-actions {
+    gap: 22px;
+    padding-top: 8px;
+    border-top: 1px solid #d0d0d0;
+}
+
+.print-action-btn {
+    min-width: 136px;
+}
+
 @media (max-width: 768px) {
+    .print-fields {
+        width: 100%;
+    }
+
+    .print-select-paper,
+    .print-select-printer,
+    .print-limit-input {
+        flex: 1;
+        width: auto;
+    }
     .checkout-payment-grid {
         grid-template-columns: 1fr;
     }

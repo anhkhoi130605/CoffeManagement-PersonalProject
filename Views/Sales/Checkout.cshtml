@@ -9,6 +9,7 @@
 
     var allTables = Model ?? new List<TableDTO>();
     var selectedTable = ViewBag.SelectedTable as TableDTO;
+    var printSettings = ViewBag.PrintSettings as PrintSettingsDTO ?? new PrintSettingsDTO();
 
     var displayTableName = selectedTable != null && !string.IsNullOrWhiteSpace(selectedTable.Name)
         ? char.ToLower(selectedTable.Name[0]) + selectedTable.Name[1..]
@@ -119,7 +120,10 @@
                           id="checkoutForm"
                           data-table-name="@selectedTable.Name"
                           data-cashier-name="@cashierName"
-                          data-total-amount="@totalAmount.ToString(CultureInfo.InvariantCulture)">
+                          data-total-amount="@totalAmount.ToString(CultureInfo.InvariantCulture)"
+                          data-paper-size="@printSettings.PaperSize"
+                          data-printer-name="@printSettings.PrinterName"
+                          data-print-limit="@printSettings.PrintLimit">
                         <input type="hidden" name="tableId" value="@selectedTable.Id" />
                         <input type="hidden" name="rowVersion" value="@selectedTable.RowVersionBase64" />
 
@@ -304,8 +308,32 @@
                     .replace(/'/g, "&#39;");
             }
 
+            let printedCount = 0;
+
             if (printBtn && checkoutForm) {
                 printBtn.addEventListener("click", function () {
+                    const printLimit = parseInt(checkoutForm.dataset.printLimit, 10) || 3;
+                    if (printedCount >= printLimit) {
+                        if (shortageMsg) {
+                            shortageMsg.textContent = `Đã đạt giới hạn in tối đa (${printLimit} lần) theo cài đặt in ấn.`;
+                        }
+                        return;
+                    }
+
+                    printedCount++;
+                    const paperSize = (checkoutForm.dataset.paperSize || "A5").toUpperCase();
+                    const printerName = escapeHtml(checkoutForm.dataset.printerName || "");
+                    const pageWidthCss = paperSize === "K58"
+                        ? "58mm"
+                        : paperSize === "K80"
+                            ? "80mm"
+                            : paperSize === "A4"
+                                ? "210mm"
+                                : "148mm";
+                    const pageSizeRule = paperSize === "A4" || paperSize === "A5"
+                        ? `@@page { size: ${paperSize}; margin: 8mm; }`
+                        : `@@page { size: ${pageWidthCss} auto; margin: 4mm; }`;
+
                     const tableName = escapeHtml(checkoutForm.dataset.tableName || "");
                     const cashierName = escapeHtml(checkoutForm.dataset.cashierName || "");
                     const paid = paidInput ? (parseFloat(paidInput.value) || 0) : 0;
@@ -327,7 +355,7 @@
                         }
                     });
 
-                    const printWindow = window.open("", "_blank", "width=420,height=600");
+                    const printWindow = window.open("", "_blank", "width=460,height=640");
                     if (!printWindow) {
                         window.print();
                         return;
@@ -339,7 +367,8 @@
     <meta charset="utf-8" />
     <title>Phiếu thanh toán - ${tableName}</title>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 13px; color: #111; margin: 16px; }
+        ${pageSizeRule}
+        body { font-family: Arial, sans-serif; font-size: 13px; color: #111; margin: 12px auto; max-width: ${pageWidthCss}; }
         h2 { text-align: center; margin: 0 0 4px; font-size: 16px; }
         .sub { text-align: center; margin: 0 0 12px; font-size: 12px; color: #444; }
         .meta { margin-bottom: 10px; line-height: 1.5; }
@@ -359,6 +388,7 @@
         <div><strong>Bàn:</strong> ${tableName}</div>
         <div><strong>Thu ngân:</strong> ${cashierName}</div>
         <div><strong>Thời gian:</strong> ${nowText}</div>
+        <div><strong>Khổ giấy / Máy in:</strong> ${escapeHtml(paperSize)} — ${printerName} (Lần in ${printedCount}/${printLimit})</div>
     </div>
     <table>
         <thead>

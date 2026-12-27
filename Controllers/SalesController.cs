@@ -505,7 +505,75 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
-		// TODO: Checkout (GET/POST - Thanh toán và in hóa đơn)
+		/// <summary>
+		/// Tab Thanh toán hóa đơn bàn
+		/// GET Sales/Checkout?tableId=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> CheckoutView(string? tableId, CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+
+			if (!string.IsNullOrWhiteSpace(tableId))
+			{
+				ViewBag.SelectedTable = await _salesService.GetTableByIdAsync(tableId, cancellationToken);
+			}
+
+			return View("Checkout", tables);
+		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Xử lý thanh toán hóa đơn của bàn (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST Sales/Checkout
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Checkout(
+			string tableId,
+			decimal customerPaid,
+			bool setTableAvailable,
+			byte[]? rowVersion,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+
+				var result = await _salesService.CheckoutAsync(
+					tableId,
+					customerPaid,
+					setTableAvailable,
+					username,
+					rowVersion,
+					cancellationToken);
+
+				var tableName = result?.Table?.Name ?? tableId;
+				var totalAmount = result?.TotalAmount ?? 0m;
+				var changeAmount = result?.ChangeAmount ?? 0m;
+
+				TempData["SuccessMessage"] = $"Đã thanh toán thành công {tableName} — Tổng: {totalAmount:N0} đ, khách đưa: {customerPaid:N0} đ, thối lại: {changeAmount:N0} đ.";
+				return RedirectToAction(nameof(CheckoutView));
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(CheckoutView));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				TempData["CheckoutCustomerPaid"] = customerPaid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				TempData["CheckoutSetTableAvailable"] = setTableAvailable ? "true" : "false";
+				return RedirectToAction(nameof(CheckoutView), new { tableId });
+			}
+		}
+
 		// TODO: PrintSettings (GET/POST - Cài đặt máy in, khổ giấy, giới hạn in)
 	}
 }

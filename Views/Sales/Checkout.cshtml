@@ -1,0 +1,405 @@
+@model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
+@using CoffeManagement.Models.Entities.Enum
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Quản lý bán hàng";
+    ViewData["ActiveMenu"] = "Sales";
+    ViewData["ActiveSalesTab"] = "CheckoutView";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var selectedTable = ViewBag.SelectedTable as TableDTO;
+
+    var displayTableName = selectedTable != null && !string.IsNullOrWhiteSpace(selectedTable.Name)
+        ? char.ToLower(selectedTable.Name[0]) + selectedTable.Name[1..]
+        : selectedTable?.Id;
+
+    var orderedItems = selectedTable?.OrderedItems ?? new List<OrderedItemDTO>();
+    var hasOrderedItems = orderedItems.Any();
+    var totalAmount = orderedItems.Sum(i => i.Quantity * i.UnitPrice);
+
+    var customerPaidRaw = TempData["CheckoutCustomerPaid"]?.ToString();
+    var customerPaidValue = decimal.TryParse(customerPaidRaw, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsedPaid)
+        ? parsedPaid
+        : totalAmount;
+    var setTableAvailableChecked = string.Equals(TempData["CheckoutSetTableAvailable"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+    var initialChange = customerPaidValue >= totalAmount ? customerPaidValue - totalAmount : 0m;
+    var cashierName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Nhân viên";
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+}
+
+<div class="sales-stage">
+    <div class="sales-container @(selectedTable != null ? "sales-backdrop-grid" : "")"
+         aria-hidden="@(selectedTable != null ? "true" : "false")">
+
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage) && selectedTable == null)
+        {
+            <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+        }
+
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Thanh toán">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    var isSelected = selectedTable != null && table.Id == selectedTable.Id ? "is-selected" : "";
+                    var canCheckout = table.Status == TableEnum.Occupied || table.Status == TableEnum.InUse;
+
+                    if (canCheckout)
+                    {
+                        <a asp-controller="Sales"
+                           asp-action="CheckoutView"
+                           asp-route-tableId="@table.Id"
+                           class="sales-table-cell @statusClass @isSelected"
+                           data-table-id="@table.Id"
+                           data-table-name="@table.Name"
+                           data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="sales-table-cell @statusClass @isSelected js-invalid-checkout-table"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.Name"
+                                data-table-status="@statusText">
+                            <span class="sales-table-name">@table.Name</span>
+                            <span class="sales-table-status">&lt;@statusText&gt;</span>
+                        </button>
+                    }
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+
+        <div id="checkoutFeedback" class="sales-feedback" aria-live="polite">
+            Chọn một bàn đang có khách hoặc đang dùng để thanh toán hóa đơn.
+        </div>
+    </div>
+
+    @if (selectedTable != null)
+    {
+        <div class="sales-detail-overlay">
+            <div class="sales-detail-dialog checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkoutDialogTitle">
+                <div class="sales-detail-header" id="checkoutDialogTitle">
+                    Thanh toán @displayTableName
+                </div>
+
+                <div class="sales-detail-body checkout-dialog-body">
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                    }
+
+                    <form asp-controller="Sales"
+                          asp-action="Checkout"
+                          method="post"
+                          class="transfer-form checkout-form"
+                          id="checkoutForm"
+                          data-table-name="@selectedTable.Name"
+                          data-cashier-name="@cashierName"
+                          data-total-amount="@totalAmount.ToString(CultureInfo.InvariantCulture)">
+                        <input type="hidden" name="tableId" value="@selectedTable.Id" />
+                        <input type="hidden" name="rowVersion" value="@selectedTable.RowVersionBase64" />
+
+                        <fieldset class="detail-groupbox">
+                            <legend>@selectedTable.Name</legend>
+                            <div class="detail-items-scroll checkout-items-scroll">
+                                @if (hasOrderedItems)
+                                {
+                                    <table class="detail-items-table" id="checkoutItemsTable">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-checkout-dish">Tên món</th>
+                                                <th class="col-checkout-qty">SL</th>
+                                                <th class="col-checkout-amount">Thành tiền</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in orderedItems)
+                                            {
+                                                var lineTotal = item.Quantity * item.UnitPrice;
+                                                <tr>
+                                                    <td class="col-checkout-dish">@item.DishName</td>
+                                                    <td class="col-checkout-qty">@item.Quantity</td>
+                                                    <td class="col-checkout-amount">@lineTotal.ToString("N0")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <p class="detail-empty-text">Bàn này hiện chưa có món nào chưa thanh toán.</p>
+                                }
+                            </div>
+                        </fieldset>
+
+                        <div class="checkout-total-row">
+                            <span class="checkout-total-label">Tổng:</span>
+                            <span class="checkout-total-value" id="checkoutTotalDisplay">@totalAmount.ToString("N0") đ</span>
+                        </div>
+
+                        <div class="checkout-payment-grid">
+                            <div class="checkout-money-col">
+                                <div class="checkout-money-row">
+                                    <label class="checkout-money-label" for="customerPaidInput">Khách đưa:</label>
+                                    <input type="number"
+                                           id="customerPaidInput"
+                                           name="customerPaid"
+                                           class="transfer-input checkout-money-input"
+                                           value="@customerPaidValue.ToString("0.##", CultureInfo.InvariantCulture)"
+                                           min="0"
+                                           step="1000"
+                                           @(hasOrderedItems ? "" : "disabled")
+                                           required />
+                                </div>
+
+                                <div class="checkout-money-row">
+                                    <span class="checkout-money-label">Thối lại:</span>
+                                    <strong class="checkout-change-value" id="checkoutChangeDisplay">
+                                        @initialChange.ToString("N0")
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="checkout-print-col">
+                                <button type="button"
+                                        class="checkout-print-btn"
+                                        id="printReceiptBtn"
+                                        @(hasOrderedItems ? "" : "disabled")>
+                                    In phiếu<br />thanh toán...
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="checkout-shortage-msg" id="checkoutShortageMsg" aria-live="polite"></p>
+
+                        <label class="checkout-checkbox-row" for="setTableAvailableCheckbox">
+                            <input type="checkbox"
+                                   id="setTableAvailableCheckbox"
+                                   name="setTableAvailable"
+                                   value="true"
+                                   @(setTableAvailableChecked ? "checked" : "")
+                                   @(hasOrderedItems ? "" : "disabled") />
+                            <span>Đổi trạng thái bàn sang trống sau khi thanh toán</span>
+                        </label>
+
+                        <div class="transfer-actions">
+                            <button type="submit"
+                                    class="detail-submit-btn"
+                                    id="confirmCheckoutBtn"
+                                    @(hasOrderedItems ? "" : "disabled")>
+                                Thanh toán
+                            </button>
+                            <a asp-controller="Sales"
+                               asp-action="CheckoutView"
+                               class="detail-close-btn"
+                               id="closeCheckoutDialogBtn">
+                                Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const feedback = document.getElementById("checkoutFeedback");
+            const invalidButtons = document.querySelectorAll(".js-invalid-checkout-table");
+
+            invalidButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    if (!feedback) return;
+                    const name = btn.dataset.tableName || "Bàn này";
+                    const status = btn.dataset.tableStatus || "";
+                    feedback.textContent = `${name} đang ở trạng thái <${status}>. Chỉ có thể thanh toán bàn đang có khách hoặc đang dùng.`;
+                    feedback.classList.add("is-warning");
+                });
+            });
+
+            const checkoutForm = document.getElementById("checkoutForm");
+            const paidInput = document.getElementById("customerPaidInput");
+            const changeDisplay = document.getElementById("checkoutChangeDisplay");
+            const shortageMsg = document.getElementById("checkoutShortageMsg");
+            const confirmBtn = document.getElementById("confirmCheckoutBtn");
+            const printBtn = document.getElementById("printReceiptBtn");
+            const currencyFormatter = new Intl.NumberFormat("vi-VN");
+
+            const totalAmount = checkoutForm ? (parseFloat(checkoutForm.dataset.totalAmount) || 0) : 0;
+
+            function syncCheckoutState() {
+                if (!paidInput || !changeDisplay || !confirmBtn) return;
+
+                if (totalAmount <= 0) {
+                    confirmBtn.disabled = true;
+                    return;
+                }
+
+                const paid = parseFloat(paidInput.value);
+                if (isNaN(paid) || paid < 0) {
+                    changeDisplay.textContent = "0";
+                    if (shortageMsg) {
+                        shortageMsg.textContent = "Vui lòng nhập số tiền khách đưa hợp lệ.";
+                    }
+                    confirmBtn.disabled = true;
+                    return;
+                }
+
+                if (paid < totalAmount) {
+                    const shortage = totalAmount - paid;
+                    changeDisplay.textContent = "0";
+                    if (shortageMsg) {
+                        shortageMsg.textContent = `Số tiền khách đưa còn thiếu ${currencyFormatter.format(shortage)} đ.`;
+                    }
+                    confirmBtn.disabled = true;
+                    return;
+                }
+
+                const change = paid - totalAmount;
+                changeDisplay.textContent = currencyFormatter.format(change);
+                if (shortageMsg) {
+                    shortageMsg.textContent = "";
+                }
+                confirmBtn.disabled = false;
+            }
+
+            if (paidInput) {
+                paidInput.addEventListener("input", syncCheckoutState);
+                paidInput.addEventListener("change", syncCheckoutState);
+                syncCheckoutState();
+            }
+
+            function escapeHtml(text) {
+                return String(text || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            if (printBtn && checkoutForm) {
+                printBtn.addEventListener("click", function () {
+                    const tableName = escapeHtml(checkoutForm.dataset.tableName || "");
+                    const cashierName = escapeHtml(checkoutForm.dataset.cashierName || "");
+                    const paid = paidInput ? (parseFloat(paidInput.value) || 0) : 0;
+                    const change = Math.max(0, paid - totalAmount);
+                    const nowText = escapeHtml(new Date().toLocaleString("vi-VN"));
+
+                    const rows = [];
+                    const tableRows = document.querySelectorAll("#checkoutItemsTable tbody tr");
+                    tableRows.forEach(function (tr) {
+                        const cells = tr.querySelectorAll("td");
+                        if (cells.length >= 3) {
+                            rows.push(
+                                `<tr>
+                                    <td>${escapeHtml(cells[0].textContent)}</td>
+                                    <td style="text-align:center;">${escapeHtml(cells[1].textContent)}</td>
+                                    <td style="text-align:right;">${escapeHtml(cells[2].textContent)}</td>
+                                </tr>`
+                            );
+                        }
+                    });
+
+                    const printWindow = window.open("", "_blank", "width=420,height=600");
+                    if (!printWindow) {
+                        window.print();
+                        return;
+                    }
+
+                    printWindow.document.write(`<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Phiếu thanh toán - ${tableName}</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 13px; color: #111; margin: 16px; }
+        h2 { text-align: center; margin: 0 0 4px; font-size: 16px; }
+        .sub { text-align: center; margin: 0 0 12px; font-size: 12px; color: #444; }
+        .meta { margin-bottom: 10px; line-height: 1.5; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { padding: 4px 2px; border-bottom: 1px dashed #666; }
+        th { text-align: left; }
+        .summary { margin-top: 10px; line-height: 1.6; }
+        .summary-row { display: flex; justify-content: space-between; }
+        .summary-row.total { font-weight: bold; font-size: 15px; border-top: 1px solid #111; padding-top: 4px; }
+        .thanks { text-align: center; margin-top: 16px; font-style: italic; }
+    </style>
+</head>
+<body>
+    <h2>PHIẾU THANH TOÁN</h2>
+    <p class="sub">Phần mềm quản lý quán cà phê ver 1.0</p>
+    <div class="meta">
+        <div><strong>Bàn:</strong> ${tableName}</div>
+        <div><strong>Thu ngân:</strong> ${cashierName}</div>
+        <div><strong>Thời gian:</strong> ${nowText}</div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Tên món</th>
+                <th style="text-align:center;">SL</th>
+                <th style="text-align:right;">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>${rows.join("")}</tbody>
+    </table>
+    <div class="summary">
+        <div class="summary-row total"><span>Tổng cộng:</span><span>${currencyFormatter.format(totalAmount)} đ</span></div>
+        <div class="summary-row"><span>Khách đưa:</span><span>${currencyFormatter.format(paid)} đ</span></div>
+        <div class="summary-row"><span>Thối lại:</span><span>${currencyFormatter.format(change)} đ</span></div>
+    </div>
+    <p class="thanks">Cảm ơn quý khách và hẹn gặp lại!</p>
+</body>
+</html>`);
+                    printWindow.document.close();
+                    printWindow.focus();
+                    printWindow.print();
+                });
+            }
+
+            if (checkoutForm && confirmBtn) {
+                checkoutForm.addEventListener("submit", function () {
+                    syncCheckoutState();
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = "Đang thanh toán...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closeCheckoutDialogBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

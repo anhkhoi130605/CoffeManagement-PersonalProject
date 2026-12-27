@@ -48,6 +48,13 @@ namespace CoffeManagement.Interfaces.Sales
 			string? username = null,
 			byte[]? rowVersion = null,
 			CancellationToken cancellationToken = default);
+		Task<CheckoutDTO?> CheckoutAsync(
+			string tableId,
+			decimal customerPaid,
+			bool setTableAvailable = false,
+			string? username = null,
+			byte[]? rowVersion = null,
+			CancellationToken cancellationToken = default);
 	}
 
 }

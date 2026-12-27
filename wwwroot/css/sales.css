@@ -636,7 +636,164 @@
     text-align: center;
 }
 
+/* Popup Thanh toán (theo mẫu SRS 6.5.9) */
+.checkout-dialog {
+    max-width: 560px;
+}
+
+.checkout-dialog-body {
+    padding: 20px 28px 22px;
+    gap: 14px;
+}
+
+.checkout-form {
+    gap: 12px;
+}
+
+.checkout-items-scroll {
+    max-height: 165px;
+}
+
+.detail-items-table .col-checkout-dish {
+    width: 56%;
+    text-align: left;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table thead .col-checkout-dish {
+    text-align: center;
+}
+
+.detail-items-table .col-checkout-qty {
+    width: 14%;
+    text-align: center;
+    border-right: 1px solid #555555;
+}
+
+.detail-items-table .col-checkout-amount {
+    width: 30%;
+    text-align: right;
+}
+
+.detail-items-table thead .col-checkout-amount {
+    text-align: center;
+}
+
+.checkout-total-row {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 28px;
+    font-size: 16px;
+    color: #111111;
+    padding-top: 2px;
+}
+
+.checkout-total-value {
+    font-weight: 700;
+}
+
+.checkout-payment-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 20px;
+    align-items: stretch;
+}
+
+.checkout-money-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+.checkout-money-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.checkout-money-label {
+    width: 90px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.checkout-money-input {
+    max-width: 150px;
+    text-align: right;
+}
+
+.checkout-change-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111111;
+    padding-left: 8px;
+}
+
+.checkout-print-col {
+    display: flex;
+    align-items: stretch;
+}
+
+.checkout-print-btn {
+    min-width: 156px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.3;
+    color: #111111;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.checkout-print-btn:hover:not(:disabled) {
+    background-color: #c8c8c8;
+}
+
+.checkout-print-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.checkout-shortage-msg {
+    min-height: 18px;
+    margin: -4px 0 0;
+    font-size: 13px;
+    color: #b02a37;
+    text-align: center;
+}
+
+.checkout-checkbox-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    color: #111111;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkout-checkbox-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: inherit;
+}
+
 @media (max-width: 768px) {
+    .checkout-payment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-print-btn {
+        width: 100%;
+    }
     .reserve-grid {
         grid-template-columns: 1fr;
     }

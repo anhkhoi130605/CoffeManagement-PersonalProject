@@ -505,6 +505,11 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// Tab Thanh toán hóa đơn bàn
 		/// GET Sales/Checkout?tableId=...
@@ -517,6 +522,7 @@ namespace CoffeManagement.Controllers
 			if (!string.IsNullOrWhiteSpace(tableId))
 			{
 				ViewBag.SelectedTable = await _salesService.GetTableByIdAsync(tableId, cancellationToken);
+				ViewBag.PrintSettings = await _salesService.GetPrintSettingsAsync(User.Identity?.Name, cancellationToken);
 			}
 
 			return View("Checkout", tables);
@@ -574,6 +580,60 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
-		// TODO: PrintSettings (GET/POST - Cài đặt máy in, khổ giấy, giới hạn in)
+
+
+
+
+
+
+		/// <summary>
+		/// Tab Cài đặt in ấn hóa đơn
+		/// GET Sales/PrintSettingsView
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> PrintSettingsView(CancellationToken cancellationToken)
+		{
+			var tables = await _salesService.GetAllTablesAsync(cancellationToken);
+			ViewBag.PrintSettings = await _salesService.GetPrintSettingsAsync(User.Identity?.Name, cancellationToken);
+
+			return View("PrintSettings", tables);
+		}
+
+
+
+
+
+
+
+		/// <summary>
+		/// Lưu cài đặt in ấn hóa đơn (Khổ giấy, Máy in, Giới hạn in - chuẩn PRG)
+		/// POST Sales/PrintSettings
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> PrintSettings(
+			PrintSettingsDTO request,
+			CancellationToken cancellationToken)
+		{
+			try
+			{
+				var username = User.Identity?.Name;
+				var saved = await _salesService.SavePrintSettingsAsync(request, username, cancellationToken);
+
+				TempData["SuccessMessage"] = $"Đã lưu cài đặt in ấn (Khổ giấy: {saved.PaperSize}, Máy in: {saved.PrinterName}, Giới hạn in: {saved.PrintLimit}).";
+				return RedirectToAction(nameof(PrintSettingsView));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				TempData["PrintPaperSize"] = request?.PaperSize;
+				TempData["PrintPrinterName"] = request?.PrinterName;
+				if (request != null)
+				{
+					TempData["PrintLimit"] = request.PrintLimit.ToString();
+				}
+				return RedirectToAction(nameof(PrintSettingsView));
+			}
+		}
 	}
 }

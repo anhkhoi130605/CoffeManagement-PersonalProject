@@ -55,6 +55,13 @@ namespace CoffeManagement.Interfaces.Sales
 			string? username = null,
 			byte[]? rowVersion = null,
 			CancellationToken cancellationToken = default);
+		Task<PrintSettingsDTO?> GetPrintSettingsAsync(
+			string? username = null,
+			CancellationToken cancellationToken = default);
+		Task<PrintSettingsDTO> SavePrintSettingsAsync(
+			PrintSettingsDTO request,
+			string? username = null,
+			CancellationToken cancellationToken = default);
 	}
 
 }

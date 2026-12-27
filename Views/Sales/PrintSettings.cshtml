@@ -1,0 +1,178 @@
+@model List<CoffeManagement.DTOs.Sale.TableDTO>
+@using CoffeManagement.DTOs.Sale
+@using CoffeManagement.Models.Entities.Enum
+@{
+    ViewData["SectionTitle"] = "Quản lý bán hàng";
+    ViewData["ActiveMenu"] = "Sales";
+    ViewData["ActiveSalesTab"] = "PrintSettingsView";
+
+    var allTables = Model ?? new List<TableDTO>();
+    var settings = ViewBag.PrintSettings as PrintSettingsDTO ?? new PrintSettingsDTO();
+
+    var paperSizeValue = TempData["PrintPaperSize"]?.ToString() ?? settings.PaperSize;
+    var printerNameValue = TempData["PrintPrinterName"]?.ToString() ?? settings.PrinterName;
+    var printLimitValue = int.TryParse(TempData["PrintLimit"]?.ToString(), out var parsedLimit)
+        ? parsedLimit
+        : settings.PrintLimit;
+
+    var paperSizes = new List<string> { "A5", "A4", "K80", "K58" };
+    if (!string.IsNullOrWhiteSpace(paperSizeValue)
+        && !paperSizes.Contains(paperSizeValue, StringComparer.OrdinalIgnoreCase))
+    {
+        paperSizes.Insert(0, paperSizeValue);
+    }
+
+    var printers = new List<string>
+    {
+        "Canon XL22",
+        "Epson TM-T82",
+        "Xprinter XP-K200L",
+        "HP LaserJet Pro",
+        "Microsoft Print to PDF"
+    };
+    if (!string.IsNullOrWhiteSpace(printerNameValue)
+        && !printers.Contains(printerNameValue, StringComparer.OrdinalIgnoreCase))
+    {
+        printers.Insert(0, printerNameValue);
+    }
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+}
+
+<div class="sales-stage">
+    <div class="sales-container sales-backdrop-grid" aria-hidden="true">
+        <div class="sales-table-grid" id="salesTableGrid" role="grid" aria-label="Danh sách bàn - Cài đặt in ấn">
+            @if (allTables.Any())
+            {
+                foreach (var table in allTables)
+                {
+                    var statusText = table.Status.GetDisplayName().ToLower();
+                    var statusClass = $"status-{table.Status.ToString().ToLowerInvariant()}";
+                    <div class="sales-table-cell @statusClass">
+                        <span class="sales-table-name">@table.Name</span>
+                        <span class="sales-table-status">&lt;@statusText&gt;</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="sales-empty">Chưa có dữ liệu bàn trong hệ thống.</div>
+            }
+        </div>
+
+        @await Html.PartialAsync("_SalesActionBar")
+    </div>
+
+    <div class="sales-detail-overlay">
+        <div class="sales-detail-dialog print-dialog" role="dialog" aria-modal="true" aria-labelledby="printDialogTitle">
+            <div class="sales-detail-header" id="printDialogTitle">
+                Cài đặt in ấn hóa đơn
+            </div>
+
+            <div class="sales-detail-body print-dialog-body">
+                @if (!string.IsNullOrWhiteSpace(successMessage))
+                {
+                    <div class="sales-alert sales-alert-success" role="status">@successMessage</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="sales-alert sales-alert-error" role="alert">@errorMessage</div>
+                }
+
+                <form asp-controller="Sales"
+                      asp-action="PrintSettings"
+                      method="post"
+                      class="transfer-form print-form"
+                      id="printSettingsForm">
+                    <div class="print-fields">
+                        <div class="print-row">
+                            <label class="print-label" for="paperSizeSelect">Khổ giấy:</label>
+                            <select id="paperSizeSelect"
+                                    name="PaperSize"
+                                    class="transfer-select print-select-paper"
+                                    required>
+                                @foreach (var size in paperSizes)
+                                {
+                                    var isSelected = string.Equals(size, paperSizeValue, StringComparison.OrdinalIgnoreCase);
+                                    <option value="@size" selected="@isSelected">@size</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="print-row">
+                            <label class="print-label" for="printerNameSelect">Máy in:</label>
+                            <select id="printerNameSelect"
+                                    name="PrinterName"
+                                    class="transfer-select print-select-printer"
+                                    required>
+                                @foreach (var printer in printers)
+                                {
+                                    var isSelected = string.Equals(printer, printerNameValue, StringComparison.OrdinalIgnoreCase);
+                                    <option value="@printer" selected="@isSelected">@printer</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="print-row">
+                            <label class="print-label" for="printLimitInput">Giới hạn in:</label>
+                            <input type="number"
+                                   id="printLimitInput"
+                                   name="PrintLimit"
+                                   class="transfer-input print-limit-input"
+                                   value="@printLimitValue"
+                                   min="1"
+                                   max="99"
+                                   step="1"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="transfer-actions print-actions">
+                        <button type="submit"
+                                class="detail-submit-btn print-action-btn"
+                                id="savePrintSettingsBtn">
+                            Lưu
+                        </button>
+                        <a asp-controller="Sales"
+                           asp-action="Index"
+                           class="detail-close-btn print-action-btn"
+                           id="closePrintSettingsBtn">
+                            Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const printForm = document.getElementById("printSettingsForm");
+            const saveBtn = document.getElementById("savePrintSettingsBtn");
+
+            if (printForm && saveBtn) {
+                printForm.addEventListener("submit", function () {
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = "Đang lưu...";
+                });
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    const closeBtn = document.getElementById("closePrintSettingsBtn");
+                    if (closeBtn) {
+                        closeBtn.click();
+                    }
+                }
+            });
+        })();
+    </script>
+}

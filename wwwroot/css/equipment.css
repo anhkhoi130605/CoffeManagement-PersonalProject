@@ -227,7 +227,157 @@
     color: #b02a37;
 }
 
+/* Form Thêm / Chỉnh sửa trang thiết bị (đồng bộ với employee.css) */
+.equipment-create-form {
+    padding: 12px 10px 8px;
+}
+
+.equipment-create-fields {
+    max-width: 660px;
+}
+
+.equipment-field-group {
+    margin-bottom: 18px;
+}
+
+.equipment-field-group .equipment-form-row {
+    margin-bottom: 4px;
+}
+
+.equipment-validation-summary {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    color: #b02a37;
+    background-color: #f8d7da;
+    border: 1px solid #f1aeb5;
+    border-radius: 2px;
+    font-size: 14px;
+}
+
+.equipment-validation-summary.validation-summary-valid {
+    display: none;
+}
+
+.equipment-validation-summary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.equipment-field-error {
+    display: block;
+    margin-left: 142px;
+    color: #d93025;
+    font-size: 13px;
+}
+
+.equipment-form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.equipment-form-label {
+    width: 130px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.equipment-form-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.equipment-form-input:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.equipment-input-readonly {
+    background-color: #d9d9d9;
+    font-weight: 600;
+    cursor: default;
+}
+
+.equipment-input-readonly:focus {
+    border-color: #555555;
+    box-shadow: none;
+}
+
+.equipment-date-input {
+    max-width: 220px;
+}
+
+.equipment-qty-price-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.equipment-qty-input {
+    max-width: 120px;
+    text-align: center;
+}
+
+.equipment-price-input {
+    text-align: right;
+}
+
+.equipment-inline-label {
+    white-space: nowrap;
+    font-size: 15px;
+    color: #111111;
+}
+
+.equipment-form-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 28px;
+    padding-left: 142px;
+}
+
+.equipment-required-note {
+    margin: 22px 0 0;
+    font-size: 14px;
+    color: #111111;
+}
+
 @media (max-width: 768px) {
+    .equipment-form-row,
+    .equipment-qty-price-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .equipment-form-label,
+    .equipment-date-input,
+    .equipment-qty-input {
+        width: auto;
+        max-width: none;
+    }
+
+    .equipment-field-error,
+    .equipment-form-actions {
+        margin-left: 0;
+        padding-left: 0;
+    }
+
     .equipment-table {
         min-width: 640px;
     }

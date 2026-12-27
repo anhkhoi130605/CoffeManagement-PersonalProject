@@ -20,7 +20,7 @@
 }
 
 <!-- Thanh chọn nhân viên cần chỉnh sửa -->
-<form asp-controller="Employee" asp-action="UpdateUser" method="get" class="employee-selector-form">
+<form asp-controller="Employee" asp-action="UpdateUserView" method="get" class="employee-selector-form">
     <div class="employee-form-row employee-selector-row">
         <label for="selectEmployee" class="employee-form-label">Chọn nhân viên:</label>
         <div class="employee-select-wrapper employee-selector-wrapper">
@@ -135,7 +135,7 @@
 
             <div class="employee-form-actions">
                 <button type="submit" class="employee-btn employee-btn-submit" disabled="@(!hasSelectedUser ? "disabled" : null)">Cập nhật</button>
-                <a asp-controller="Employee" asp-action="Index" class="employee-btn">Hủy</a>
+                <a asp-controller="Employee" asp-action="IndexUserView" class="employee-btn">Hủy</a>
             </div>
 
             <p class="employee-required-note">(*) : Các trường bắt buộc nhập</p>

@@ -1,0 +1,266 @@
+@model CoffeManagement.DTOs.Equipment.EquipmentDTO
+@using CoffeManagement.DTOs.Equipment
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Chỉnh sửa trang thiết bị";
+    ViewData["ActiveMenu"] = "Equipment";
+    ViewData["ActiveSubMenu"] = "EquipmentEdit";
+
+    var equipments = ViewBag.Equipments as List<EquipmentDTO> ?? new List<EquipmentDTO>();
+    var selectedId = ViewBag.SelectedId as string ?? Model?.Id ?? string.Empty;
+    var hasSelectedEquipment = !string.IsNullOrWhiteSpace(selectedId);
+
+    var purchaseDateValue = Model?.PurchaseDate != default
+        ? Model!.PurchaseDate.ToString("yyyy-MM-dd")
+        : DateTime.Today.ToString("yyyy-MM-dd");
+    var quantityValue = Model != null && Model.Quantity > 0 ? Model.Quantity : 1;
+    var unitPriceValue = Model != null && Model.UnitPrice > 0 ? Model.UnitPrice : 0m;
+    var totalPriceValue = hasSelectedEquipment
+        ? (Model != null && Model.TotalPrice > 0 ? Model.TotalPrice : quantityValue * unitPriceValue)
+        : 0m;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/equipment.css" asp-append-version="true" />
+}
+
+<!-- Thanh chọn trang thiết bị cần chỉnh sửa -->
+<form asp-controller="Equipment"
+      asp-action="UpdateEquipmentView"
+      method="get"
+      class="equipment-selector-form">
+    <div class="equipment-form-row equipment-selector-row">
+        <label for="selectEquipment" class="equipment-form-label">Chọn thiết bị:</label>
+        <div class="equipment-select-wrapper equipment-selector-wrapper">
+            <select id="selectEquipment"
+                    name="id"
+                    class="equipment-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn trang thiết bị cần chỉnh sửa --</option>
+                @foreach (var item in equipments)
+                {
+                    var isSelected = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Id" selected="@(isSelected ? "selected" : null)">
+                        @item.Name (@item.Id)
+                    </option>
+                }
+            </select>
+            <span class="equipment-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form cập nhật thông tin trang thiết bị -->
+<form asp-controller="Equipment"
+      asp-action="UpdateEquipment"
+      asp-route-id="@selectedId"
+      method="post"
+      class="equipment-create-form"
+      id="equipmentUpdateForm">
+    <input type="hidden" asp-for="Id" value="@selectedId" />
+
+    <div class="equipment-create-fields">
+        <div asp-validation-summary="ModelOnly" class="equipment-validation-summary"></div>
+
+        @if (!hasSelectedEquipment)
+        {
+            <div class="equipment-feedback">
+                Vui lòng chọn một trang thiết bị từ danh sách phía trên để chỉnh sửa.
+            </div>
+        }
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label for="equipmentCode" class="equipment-form-label">Mã thiết bị:</label>
+                <input id="equipmentCode"
+                       type="text"
+                       value="@selectedId"
+                       class="equipment-form-input equipment-input-readonly equipment-code-input"
+                       placeholder="Chưa chọn thiết bị"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label for="equipmentName" class="equipment-form-label">* Tên thiết bị:</label>
+                <input id="equipmentName"
+                       asp-for="Name"
+                       type="text"
+                       maxlength="100"
+                       class="equipment-form-input"
+                       placeholder="Nhập tên trang thiết bị"
+                       disabled="@(!hasSelectedEquipment ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="Name" class="equipment-field-error"></span>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label for="equipmentPurchaseDate" class="equipment-form-label">* Ngày mua:</label>
+                <input id="equipmentPurchaseDate"
+                       name="PurchaseDate"
+                       type="date"
+                       value="@purchaseDateValue"
+                       class="equipment-form-input equipment-date-input"
+                       disabled="@(!hasSelectedEquipment ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="PurchaseDate" class="equipment-field-error"></span>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label for="equipmentQuantity" class="equipment-form-label">* Số lượng:</label>
+                <div class="equipment-qty-price-group">
+                    <input id="equipmentQuantity"
+                           asp-for="Quantity"
+                           type="number"
+                           min="1"
+                           step="1"
+                           value="@quantityValue"
+                           class="equipment-form-input equipment-qty-input"
+                           disabled="@(!hasSelectedEquipment ? "disabled" : null)"
+                           required />
+
+                    <label for="equipmentUnitPrice" class="equipment-inline-label">* Đơn giá:</label>
+                    <input id="equipmentUnitPrice"
+                           name="UnitPrice"
+                           type="number"
+                           min="0"
+                           step="1000"
+                           value="@unitPriceValue.ToString("0.##", CultureInfo.InvariantCulture)"
+                           class="equipment-form-input equipment-price-input"
+                           disabled="@(!hasSelectedEquipment ? "disabled" : null)"
+                           required />
+                </div>
+            </div>
+            <span asp-validation-for="Quantity" class="equipment-field-error"></span>
+            <span asp-validation-for="UnitPrice" class="equipment-field-error"></span>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label for="equipmentTotalDisplay" class="equipment-form-label">Thành tiền:</label>
+                <input id="equipmentTotalDisplay"
+                       type="text"
+                       value="@totalPriceValue.ToString("N0") VNĐ"
+                       class="equipment-form-input equipment-input-readonly"
+                       readonly />
+                <input id="equipmentTotalHidden"
+                       type="hidden"
+                       name="TotalPrice"
+                       value="@totalPriceValue.ToString("0.##", CultureInfo.InvariantCulture)" />
+            </div>
+        </div>
+
+        <div class="equipment-form-actions">
+            <button type="submit"
+                    class="equipment-btn equipment-btn-primary"
+                    id="equipmentSubmitBtn"
+                    disabled="@(!hasSelectedEquipment ? "disabled" : null)">
+                Cập nhật
+            </button>
+            <button type="button"
+                    id="equipmentCancelBtn"
+                    class="equipment-btn"
+                    disabled="@(!hasSelectedEquipment ? "disabled" : null)">
+                Hủy
+            </button>
+            <a asp-controller="Equipment" asp-action="IndexViewEquipment" class="equipment-btn">Quay lại</a>
+        </div>
+
+        <p class="equipment-required-note">(*) : Các trường bắt buộc nhập</p>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("equipmentUpdateForm");
+            const nameInput = document.getElementById("equipmentName");
+            const dateInput = document.getElementById("equipmentPurchaseDate");
+            const qtyInput = document.getElementById("equipmentQuantity");
+            const priceInput = document.getElementById("equipmentUnitPrice");
+            const totalDisplay = document.getElementById("equipmentTotalDisplay");
+            const totalHidden = document.getElementById("equipmentTotalHidden");
+            const cancelBtn = document.getElementById("equipmentCancelBtn");
+            const submitBtn = document.getElementById("equipmentSubmitBtn");
+            const hasSelected = @(hasSelectedEquipment ? "true" : "false");
+            const currencyFormatter = new Intl.NumberFormat("vi-VN");
+
+            const initialState = {
+                name: @Html.Raw(JsonSerializer.Serialize(Model?.Name ?? string.Empty)),
+                purchaseDate: @Html.Raw(JsonSerializer.Serialize(purchaseDateValue)),
+                quantity: @Html.Raw(JsonSerializer.Serialize(quantityValue.ToString(CultureInfo.InvariantCulture))),
+                unitPrice: @Html.Raw(JsonSerializer.Serialize(unitPriceValue.ToString("0.##", CultureInfo.InvariantCulture)))
+            };
+
+            function updateTotalPrice() {
+                if (!qtyInput || !priceInput || !totalDisplay || !totalHidden) return;
+                if (!hasSelected) {
+                    totalDisplay.value = "0 VNĐ";
+                    totalHidden.value = "0";
+                    return;
+                }
+                const qty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+                const price = Math.max(0, parseFloat(priceInput.value) || 0);
+                const total = qty * price;
+                totalDisplay.value = `${currencyFormatter.format(total)} VNĐ`;
+                totalHidden.value = String(total);
+            }
+
+            if (qtyInput) {
+                qtyInput.addEventListener("input", updateTotalPrice);
+                qtyInput.addEventListener("change", updateTotalPrice);
+            }
+
+            if (priceInput) {
+                priceInput.addEventListener("input", updateTotalPrice);
+                priceInput.addEventListener("change", updateTotalPrice);
+            }
+
+            updateTotalPrice();
+
+            if (form && cancelBtn) {
+                cancelBtn.addEventListener("click", function () {
+                    if (nameInput) {
+                        nameInput.value = initialState.name;
+                        nameInput.classList.remove("input-validation-error");
+                    }
+                    if (dateInput) {
+                        dateInput.value = initialState.purchaseDate;
+                        dateInput.classList.remove("input-validation-error");
+                    }
+                    if (qtyInput) {
+                        qtyInput.value = initialState.quantity;
+                        qtyInput.classList.remove("input-validation-error");
+                    }
+                    if (priceInput) {
+                        priceInput.value = initialState.unitPrice;
+                        priceInput.classList.remove("input-validation-error");
+                    }
+                    updateTotalPrice();
+
+                    form.querySelectorAll(".equipment-field-error").forEach(function (el) {
+                        el.textContent = "";
+                    });
+                    const summary = form.querySelector(".equipment-validation-summary");
+                    if (summary) {
+                        summary.innerHTML = "";
+                    }
+                });
+            }
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    updateTotalPrice();
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang cập nhật...";
+                });
+            }
+        })();
+    </script>
+}

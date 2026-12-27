@@ -23,6 +23,9 @@ namespace CoffeManagement.Models.Entities.Enum
 		CancelTable = 5,
 
 		[Display(Name = "Gọi món", Description = "Chọn thực đơn và gọi món cho bàn")]
-		OrderMenu = 6
+		OrderMenu = 6,
+
+		[Display(Name = "Thanh toán", Description = "Thanh toán hóa đơn cho bàn")]
+		Checkout = 7
 	}
 }

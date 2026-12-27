@@ -41,6 +41,13 @@ namespace CoffeManagement.Interfaces.Sales
 			string? username = null,
 			byte[]? rowVersion = null,
 			CancellationToken cancellationToken = default);
+		Task<List<MenuItemDTO>> GetMenuAsync(CancellationToken cancellationToken = default);
+		Task<OrderMenuDTO?> OrderMenuAsync(
+			string tableId,
+			Dictionary<string, int> itemsToOrder,
+			string? username = null,
+			byte[]? rowVersion = null,
+			CancellationToken cancellationToken = default);
 	}
 
 }

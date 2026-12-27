@@ -30,7 +30,7 @@ namespace CoffeManagement.Controllers
 		/// </summary>
 		[HttpGet]
 		[Authorize(Roles = "Quản lý")]
-		public async Task<IActionResult> Index(CancellationToken cancellationToken)
+		public async Task<IActionResult> IndexUserView(CancellationToken cancellationToken)
 		{
 			var username = User.Identity?.Name;
 			if (string.IsNullOrEmpty(username))
@@ -84,7 +84,7 @@ namespace CoffeManagement.Controllers
 			{
 				await _employeeService.AddUser(user, cancellationToken);
 				TempData["SuccessMessage"] = "Thêm nhân viên thành công!";
-				return RedirectToAction(nameof(Index));
+				return RedirectToAction(nameof(IndexUserView));
 			}
 			catch (Exception ex)
 			{
@@ -93,6 +93,12 @@ namespace CoffeManagement.Controllers
 				return View("CreateUserView", user);
 			}
 		}
+
+
+
+
+
+
 
 		/// <summary>
 		/// Xem form chỉnh sửa nhân viên
@@ -103,25 +109,25 @@ namespace CoffeManagement.Controllers
 		/// <returns></returns>
 		[HttpGet]
 		[Authorize]
-		public async Task<IActionResult> UpdateUser(string? userName, CancellationToken cancellationToken)
+		public async Task<IActionResult> UpdateUserView(string? userName, CancellationToken cancellationToken)
 		{
 			ViewBag.Roles = await _roleServices.GetAllRolesAsync(cancellationToken);
 			ViewBag.Employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
 
 			if (string.IsNullOrWhiteSpace(userName))
 			{
-				return View(new UpdateUserDTO());
+				return View("UpdateUser",new UpdateUserDTO());
 			}
 
 			var user = await _employeeService.GetUserByUserNameAsync(userName, cancellationToken);
 			if (user == null)
 			{
 				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
-				return RedirectToAction(nameof(Index));
+				return RedirectToAction(nameof(IndexUserView));
 			}
 
 			ViewBag.UserName = userName;
-			return View(user);
+			return View("UpdateUser", user);
 		}
 
 
@@ -158,7 +164,7 @@ namespace CoffeManagement.Controllers
 			{
 				await _employeeService.UpdateUser(userName, user, cancellationToken);
 				TempData["SuccessMessage"] = "Cập nhật nhân viên thành công!";
-				return RedirectToAction(nameof(Index));
+				return RedirectToAction(nameof(IndexUserView));
 			}
 			catch (Exception ex)
 			{
@@ -170,6 +176,11 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// Xem trang chọn / xác nhận xóa nhân viên
 		/// GET Employee/Delete?userName=...
@@ -179,7 +190,7 @@ namespace CoffeManagement.Controllers
 		/// <returns></returns>
 		[HttpGet]
 		[Authorize(Roles = "Quản lý")]
-		public async Task<IActionResult> Delete(string? userName, CancellationToken cancellationToken)
+		public async Task<IActionResult> DeleteUserView(string? userName, CancellationToken cancellationToken)
 		{
 			var employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
 			ViewBag.Employees = employees;
@@ -193,7 +204,7 @@ namespace CoffeManagement.Controllers
 			if (user == null)
 			{
 				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
-				return RedirectToAction(nameof(Delete));
+				return RedirectToAction(nameof(DeleteUserView));
 			}
 
 			ViewBag.UserName = user.Username;
@@ -219,7 +230,7 @@ namespace CoffeManagement.Controllers
 		/// <param name="userName"></param>
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
-		[HttpPost, ActionName("Delete")]
+		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Roles = "Quản lý")]
 		public async Task<IActionResult> DeleteConfirmed(string userName, CancellationToken cancellationToken)
@@ -227,37 +238,42 @@ namespace CoffeManagement.Controllers
 			if (string.IsNullOrWhiteSpace(userName))
 			{
 				TempData["ErrorMessage"] = "Vui lòng chọn nhân viên cần xóa.";
-				return RedirectToAction(nameof(Delete));
+				return RedirectToAction(nameof(DeleteUserView));
 			}
 
 			if (string.Equals(userName.Trim(), User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
 			{
 				TempData["ErrorMessage"] = "Không thể xóa tài khoản đang đăng nhập!";
-				return RedirectToAction(nameof(Delete), new { userName });
+				return RedirectToAction(nameof(DeleteUserView), new { userName });
 			}
 
 			try
 			{
 				await _employeeService.DeleteUser(userName, cancellationToken);
 				TempData["SuccessMessage"] = "Xóa nhân viên thành công!";
-				return RedirectToAction(nameof(Index));
+				return RedirectToAction(nameof(IndexUserView));
 			}
 			catch (Exception ex)
 			{
 				TempData["ErrorMessage"] = ex.Message;
-				return RedirectToAction(nameof(Delete), new { userName });
+				return RedirectToAction(nameof(DeleteUserView), new { userName });
 			}
 		}
 
-		// TODO: Search (Tìm kiếm nhân viên)
+		
 
 
 
 
-
+		/// <summary>
+		/// Tìm kiếm nhân viên
+		/// </summary>
+		/// <param name="userName"></param>
+		/// <param name="cancellationToken"></param>
+		/// <returns></returns>
 		[HttpGet]
 		[Authorize(Roles = "Quản lý")]
-		public async Task<IActionResult> SearchUser(string? userName, CancellationToken cancellationToken)
+		public async Task<IActionResult> SearchUserView(string? userName, CancellationToken cancellationToken)
 		{
 			var employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
 			ViewBag.Employees = employees;
@@ -275,7 +291,7 @@ namespace CoffeManagement.Controllers
 			if (user == null)
 			{
 				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
-				return RedirectToAction(nameof(SearchUser));
+				return RedirectToAction(nameof(SearchUserView));
 			}
 
 			ViewBag.UserName = user.Username;

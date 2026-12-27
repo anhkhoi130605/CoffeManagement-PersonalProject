@@ -20,6 +20,9 @@ namespace CoffeManagement.Models.Entities.Enum
 		SplitTable = 4,
 
 		[Display(Name = "Hủy bàn", Description = "Hủy bàn và toàn bộ đơn chưa thanh toán")]
-		CancelTable = 5
+		CancelTable = 5,
+
+		[Display(Name = "Gọi món", Description = "Chọn thực đơn và gọi món cho bàn")]
+		OrderMenu = 6
 	}
 }

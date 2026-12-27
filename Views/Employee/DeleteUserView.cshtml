@@ -20,7 +20,7 @@
 }
 
 <!-- Thanh chọn nhân viên cần xóa -->
-<form asp-controller="Employee" asp-action="Delete" method="get" class="employee-selector-form">
+<form asp-controller="Employee" asp-action="DeleteUserView" method="get" class="employee-selector-form">
     <div class="employee-form-row employee-selector-row">
         <label for="selectDeleteEmployee" class="employee-form-label">Chọn nhân viên:</label>
         <div class="employee-select-wrapper employee-selector-wrapper">
@@ -40,7 +40,7 @@
 </form>
 
 <!-- Form xác nhận thông tin nhân viên trước khi xóa -->
-<form asp-controller="Employee" asp-action="Delete" method="post" class="employee-create-form" id="employeeDeleteForm">
+<form asp-controller="Employee" asp-action="DeleteConfirmed" method="post" class="employee-create-form" id="employeeDeleteForm">
     <input type="hidden" name="userName" value="@selectedUserName" />
 
     <div class="employee-create-fields">
@@ -81,7 +81,7 @@
 
         <div class="employee-form-actions">
             <button type="submit" class="employee-btn employee-btn-danger" disabled="@(!hasSelectedUser ? "disabled" : null)">Xóa</button>
-            <a asp-controller="Employee" asp-action="Index" class="employee-btn">Hủy</a>
+            <a asp-controller="Employee" asp-action="IndexUserView" class="employee-btn">Hủy</a>
         </div>
     </div>
 </form>
@@ -110,7 +110,7 @@
                         <td>@emp.Role</td>
                         <td>@(emp.IsActive == ISActive.Active ? "Hoạt động" : "Ngừng hoạt động")</td>
                         <td>
-                            <a asp-controller="Employee" asp-action="Delete" asp-route-userName="@emp.Username" class="employee-btn employee-btn-sm">Chọn</a>
+                            <a asp-controller="Employee" asp-action="DeleteUserView" asp-route-userName="@emp.Username" class="employee-btn employee-btn-sm">Chọn</a>
                         </td>
                     </tr>
                 }

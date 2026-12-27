@@ -64,8 +64,10 @@
             Thanh toán.....
         </a>
         <a asp-controller="Sales"
-           asp-action="PrintSettings"
-           class="sales-action-btn">
+           asp-action="PrintSettingsView"
+           role="tab"
+           aria-selected="@(activeTab == "PrintSettingsView" ? "true" : "false")"
+           class="sales-action-btn @(activeTab == "PrintSettingsView" ? "is-primary" : "")">
             Cài đặt In ấn.....
         </a>
     </div>

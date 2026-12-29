@@ -336,6 +336,28 @@
 }
 
 /* Form 6.7.2 Nhập hàng hóa (layout 2 cột khớp mockup) */
+.inventory-selector-form {
+    padding: 8px 14px 14px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #b8cde0;
+    max-width: 680px;
+}
+
+.inventory-selector-row {
+    margin-bottom: 0;
+}
+
+.inventory-selector-wrapper {
+    width: 260px;
+}
+
+.inventory-form-input:disabled,
+.inventory-form-select:disabled {
+    background-color: #ececec;
+    color: #666666;
+    cursor: not-allowed;
+}
+
 .inventory-import-form {
     padding: 20px 14px 12px;
     max-width: 680px;

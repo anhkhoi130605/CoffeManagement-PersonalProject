@@ -14,7 +14,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class InventoryController : Controller
 	{
-		// TODO: Edit (GET/POST - Chỉnh sửa hàng hóa)
 		// TODO: Delete (Xóa hàng hóa)
 		// TODO: Search (Tìm kiếm hàng hóa)
 		private readonly IInventoryService _inventoryService;
@@ -134,6 +133,81 @@ namespace CoffeManagement.Controllers
 				ModelState.AddModelError(string.Empty, ex.Message);
 				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
 				return View(exportDto);
+			}
+		}
+
+		/// <summary>
+		/// 6.7.4 Hiển thị form chỉnh sửa hàng hóa
+		/// GET: Inventory/Edit?id=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Edit(string? id, CancellationToken cancellationToken)
+		{
+			var existingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+			ViewBag.ExistingItems = existingItems;
+
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				ViewBag.SelectedId = string.Empty;
+				return View(new UpdateInventoryItemDTO
+				{
+					ImportDate = DateTime.Today,
+					Quantity = 1,
+					Type = InventoryActionEnum.Import
+				});
+			}
+
+			var item = await _inventoryService.GetInventoryItemByIdAsync(id, cancellationToken);
+			if (item == null)
+			{
+				TempData["ErrorMessage"] ??= "Hàng hóa không tồn tại trong kho!";
+				return RedirectToAction(nameof(Edit));
+			}
+
+			ViewBag.SelectedId = item.Id;
+			return View(item);
+		}
+
+		/// <summary>
+		/// 6.7.4 Xử lý cập nhật thông tin hàng hóa (kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST: Inventory/Edit
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Edit(UpdateInventoryItemDTO updateDto, CancellationToken cancellationToken)
+		{
+			var targetId = updateDto.Id?.Trim();
+			updateDto.Id = targetId;
+
+			if (string.IsNullOrWhiteSpace(targetId))
+			{
+				ModelState.AddModelError(string.Empty, "Vui lòng chọn hàng hóa cần chỉnh sửa.");
+			}
+
+			if (!ModelState.IsValid)
+			{
+				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+				ViewBag.SelectedId = targetId ?? string.Empty;
+				return View(updateDto);
+			}
+
+			try
+			{
+				var updated = await _inventoryService.UpdateInventoryItem(updateDto, cancellationToken);
+				TempData["SuccessMessage"] = $"Cập nhật hàng hóa \"{updated.Name}\" thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Edit), new { id = targetId });
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+				ViewBag.SelectedId = targetId ?? string.Empty;
+				return View(updateDto);
 			}
 		}
 	}

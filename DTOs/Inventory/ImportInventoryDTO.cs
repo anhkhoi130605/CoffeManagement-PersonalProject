@@ -7,6 +7,8 @@ namespace CoffeManagement.DTOs.Inventory
 	{
 		[Required(ErrorMessage = "Tên nguyên liệu không được để trống")]
 		public string? Name { get; set; }
+
+		[Required(ErrorMessage = "Ngày nhập là bắt buộc")]
 		//Ngày nhập
 		public DateTime? ImportDate { get; set; }
 		//Ngày xuất

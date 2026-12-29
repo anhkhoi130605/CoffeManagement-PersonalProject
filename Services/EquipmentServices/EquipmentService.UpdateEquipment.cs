@@ -1,4 +1,5 @@
 using CoffeManagement.DTOs.Equipment;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -55,6 +56,17 @@ namespace CoffeManagement.Services.EquipmentServices
 				throw new KeyNotFoundException("Trang thiết bị không tồn tại.");
 			}
 
+			// Kiểm tra khóa lạc quan (Optimistic Concurrency)
+			if (equipment.RowVersion == null || equipment.RowVersion.Length == 0)
+			{
+				throw new InvalidOperationException("Thiếu thông tin phiên bản dữ liệu. Vui lòng tải lại trang và thử lại.");
+			}
+
+			if (existingEquipment.RowVersion == null || !existingEquipment.RowVersion.SequenceEqual(equipment.RowVersion))
+			{
+				throw new ConcurrencyConflictException("Dữ liệu trang thiết bị đã được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.");
+			}
+
 			var duplicateEquipment = await _unitOfWork.GenericRepository<TrangThietBi>()
 				.Query()
 				.AsNoTracking()
@@ -77,7 +89,16 @@ namespace CoffeManagement.Services.EquipmentServices
 			existingEquipment.Gia = totalPrice;
 
 			_unitOfWork.GenericRepository<TrangThietBi>().Update(existingEquipment);
-			await _unitOfWork.SaveChangesAsync(cancellationToken);
+			_unitOfWork.GenericRepository<TrangThietBi>().SetOriginalRowVersion(existingEquipment, equipment.RowVersion);
+
+			try
+			{
+				await _unitOfWork.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				throw new ConcurrencyConflictException("Dữ liệu trang thiết bị đã được người khác cập nhật hoặc xóa trước đó. Vui lòng tải lại trang và thử lại.", ex);
+			}
 
 			return new EquipmentDTO
 			{
@@ -86,7 +107,8 @@ namespace CoffeManagement.Services.EquipmentServices
 				PurchaseDate = purchaseDate,
 				Quantity = equipment.Quantity,
 				UnitPrice = equipment.UnitPrice,
-				TotalPrice = totalPrice
+				TotalPrice = totalPrice,
+				RowVersion = existingEquipment.RowVersion
 			};
 		}
 	}

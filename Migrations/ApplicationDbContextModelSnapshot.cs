@@ -728,6 +728,12 @@ namespace CoffeManagement.Migrations
                     b.Property<DateOnly?>("NgayMua")
                         .HasColumnType("date");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int?>("SoLuong")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")

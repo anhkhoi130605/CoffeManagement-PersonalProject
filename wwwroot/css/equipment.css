@@ -217,6 +217,33 @@
     cursor: not-allowed;
 }
 
+.equipment-btn-sm {
+    min-width: 64px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.equipment-delete-warning {
+    margin: 12px 0 0 142px;
+    font-size: 14px;
+    color: #b02a37;
+}
+
+.equipment-delete-table-wrapper {
+    margin-top: 24px;
+}
+
+.equipment-col-action {
+    width: 110px;
+    text-align: center;
+}
+
+.equipment-table tbody tr.equipment-row-selected {
+    background-color: #cfe2ff;
+    font-weight: 600;
+}
+
 .equipment-feedback {
     min-height: 20px;
     font-size: 14px;
@@ -445,6 +472,7 @@
     }
 
     .equipment-field-error,
+    .equipment-delete-warning,
     .equipment-form-actions {
         margin-left: 0;
         padding-left: 0;

@@ -10,6 +10,8 @@
     var equipments = ViewBag.Equipments as List<EquipmentDTO> ?? new List<EquipmentDTO>();
     var selectedId = ViewBag.SelectedId as string ?? Model?.Id ?? string.Empty;
     var hasSelectedEquipment = !string.IsNullOrWhiteSpace(selectedId);
+    var rowVersionBase64 = Model?.RowVersionBase64 ?? string.Empty;
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 
     var purchaseDateValue = Model?.PurchaseDate != default
         ? Model!.PurchaseDate.ToString("yyyy-MM-dd")
@@ -23,6 +25,11 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/equipment.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="equipment-alert equipment-alert-error" role="alert">@errorMessage</div>
 }
 
 <!-- Thanh chọn trang thiết bị cần chỉnh sửa -->
@@ -59,6 +66,7 @@
       class="equipment-create-form"
       id="equipmentUpdateForm">
     <input type="hidden" asp-for="Id" value="@selectedId" />
+    <input type="hidden" name="RowVersion" value="@rowVersionBase64" />
 
     <div class="equipment-create-fields">
         <div asp-validation-summary="ModelOnly" class="equipment-validation-summary"></div>

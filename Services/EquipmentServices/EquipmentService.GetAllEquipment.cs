@@ -24,7 +24,8 @@ namespace CoffeManagement.Services.EquipmentServices
 					PurchaseDate = t.NgayMua ?? default,
 					Quantity = t.SoLuong ?? 0,
 					UnitPrice = t.DonGia ?? 0m,
-					TotalPrice = t.Gia ?? ((t.SoLuong ?? 0) * (t.DonGia ?? 0m))
+					TotalPrice = t.Gia ?? ((t.SoLuong ?? 0) * (t.DonGia ?? 0m)),
+					RowVersion = t.RowVersion
 				})
 				.ToList();
 		}

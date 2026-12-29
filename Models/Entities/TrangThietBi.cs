@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace CoffeManagement.Models.Entities;
 
@@ -18,6 +19,9 @@ public partial class TrangThietBi
     public decimal? Gia { get; set; }
 
     public Guid? MaNhanVien { get; set; }
+
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     public virtual NhanVien? MaNhanVienNavigation { get; set; }
 }

@@ -1,0 +1,243 @@
+@model CoffeManagement.DTOs.Equipment.EquipmentDTO
+@using CoffeManagement.DTOs.Equipment
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Xóa trang thiết bị";
+    ViewData["ActiveMenu"] = "Equipment";
+    ViewData["ActiveSubMenu"] = "EquipmentDelete";
+
+    var equipments = ViewBag.Equipments as List<EquipmentDTO> ?? new List<EquipmentDTO>();
+    var selectedId = ViewBag.SelectedId as string ?? Model?.Id ?? string.Empty;
+    var hasSelectedEquipment = !string.IsNullOrWhiteSpace(selectedId);
+    var rowVersionBase64 = Model?.RowVersionBase64 ?? string.Empty;
+
+    var purchaseDateText = hasSelectedEquipment && Model?.PurchaseDate != default
+        ? Model!.PurchaseDate.ToString("dd/MM/yyyy")
+        : string.Empty;
+    var quantityText = hasSelectedEquipment ? (Model?.Quantity ?? 0).ToString("N0") : string.Empty;
+    var unitPriceText = hasSelectedEquipment ? $"{(Model?.UnitPrice ?? 0m).ToString("N0")} VNĐ" : string.Empty;
+    var totalPriceText = hasSelectedEquipment ? $"{(Model?.TotalPrice ?? 0m).ToString("N0")} VNĐ" : string.Empty;
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/equipment.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="equipment-alert equipment-alert-success" role="status">@successMessage</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="equipment-alert equipment-alert-error" role="alert">@errorMessage</div>
+}
+
+<!-- Thanh chọn trang thiết bị cần xóa -->
+<form asp-controller="Equipment"
+      asp-action="DeleteEquipmentView"
+      method="get"
+      class="equipment-selector-form">
+    <div class="equipment-form-row equipment-selector-row">
+        <label for="selectDeleteEquipment" class="equipment-form-label">Chọn thiết bị:</label>
+        <div class="equipment-select-wrapper equipment-selector-wrapper">
+            <select id="selectDeleteEquipment"
+                    name="id"
+                    class="equipment-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn trang thiết bị cần xóa --</option>
+                @foreach (var item in equipments)
+                {
+                    var isSelected = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Id" selected="@(isSelected ? "selected" : null)">
+                        @item.Name (@item.Id)
+                    </option>
+                }
+            </select>
+            <span class="equipment-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form hiển thị thông tin thiết bị trước khi xác nhận xóa -->
+<form asp-controller="Equipment"
+      asp-action="DeleteEquipment"
+      method="post"
+      class="equipment-create-form"
+      id="equipmentDeleteForm">
+    <input type="hidden" name="id" value="@selectedId" />
+    <input type="hidden" name="rowVersion" value="@rowVersionBase64" />
+
+    <div class="equipment-create-fields">
+        @if (!hasSelectedEquipment)
+        {
+            <div class="equipment-feedback">
+                Vui lòng chọn một trang thiết bị từ danh sách phía trên hoặc bảng bên dưới để xóa.
+            </div>
+        }
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label class="equipment-form-label">Mã thiết bị:</label>
+                <input type="text"
+                       class="equipment-form-input equipment-input-readonly equipment-code-input"
+                       value="@(hasSelectedEquipment ? selectedId : "")"
+                       placeholder="Chưa chọn thiết bị"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label class="equipment-form-label">Tên thiết bị:</label>
+                <input type="text"
+                       class="equipment-form-input equipment-input-readonly"
+                       value="@(hasSelectedEquipment ? Model?.Name : "")"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label class="equipment-form-label">Ngày mua:</label>
+                <input type="text"
+                       class="equipment-form-input equipment-input-readonly equipment-date-input"
+                       value="@purchaseDateText"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label class="equipment-form-label">Số lượng:</label>
+                <div class="equipment-qty-price-group">
+                    <input type="text"
+                           class="equipment-form-input equipment-input-readonly equipment-qty-input"
+                           value="@quantityText"
+                           readonly />
+
+                    <label class="equipment-inline-label">Đơn giá:</label>
+                    <input type="text"
+                           class="equipment-form-input equipment-input-readonly equipment-price-input"
+                           value="@unitPriceText"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="equipment-field-group">
+            <div class="equipment-form-row">
+                <label class="equipment-form-label">Thành tiền:</label>
+                <input type="text"
+                       class="equipment-form-input equipment-input-readonly"
+                       value="@totalPriceText"
+                       readonly />
+            </div>
+        </div>
+
+        @if (hasSelectedEquipment)
+        {
+            <p class="equipment-delete-warning">
+                Bạn có chắc chắn muốn xóa trang thiết bị <strong>@Model?.Name</strong> (@selectedId) không?
+            </p>
+        }
+
+        <div class="equipment-form-actions">
+            <button type="submit"
+                    class="equipment-btn equipment-btn-danger"
+                    id="equipmentDeleteSubmitBtn"
+                    disabled="@(!hasSelectedEquipment ? "disabled" : null)">
+                Xóa
+            </button>
+            <a asp-controller="Equipment" asp-action="IndexViewEquipment" class="equipment-btn">Quay lại</a>
+        </div>
+    </div>
+</form>
+
+<!-- Danh sách trang thiết bị để chọn nhanh -->
+<div class="equipment-table-wrapper equipment-delete-table-wrapper">
+    <table class="equipment-table">
+        <thead>
+            <tr>
+                <th class="equipment-col-stt">STT</th>
+                <th class="equipment-col-name">Tên thiết bị</th>
+                <th class="equipment-col-date">Ngày mua</th>
+                <th class="equipment-col-qty">Số lượng</th>
+                <th class="equipment-col-total">Thành tiền</th>
+                <th class="equipment-col-action">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (equipments.Any())
+            {
+                for (var i = 0; i < equipments.Count; i++)
+                {
+                    var item = equipments[i];
+                    var isCurrent = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    var itemDateText = item.PurchaseDate != default
+                        ? item.PurchaseDate.ToString("dd/MM/yyyy")
+                        : "-";
+
+                    <tr class="@(isCurrent ? "equipment-row-selected" : "")">
+                        <td class="equipment-col-stt">@(i + 1)</td>
+                        <td class="equipment-col-name">@item.Name (@item.Id)</td>
+                        <td class="equipment-col-date">@itemDateText</td>
+                        <td class="equipment-col-qty">@item.Quantity.ToString("N0")</td>
+                        <td class="equipment-col-total">@item.TotalPrice.ToString("N0") đ</td>
+                        <td class="equipment-col-action">
+                            <a asp-controller="Equipment"
+                               asp-action="DeleteEquipmentView"
+                               asp-route-id="@item.Id"
+                               class="equipment-btn equipment-btn-sm">
+                                Chọn
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="equipment-empty-cell">Chưa có dữ liệu trang thiết bị.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const deleteForm = document.getElementById("equipmentDeleteForm");
+            const submitBtn = document.getElementById("equipmentDeleteSubmitBtn");
+            if (!deleteForm) return;
+
+            const equipmentName = @Html.Raw(JsonSerializer.Serialize(Model?.Name ?? string.Empty));
+
+            deleteForm.addEventListener("submit", function (e) {
+                const idInput = deleteForm.querySelector('input[name="id"]');
+                const id = idInput ? idInput.value : "";
+                if (!id) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn trang thiết bị cần xóa.");
+                    return;
+                }
+
+                const displayName = equipmentName ? `${equipmentName} (${id})` : id;
+                const confirmed = confirm(`Bạn có chắc chắn muốn xóa trang thiết bị "${displayName}" không?`);
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang xóa...";
+                }
+            });
+        })();
+    </script>
+}

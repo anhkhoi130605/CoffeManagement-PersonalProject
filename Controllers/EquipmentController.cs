@@ -230,5 +230,62 @@ namespace CoffeManagement.Controllers
 				return RedirectToAction(nameof(DeleteEquipmentView), new { id = targetId });
 			}
 		}
+
+
+
+
+
+		/// <summary>
+		/// Tìm kiếm trang thiết bị theo từ khóa (mã/tên) và khoảng ngày mua
+		/// GET: Equipment/SearchEquipmentView?keyword=...&fromDate=...&toDate=...&selectedId=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> SearchEquipmentView(
+			string? keyword,
+			DateOnly? fromDate,
+			DateOnly? toDate,
+			string? selectedId,
+			CancellationToken cancellationToken)
+		{
+			var allEquipments = await _equipmentService.GetAllEquipmentsAsync(cancellationToken);
+			ViewBag.AllEquipments = allEquipments;
+			ViewBag.Keyword = keyword?.Trim() ?? string.Empty;
+			ViewBag.FromDate = fromDate;
+			ViewBag.ToDate = toDate;
+
+			var hasSearched = !string.IsNullOrWhiteSpace(keyword) || fromDate.HasValue || toDate.HasValue;
+			ViewBag.HasSearched = hasSearched;
+
+			List<EquipmentDTO> results;
+			try
+			{
+				results = hasSearched
+					? await _equipmentService.SearchEquipmentsAsync(keyword, fromDate, toDate, cancellationToken)
+					: allEquipments;
+			}
+			catch (ArgumentException ex)
+			{
+				ViewBag.ErrorMessage = ex.Message;
+				results = new List<EquipmentDTO>();
+			}
+
+			EquipmentDTO? selectedEquipment = null;
+			if (!string.IsNullOrWhiteSpace(selectedId))
+			{
+				var targetId = selectedId.Trim();
+				selectedEquipment = results.FirstOrDefault(e =>
+					string.Equals(e.Id, targetId, StringComparison.OrdinalIgnoreCase))
+					?? await _equipmentService.GetEquipmentByIdAsync(targetId, cancellationToken);
+			}
+			else if (hasSearched && results.Count == 1)
+			{
+				selectedEquipment = results[0];
+			}
+
+			ViewBag.SelectedEquipment = selectedEquipment;
+			ViewBag.SelectedId = selectedEquipment?.Id ?? string.Empty;
+
+			return View("SearchEquipmentView", results);
+		}
 	}
 }

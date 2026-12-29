@@ -1,0 +1,193 @@
+@model List<CoffeManagement.DTOs.Inventory.InventoryItemDTO>
+@using CoffeManagement.DTOs.Inventory
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Danh sách hàng hóa";
+    ViewData["ActiveMenu"] = "Inventory";
+    ViewData["ActiveSubMenu"] = "InventoryList";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var items = Model ?? new List<InventoryItemDTO>();
+    var totalCount = items.Count;
+    var grandTotal = items.Sum(i => i.TotalPrice ?? 0m);
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
+}
+
+<div class="inventory-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="inventory-alert inventory-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="inventory-alert inventory-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <div class="inventory-table-wrapper">
+        <table class="inventory-table" id="inventoryTable">
+            <thead>
+                <tr>
+                    <th class="inventory-col-name js-sortable" data-sort-key="name" data-sort-type="text" title="Sắp xếp theo tên hàng hóa">
+                        <div class="inventory-th-content">
+                            <span>Tên</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="inventory-col-import js-sortable" data-sort-key="importDate" data-sort-type="date" title="Sắp xếp theo ngày nhập">
+                        <div class="inventory-th-content">
+                            <span>Ngày Nhập</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="inventory-col-export js-sortable" data-sort-key="exportDate" data-sort-type="date" title="Sắp xếp theo ngày xuất">
+                        <div class="inventory-th-content">
+                            <span>Ngày Xuất</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="inventory-col-qty js-sortable" data-sort-key="quantity" data-sort-type="number" title="Sắp xếp theo số lượng">
+                        <div class="inventory-th-content">
+                            <span>Số lượng</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="inventory-col-unit">Đơn vị</th>
+                    <th class="inventory-col-price">Đơn giá</th>
+                    <th class="inventory-col-total js-sortable" data-sort-key="totalPrice" data-sort-type="number" title="Sắp xếp theo tổng tiền">
+                        <div class="inventory-th-content">
+                            <span>Tổng tiền</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+                @if (items.Any())
+                {
+                    foreach (var item in items)
+                    {
+                        var importDateText = item.ImportDate.HasValue
+                            ? item.ImportDate.Value.ToString("dd/MM/yyyy")
+                            : string.Empty;
+                        var importDateSort = item.ImportDate.HasValue
+                            ? item.ImportDate.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                            : string.Empty;
+
+                        var exportDateText = item.ExportDate.HasValue
+                            ? item.ExportDate.Value.ToString("dd/MM/yyyy")
+                            : string.Empty;
+                        var exportDateSort = item.ExportDate.HasValue
+                            ? item.ExportDate.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                            : string.Empty;
+
+                        var quantity = item.Quantity ?? 0m;
+                        var quantityText = quantity % 1 == 0
+                            ? quantity.ToString("N0", viCulture)
+                            : quantity.ToString("0.##", viCulture);
+
+                        var price = item.Price ?? 0m;
+                        var priceText = item.Price.HasValue
+                            ? price.ToString("N0", viCulture)
+                            : string.Empty;
+
+                        var totalPrice = item.TotalPrice ?? (quantity * price);
+                        var totalPriceText = totalPrice.ToString("N0", viCulture);
+
+                        <tr class="js-inventory-row"
+                            data-name="@item.Name"
+                            data-import-date="@importDateSort"
+                            data-export-date="@exportDateSort"
+                            data-quantity="@quantity.ToString(CultureInfo.InvariantCulture)"
+                            data-total-price="@totalPrice.ToString(CultureInfo.InvariantCulture)">
+                            <td class="inventory-col-name">@item.Name</td>
+                            <td class="inventory-col-import">@importDateText</td>
+                            <td class="inventory-col-export">@exportDateText</td>
+                            <td class="inventory-col-qty">@quantityText</td>
+                            <td class="inventory-col-unit">@item.Unit</td>
+                            <td class="inventory-col-price">@priceText</td>
+                            <td class="inventory-col-total">@totalPriceText</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="inventory-empty-cell">Chưa có dữ liệu hàng hóa trong kho.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="inventory-summary">
+        <span>Tổng số mặt hàng: <strong>@totalCount</strong></span>
+        <span>Tổng giá trị kho: <strong>@grandTotal.ToString("N0", viCulture) VNĐ</strong></span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tbody = document.getElementById("inventoryTableBody");
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tbody) return;
+                    const key = th.dataset.sortKey;
+                    const type = th.dataset.sortType;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rows = Array.from(tbody.querySelectorAll(".js-inventory-row"));
+                    rows.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        let cmp = 0;
+
+                        if (type === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rows.forEach(function (row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

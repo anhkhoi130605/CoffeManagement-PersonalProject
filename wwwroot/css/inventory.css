@@ -1,0 +1,166 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.inventory-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.inventory-alert {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+.inventory-alert-success {
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+    color: #0f5132;
+}
+
+.inventory-alert-error {
+    background-color: #f8d7da;
+    border-color: #f1aeb5;
+    color: #842029;
+}
+
+.inventory-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+    table-layout: fixed;
+}
+
+.inventory-table th,
+.inventory-table td {
+    height: 34px;
+    padding: 6px 10px;
+    font-size: 15px;
+    color: #111111;
+    border-right: 1px solid #555555;
+    border-bottom: 1px solid #d0d0d0;
+    vertical-align: middle;
+}
+
+.inventory-table th:last-child,
+.inventory-table td:last-child {
+    border-right: none;
+}
+
+.inventory-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventory-table thead th {
+    background-color: #cccccc;
+    font-weight: 400;
+    border-bottom: 1px solid #999999;
+    text-align: left;
+    user-select: none;
+}
+
+.inventory-table thead th.js-sortable {
+    cursor: pointer;
+}
+
+.inventory-table thead th.js-sortable:hover {
+    background-color: #bfbfbf;
+}
+
+.inventory-th-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sort-icon-both {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 9px;
+    line-height: 0.9;
+    color: #111111;
+}
+
+.inventory-table tbody tr:nth-child(odd) {
+    background-color: #eeeeee;
+}
+
+.inventory-table tbody tr:nth-child(even) {
+    background-color: #ffffff;
+}
+
+.inventory-table tbody tr.js-inventory-row:hover {
+    background-color: #dbeafe;
+}
+
+.inventory-col-name {
+    width: 16%;
+    text-align: left;
+}
+
+.inventory-col-import {
+    width: 16%;
+    text-align: left;
+}
+
+.inventory-col-export {
+    width: 16%;
+    text-align: left;
+}
+
+.inventory-col-qty {
+    width: 13%;
+    text-align: left;
+}
+
+.inventory-col-unit {
+    width: 11%;
+    text-align: left;
+}
+
+.inventory-col-price {
+    width: 13%;
+    text-align: left;
+}
+
+.inventory-col-total {
+    width: 15%;
+    text-align: left;
+}
+
+.inventory-empty-cell {
+    text-align: center;
+    color: #555555;
+    padding: 20px 10px;
+}
+
+.inventory-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+}
+
+@media (max-width: 768px) {
+    .inventory-table {
+        min-width: 700px;
+    }
+}

@@ -53,6 +53,17 @@
                                 </div>
                             }
                             <a asp-controller="Inventory" asp-action="Index" class="sidebar-item @(activeMenu == "Inventory" ? "active" : "")">Quản lý kho hàng</a>
+                            @if (activeMenu == "Inventory")
+                            {
+                                <div class="sidebar-submenu">
+                                    <a asp-controller="Inventory" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "InventoryList" ? "active" : "")">Xem danh sách hàng</a>
+                                    <a asp-controller="Inventory" asp-action="Import" class="sidebar-subitem @(activeSubMenu == "InventoryImport" ? "active" : "")">Nhập hàng hóa</a>
+                                    <a asp-controller="Inventory" asp-action="Export" class="sidebar-subitem @(activeSubMenu == "InventoryExport" ? "active" : "")">Xuất hàng hóa</a>
+                                    <a asp-controller="Inventory" asp-action="Edit" class="sidebar-subitem @(activeSubMenu == "InventoryEdit" ? "active" : "")">Chỉnh sửa hàng hóa</a>
+                                    <a asp-controller="Inventory" asp-action="Delete" class="sidebar-subitem @(activeSubMenu == "InventoryDelete" ? "active" : "")">Xóa hàng hóa</a>
+                                    <a asp-controller="Inventory" asp-action="Search" class="sidebar-subitem @(activeSubMenu == "InventorySearch" ? "active" : "")">Tìm kiếm hàng hóa</a>
+                                </div>
+                            }
                             <a asp-controller="Menu" asp-action="Index" class="sidebar-item @(activeMenu == "Menu" ? "active" : "")">Quản lý thực đơn</a>
                             <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>
                             <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>

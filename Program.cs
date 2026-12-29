@@ -8,6 +8,7 @@ using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
 using CoffeManagement.Services;
+using CoffeManagement.Services.EmployeeService;
 using CoffeManagement.Services.EquipmentServices;
 using CoffeManagement.Services.SaleServices;
 using Microsoft.AspNetCore.Authentication.Cookies;

@@ -1,4 +1,5 @@
-﻿using CoffeManagement.Interfaces.Photo;
+﻿using CoffeManagement.Interfaces.Employees;
+using CoffeManagement.Interfaces.Photo;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Transactions.Interfaces;
 

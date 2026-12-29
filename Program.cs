@@ -13,6 +13,7 @@ using CoffeManagement.Services.EquipmentServices;
 using CoffeManagement.Services.SaleServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using CoffeManagement.Services.InventoryService;
 namespace CoffeManagement
 {
 	public class Program
@@ -34,7 +35,7 @@ namespace CoffeManagement
 			builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 			builder.Services.AddScoped<ISalesService, SaleService>();
 			builder.Services.AddScoped<IEquipmentService, EquipmentService>();
-			builder.Services.AddScoped<IInventoryService, CoffeManagement.Services.InventoryService.InventoryService>();
+			builder.Services.AddScoped<IInventoryService, InventoryService>();
 
 			builder.Services.AddScoped<IPhotoService, PhotoService>();
 			// Cấu hình Cookie Authentication cho MVC

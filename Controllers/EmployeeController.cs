@@ -1,4 +1,5 @@
 using CoffeManagement.DTOs.User;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Employees;
 using CoffeManagement.Interfaces.Users;
 using Microsoft.AspNetCore.Authorization;
@@ -166,13 +167,18 @@ namespace CoffeManagement.Controllers
 				TempData["SuccessMessage"] = "Cập nhật nhân viên thành công!";
 				return RedirectToAction(nameof(IndexUserView));
 			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(UpdateUserView), new { userName });
+			}
 			catch (Exception ex)
 			{
 				ModelState.AddModelError(string.Empty, ex.Message);
 				ViewBag.UserName = userName;
 				ViewBag.Roles = await _roleServices.GetAllRolesAsync(cancellationToken);
 				ViewBag.Employees = await _employeeService.GetAllUserProfileAsync(cancellationToken);
-				return View(user);
+				return View("UpdateUser", user);
 			}
 		}
 
@@ -203,7 +209,7 @@ namespace CoffeManagement.Controllers
 			var user = await _employeeService.GetUserByUserNameAsync(userName, cancellationToken);
 			if (user == null)
 			{
-				TempData["ErrorMessage"] = "Nhân viên không tồn tại!";
+				TempData["ErrorMessage"] ??= "Nhân viên không tồn tại!";
 				return RedirectToAction(nameof(DeleteUserView));
 			}
 
@@ -213,7 +219,8 @@ namespace CoffeManagement.Controllers
 				FullName = user.FullName,
 				Salary = user.Salary,
 				Username = user.Username,
-				IsActive = user.IsActive ?? Models.Entities.Enum.UserEnum.ISActive.Active
+				IsActive = user.IsActive ?? Models.Entities.Enum.UserEnum.ISActive.Active,
+				RowVersion = user.RowVersion
 			};
 
 			return View("DeleteUserView", model);
@@ -233,7 +240,7 @@ namespace CoffeManagement.Controllers
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Roles = "Quản lý")]
-		public async Task<IActionResult> DeleteConfirmed(string userName, CancellationToken cancellationToken)
+		public async Task<IActionResult> DeleteConfirmed(string userName, byte[]? rowVersion, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(userName))
 			{
@@ -249,9 +256,14 @@ namespace CoffeManagement.Controllers
 
 			try
 			{
-				await _employeeService.DeleteUser(userName, cancellationToken);
+				await _employeeService.DeleteUser(userName, rowVersion, cancellationToken);
 				TempData["SuccessMessage"] = "Xóa nhân viên thành công!";
 				return RedirectToAction(nameof(IndexUserView));
+			}
+			catch (KeyNotFoundException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(DeleteUserView));
 			}
 			catch (Exception ex)
 			{

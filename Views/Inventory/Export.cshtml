@@ -1,0 +1,238 @@
+@model CoffeManagement.DTOs.Inventory.ExportInventoryDTO
+@using CoffeManagement.DTOs.Inventory
+@using CoffeManagement.Models.Entities.Enum
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Xuất hàng hóa";
+    ViewData["ActiveMenu"] = "Inventory";
+    ViewData["ActiveSubMenu"] = "InventoryExport";
+
+    var existingItems = ViewBag.ExistingItems as List<InventoryItemDTO> ?? new List<InventoryItemDTO>();
+    var exportDateValue = Model?.ExportDate.HasValue == true
+        ? Model.ExportDate.Value.ToString("yyyy-MM-dd")
+        : DateTime.Today.ToString("yyyy-MM-dd");
+    var quantityValue = Model?.Quantity.HasValue == true && Model.Quantity.Value > 0 ? Model.Quantity.Value : 1m;
+
+    var selectedName = !string.IsNullOrWhiteSpace(Model?.Name)
+        ? Model!.Name!.Trim()
+        : (existingItems.FirstOrDefault()?.Name ?? string.Empty);
+
+    var selectedItem = existingItems.FirstOrDefault(i =>
+        string.Equals(i.Name, selectedName, StringComparison.OrdinalIgnoreCase));
+
+    var selectedUnit = selectedItem?.Unit?.Trim() ?? Model?.Unit?.Trim() ?? string.Empty;
+    var selectedRowVersion = !string.IsNullOrWhiteSpace(Model?.RowVersionBase64)
+        ? Model!.RowVersionBase64
+        : (selectedItem?.RowVersionBase64 ?? string.Empty);
+
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+
+    var existingItemsClientData = existingItems.Select(i => new
+    {
+        name = i.Name ?? string.Empty,
+        unit = i.Unit ?? string.Empty,
+        quantity = i.Quantity ?? 0m,
+        rowVersion = i.RowVersionBase64
+    }).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="inventory-alert inventory-alert-error" role="alert">@errorMessage</div>
+}
+
+<form asp-controller="Inventory"
+      asp-action="Export"
+      method="post"
+      class="inventory-export-form"
+      id="inventoryExportForm">
+    <input type="hidden" name="Type" value="@InventoryActionEnum.Export" />
+    <input type="hidden" id="inventoryExportUnit" name="Unit" value="@selectedUnit" />
+    <input type="hidden" id="inventoryExportRowVersion" name="RowVersion" value="@selectedRowVersion" />
+
+    <div asp-validation-summary="ModelOnly" class="inventory-validation-summary"></div>
+
+    <div class="inventory-export-fields">
+        <!-- Dòng 1: Tên hàng -->
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label for="inventoryExportName" class="inventory-import-label">Tên hàng:</label>
+                <div class="inventory-select-wrapper inventory-export-select">
+                    <select id="inventoryExportName"
+                            name="Name"
+                            class="inventory-form-select"
+                            required>
+                        @if (existingItems.Any())
+                        {
+                            foreach (var item in existingItems)
+                            {
+                                var isSelected = string.Equals(item.Name, selectedName, StringComparison.OrdinalIgnoreCase);
+                                <option value="@item.Name" selected="@(isSelected ? "selected" : null)">@item.Name</option>
+                            }
+                        }
+                        else
+                        {
+                            <option value="">-- Chưa có hàng hóa --</option>
+                        }
+                    </select>
+                    <span class="inventory-select-arrow" aria-hidden="true">&#9662;</span>
+                </div>
+            </div>
+            <span asp-validation-for="Name" class="inventory-grid-error"></span>
+        </div>
+
+        <!-- Dòng 2: Số lượng + ( đơn vị ) tự động theo mặt hàng -->
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label for="inventoryExportQuantity" class="inventory-import-label">Số lượng:</label>
+                <div class="inventory-export-qty-group">
+                    <input id="inventoryExportQuantity"
+                           name="Quantity"
+                           type="number"
+                           min="0.01"
+                           step="any"
+                           max="@(selectedItem != null && (selectedItem.Quantity ?? 0m) > 0 ? (selectedItem.Quantity ?? 0m).ToString("0.##", CultureInfo.InvariantCulture) : "")"
+                           value="@quantityValue.ToString("0.##", CultureInfo.InvariantCulture)"
+                           class="inventory-form-input inventory-export-qty"
+                           required />
+                    <span id="inventoryExportUnitLabel" class="inventory-export-unit-label">
+                        @(string.IsNullOrWhiteSpace(selectedUnit) ? "" : $"( {selectedUnit} )")
+                    </span>
+                </div>
+            </div>
+            <div id="inventoryExportStockHint" class="inventory-grid-hint" aria-live="polite">
+                @if (selectedItem != null)
+                {
+                    @:Tồn kho hiện tại: @((selectedItem.Quantity ?? 0m).ToString("0.##", viCulture)) @selectedItem.Unit
+                }
+            </div>
+            <span asp-validation-for="Quantity" class="inventory-grid-error"></span>
+            <span asp-validation-for="Unit" class="inventory-grid-error"></span>
+        </div>
+
+        <!-- Dòng 3: Ngày xuất -->
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label for="inventoryExportDate" class="inventory-import-label">Ngày xuất:</label>
+                <input id="inventoryExportDate"
+                       name="ExportDate"
+                       type="date"
+                       value="@exportDateValue"
+                       class="inventory-form-input inventory-import-date"
+                       required />
+            </div>
+            <span asp-validation-for="ExportDate" class="inventory-grid-error"></span>
+        </div>
+    </div>
+
+    <div class="inventory-import-actions">
+        <button type="submit"
+                class="inventory-btn"
+                id="inventoryExportSubmitBtn"
+                disabled="@(!existingItems.Any() ? "disabled" : null)">
+            Đồng ý
+        </button>
+        <button type="button" class="inventory-btn" id="inventoryExportCancelBtn">Hủy</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("inventoryExportForm");
+            const nameSelect = document.getElementById("inventoryExportName");
+            const dateInput = document.getElementById("inventoryExportDate");
+            const qtyInput = document.getElementById("inventoryExportQuantity");
+            const unitHidden = document.getElementById("inventoryExportUnit");
+            const unitLabel = document.getElementById("inventoryExportUnitLabel");
+            const rowVersionInput = document.getElementById("inventoryExportRowVersion");
+            const stockHint = document.getElementById("inventoryExportStockHint");
+            const cancelBtn = document.getElementById("inventoryExportCancelBtn");
+            const submitBtn = document.getElementById("inventoryExportSubmitBtn");
+
+            const defaultDate = "@DateTime.Today.ToString("yyyy-MM-dd")";
+            const numberFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+            const existingItems = @Html.Raw(JsonSerializer.Serialize(existingItemsClientData));
+            const existingMap = new Map();
+
+            existingItems.forEach(function (item) {
+                if (item.name) {
+                    existingMap.set(item.name.trim().toLowerCase(), item);
+                }
+            });
+
+            function syncSelectedItem() {
+                if (!nameSelect || !rowVersionInput || !unitHidden || !unitLabel || !stockHint) return;
+                const key = nameSelect.value.trim().toLowerCase();
+                const matched = key ? existingMap.get(key) : null;
+
+                if (matched) {
+                    rowVersionInput.value = matched.rowVersion || "";
+                    unitHidden.value = matched.unit || "";
+                    unitLabel.textContent = matched.unit ? `( ${matched.unit} )` : "";
+                    stockHint.textContent = `Tồn kho hiện tại: ${numberFormatter.format(matched.quantity)} ${matched.unit}`;
+                    if (qtyInput) {
+                        if (matched.quantity > 0) {
+                            qtyInput.max = String(matched.quantity);
+                        } else {
+                            qtyInput.removeAttribute("max");
+                        }
+                    }
+                } else {
+                    rowVersionInput.value = "";
+                    unitHidden.value = "";
+                    unitLabel.textContent = "";
+                    stockHint.textContent = "";
+                    if (qtyInput) {
+                        qtyInput.removeAttribute("max");
+                    }
+                }
+            }
+
+            if (nameSelect) {
+                nameSelect.addEventListener("change", syncSelectedItem);
+            }
+
+            syncSelectedItem();
+
+            if (form && cancelBtn) {
+                cancelBtn.addEventListener("click", function () {
+                    if (nameSelect && nameSelect.options.length > 0) {
+                        nameSelect.selectedIndex = 0;
+                    }
+                    if (dateInput) {
+                        dateInput.value = defaultDate;
+                        dateInput.classList.remove("input-validation-error");
+                    }
+                    if (qtyInput) {
+                        qtyInput.value = "1";
+                        qtyInput.classList.remove("input-validation-error");
+                    }
+                    syncSelectedItem();
+
+                    form.querySelectorAll(".inventory-grid-error").forEach(function (el) {
+                        el.textContent = "";
+                    });
+                    const summary = form.querySelector(".inventory-validation-summary");
+                    if (summary) {
+                        summary.innerHTML = "";
+                    }
+                });
+            }
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    syncSelectedItem();
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang xử lý...";
+                });
+            }
+        })();
+    </script>
+}

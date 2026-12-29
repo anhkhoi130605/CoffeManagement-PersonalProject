@@ -1,0 +1,247 @@
+@model List<CoffeManagement.DTOs.Equipment.EquipmentDTO>
+@using CoffeManagement.DTOs.Equipment
+@{
+    ViewData["SectionTitle"] = "Tìm kiếm trang thiết bị";
+    ViewData["ActiveMenu"] = "Equipment";
+    ViewData["ActiveSubMenu"] = "EquipmentSearch";
+
+    var results = Model ?? new List<EquipmentDTO>();
+    var allEquipments = ViewBag.AllEquipments as List<EquipmentDTO> ?? results;
+    var keyword = ViewBag.Keyword as string ?? string.Empty;
+    var fromDate = ViewBag.FromDate as DateOnly?;
+    var toDate = ViewBag.ToDate as DateOnly?;
+    var hasSearched = ViewBag.HasSearched is true;
+
+    var selectedEquipment = ViewBag.SelectedEquipment as EquipmentDTO;
+    var selectedId = ViewBag.SelectedId as string ?? selectedEquipment?.Id ?? string.Empty;
+    var hasResult = selectedEquipment != null && !string.IsNullOrWhiteSpace(selectedEquipment.Id);
+
+    var errorMessage = ViewBag.ErrorMessage as string ?? TempData["ErrorMessage"]?.ToString();
+
+    var totalCount = results.Count;
+    var totalQuantity = results.Sum(e => e.Quantity);
+    var grandTotal = results.Sum(e => e.TotalPrice);
+
+    var fromDateValue = fromDate.HasValue ? fromDate.Value.ToString("yyyy-MM-dd") : string.Empty;
+    var toDateValue = toDate.HasValue ? toDate.Value.ToString("yyyy-MM-dd") : string.Empty;
+
+    var selectedPurchaseDateText = hasResult && selectedEquipment!.PurchaseDate != default
+        ? selectedEquipment.PurchaseDate.ToString("dd/MM/yyyy")
+        : string.Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/equipment.css" asp-append-version="true" />
+}
+
+<div class="equipment-container">
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="equipment-alert equipment-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <!-- Thanh tìm kiếm theo từ khóa (tên/mã thiết bị) và khoảng ngày mua -->
+    <form asp-controller="Equipment"
+          asp-action="SearchEquipmentView"
+          method="get"
+          class="equipment-search-form">
+        <div class="equipment-form-row">
+            <label for="searchKeyword" class="equipment-form-label">Từ khóa:</label>
+            <div class="equipment-search-input-group">
+                <input id="searchKeyword"
+                       name="keyword"
+                       type="text"
+                       value="@keyword"
+                       list="equipmentSuggestionList"
+                       class="equipment-form-input"
+                       placeholder="Nhập tên hoặc mã thiết bị (VD: TB01)..." />
+                <datalist id="equipmentSuggestionList">
+                    @foreach (var item in allEquipments)
+                    {
+                        <option value="@item.Name">@item.Id - @item.Name</option>
+                        if (!string.IsNullOrWhiteSpace(item.Id))
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    }
+                </datalist>
+            </div>
+        </div>
+
+        <div class="equipment-form-row equipment-selector-row">
+            <label for="searchFromDate" class="equipment-form-label">Ngày mua:</label>
+            <div class="equipment-date-range-group">
+                <label for="searchFromDate" class="equipment-inline-label">Từ:</label>
+                <input id="searchFromDate"
+                       name="fromDate"
+                       type="date"
+                       value="@fromDateValue"
+                       class="equipment-form-input equipment-date-input" />
+
+                <label for="searchToDate" class="equipment-inline-label">Đến:</label>
+                <input id="searchToDate"
+                       name="toDate"
+                       type="date"
+                       value="@toDateValue"
+                       class="equipment-form-input equipment-date-input" />
+
+                <button type="submit" class="equipment-btn equipment-btn-primary">Tìm kiếm</button>
+                <a asp-controller="Equipment" asp-action="SearchEquipmentView" class="equipment-btn">Làm mới</a>
+                <a asp-controller="Equipment" asp-action="IndexViewEquipment" class="equipment-btn">Quay lại</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Chi tiết thiết bị đang chọn xem -->
+    @if (hasResult)
+    {
+        <div class="equipment-create-form equipment-search-detail">
+            <div class="equipment-create-fields">
+                <div class="equipment-field-group">
+                    <div class="equipment-form-row">
+                        <label class="equipment-form-label">Mã thiết bị:</label>
+                        <input type="text"
+                               class="equipment-form-input equipment-input-readonly equipment-code-input"
+                               value="@selectedEquipment!.Id"
+                               readonly />
+                    </div>
+                </div>
+
+                <div class="equipment-field-group">
+                    <div class="equipment-form-row">
+                        <label class="equipment-form-label">Tên thiết bị:</label>
+                        <input type="text"
+                               class="equipment-form-input equipment-input-readonly"
+                               value="@selectedEquipment.Name"
+                               readonly />
+                    </div>
+                </div>
+
+                <div class="equipment-field-group">
+                    <div class="equipment-form-row">
+                        <label class="equipment-form-label">Ngày mua:</label>
+                        <input type="text"
+                               class="equipment-form-input equipment-input-readonly equipment-date-input"
+                               value="@selectedPurchaseDateText"
+                               readonly />
+                    </div>
+                </div>
+
+                <div class="equipment-field-group">
+                    <div class="equipment-form-row">
+                        <label class="equipment-form-label">Số lượng:</label>
+                        <div class="equipment-qty-price-group">
+                            <input type="text"
+                                   class="equipment-form-input equipment-input-readonly equipment-qty-input"
+                                   value="@selectedEquipment.Quantity.ToString("N0")"
+                                   readonly />
+
+                            <label class="equipment-inline-label">Đơn giá:</label>
+                            <input type="text"
+                                   class="equipment-form-input equipment-input-readonly equipment-price-input"
+                                   value="@selectedEquipment.UnitPrice.ToString("N0") VNĐ"
+                                   readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="equipment-field-group">
+                    <div class="equipment-form-row">
+                        <label class="equipment-form-label">Thành tiền:</label>
+                        <input type="text"
+                               class="equipment-form-input equipment-input-readonly"
+                               value="@selectedEquipment.TotalPrice.ToString("N0") VNĐ"
+                               readonly />
+                    </div>
+                </div>
+
+                <div class="equipment-form-actions">
+                    <a asp-controller="Equipment"
+                       asp-action="UpdateEquipmentView"
+                       asp-route-id="@selectedEquipment.Id"
+                       class="equipment-btn equipment-btn-primary">
+                        Chỉnh sửa
+                    </a>
+                    <a asp-controller="Equipment"
+                       asp-action="DeleteEquipmentView"
+                       asp-route-id="@selectedEquipment.Id"
+                       class="equipment-btn equipment-btn-danger">
+                        Xóa
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Bảng kết quả tìm kiếm -->
+    <div class="equipment-table-wrapper">
+        <table class="equipment-table">
+            <thead>
+                <tr>
+                    <th class="equipment-col-stt">STT</th>
+                    <th class="equipment-col-code">Mã TB</th>
+                    <th class="equipment-col-name">Tên thiết bị</th>
+                    <th class="equipment-col-date">Ngày mua</th>
+                    <th class="equipment-col-qty">Số lượng</th>
+                    <th class="equipment-col-price">Đơn giá</th>
+                    <th class="equipment-col-total">Thành tiền</th>
+                    <th class="equipment-col-action">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (results.Any())
+                {
+                    for (var i = 0; i < results.Count; i++)
+                    {
+                        var item = results[i];
+                        var isCurrent = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                        var purchaseDateText = item.PurchaseDate != default
+                            ? item.PurchaseDate.ToString("dd/MM/yyyy")
+                            : "-";
+
+                        <tr class="@(isCurrent ? "equipment-row-selected" : "")">
+                            <td class="equipment-col-stt">@(i + 1)</td>
+                            <td class="equipment-col-code">@item.Id</td>
+                            <td class="equipment-col-name">@item.Name</td>
+                            <td class="equipment-col-date">@purchaseDateText</td>
+                            <td class="equipment-col-qty">@item.Quantity.ToString("N0")</td>
+                            <td class="equipment-col-price">@item.UnitPrice.ToString("N0") đ</td>
+                            <td class="equipment-col-total">@item.TotalPrice.ToString("N0") đ</td>
+                            <td class="equipment-col-action">
+                                <div class="equipment-action-group">
+                                    <a asp-controller="Equipment"
+                                       asp-action="SearchEquipmentView"
+                                       asp-route-keyword="@keyword"
+                                       asp-route-fromDate="@fromDateValue"
+                                       asp-route-toDate="@toDateValue"
+                                       asp-route-selectedId="@item.Id"
+                                       class="equipment-btn equipment-btn-sm">
+                                        Xem
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="equipment-empty-cell">
+                            @(hasSearched
+                                ? "Không tìm thấy trang thiết bị phù hợp với điều kiện tìm kiếm."
+                                : "Chưa có dữ liệu trang thiết bị.")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="equipment-summary">
+        <span>
+            @(hasSearched ? "Kết quả tìm thấy:" : "Tổng số thiết bị:")
+            <strong>@totalCount</strong> (Tổng SL: <strong>@totalQuantity.ToString("N0")</strong>)
+        </span>
+        <span>Tổng giá trị: <strong>@grandTotal.ToString("N0") đ</strong></span>
+    </div>
+</div>

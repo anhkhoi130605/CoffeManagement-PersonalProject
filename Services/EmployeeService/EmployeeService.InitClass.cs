@@ -1,10 +1,11 @@
-﻿using CoffeManagement.Interfaces.Photo;
+﻿using CoffeManagement.Interfaces.Employees;
+using CoffeManagement.Interfaces.Photo;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Transactions.Interfaces;
 
 namespace CoffeManagement.Services.EmployeeService
 {
-	public partial class EmployeeService :IEmployeeService
+	public partial class EmployeeService : IEmployeeService
 	{
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IPhotoService _photoService;

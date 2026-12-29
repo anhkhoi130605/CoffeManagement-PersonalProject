@@ -561,6 +561,12 @@ namespace CoffeManagement.Migrations
                         .HasColumnType("decimal(10, 2)")
                         .HasDefaultValue(0m);
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("TenThanhPhan")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -568,6 +574,9 @@ namespace CoffeManagement.Migrations
 
                     b.HasKey("MaNguyenLieu")
                         .HasName("PK__NguyenLi__C75193554D05AB9E");
+
+                    b.HasIndex(new[] { "TenThanhPhan" }, "UQ_NguyenLieu_TenThanhPhan")
+                        .IsUnique();
 
                     b.ToTable("NguyenLieu", (string)null);
                 });

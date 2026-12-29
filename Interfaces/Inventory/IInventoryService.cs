@@ -8,5 +8,6 @@ namespace CoffeManagement.Interfaces.Inventory
 	public interface IInventoryService
 	{
 		Task<List<InventoryItemDTO>> GetAllInventoryItems(CancellationToken cancellationToken = default);
+		Task<ImportInventoryDTO> ImportInventoryItem(ImportInventoryDTO importDto, CancellationToken cancellationToken = default);
 	}
 }

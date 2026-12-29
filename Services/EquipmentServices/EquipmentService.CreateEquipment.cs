@@ -98,7 +98,8 @@ namespace CoffeManagement.Services.EquipmentServices
 				PurchaseDate = purchaseDate,
 				Quantity = equipment.Quantity,
 				UnitPrice = equipment.UnitPrice,
-				TotalPrice = totalPrice
+				TotalPrice = totalPrice,
+				RowVersion = newEquipment.RowVersion
 			};
 		}
 	}

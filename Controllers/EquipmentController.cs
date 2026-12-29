@@ -1,4 +1,5 @@
 using CoffeManagement.DTOs.Equipment;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Equipments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class EquipmentController : Controller
 	{
-		// TODO: Delete (GET/POST - Xóa thiết bị)
 		private readonly IEquipmentService _equipmentService;
 
 		public EquipmentController(IEquipmentService equipmentService)
@@ -109,7 +109,7 @@ namespace CoffeManagement.Controllers
 			var equipment = await _equipmentService.GetEquipmentByIdAsync(id, cancellationToken);
 			if (equipment == null)
 			{
-				TempData["ErrorMessage"] = "Trang thiết bị không tồn tại!";
+				TempData["ErrorMessage"] ??= "Trang thiết bị không tồn tại!";
 				return RedirectToAction(nameof(IndexViewEquipment));
 			}
 
@@ -150,12 +150,84 @@ namespace CoffeManagement.Controllers
 				TempData["SuccessMessage"] = $"Cập nhật trang thiết bị \"{equipment.Name?.Trim()}\" thành công!";
 				return RedirectToAction(nameof(IndexViewEquipment));
 			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(UpdateEquipmentView), new { id = targetId });
+			}
 			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
 			{
 				ModelState.AddModelError(string.Empty, ex.Message);
 				ViewBag.Equipments = await _equipmentService.GetAllEquipmentsAsync(cancellationToken);
 				ViewBag.SelectedId = targetId ?? string.Empty;
 				return View("UpdateEquipmentView", equipment);
+			}
+		}
+
+
+
+
+
+		/// <summary>
+		/// Tab Chọn / Xác nhận xóa trang thiết bị
+		/// GET: Equipment/DeleteEquipmentView?id=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> DeleteEquipmentView(string? id, CancellationToken cancellationToken)
+		{
+			ViewBag.Equipments = await _equipmentService.GetAllEquipmentsAsync(cancellationToken);
+
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				ViewBag.SelectedId = string.Empty;
+				return View("DeleteEquipmentView", new EquipmentDTO());
+			}
+
+			var equipment = await _equipmentService.GetEquipmentByIdAsync(id, cancellationToken);
+			if (equipment == null)
+			{
+				TempData["ErrorMessage"] ??= "Trang thiết bị không tồn tại!";
+				return RedirectToAction(nameof(DeleteEquipmentView));
+			}
+
+			ViewBag.SelectedId = equipment.Id;
+			return View("DeleteEquipmentView", equipment);
+		}
+
+
+
+
+
+		/// <summary>
+		/// Xác nhận xóa trang thiết bị (hỗ trợ kiểm soát đồng thời RowVersion)
+		/// POST: Equipment/DeleteEquipment
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> DeleteEquipment(string? id, byte[]? rowVersion, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				TempData["ErrorMessage"] = "Vui lòng chọn trang thiết bị cần xóa.";
+				return RedirectToAction(nameof(DeleteEquipmentView));
+			}
+
+			var targetId = id.Trim();
+			try
+			{
+				var deletedEquipment = await _equipmentService.DeleteEquipmentAsync(targetId, rowVersion, cancellationToken);
+				TempData["SuccessMessage"] = $"Xóa trang thiết bị \"{deletedEquipment.Name}\" thành công!";
+				return RedirectToAction(nameof(IndexViewEquipment));
+			}
+			catch (KeyNotFoundException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(DeleteEquipmentView));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is ConcurrencyConflictException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(DeleteEquipmentView), new { id = targetId });
 			}
 		}
 	}

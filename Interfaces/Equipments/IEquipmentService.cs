@@ -11,6 +11,6 @@ namespace CoffeManagement.Interfaces.Equipments
 		Task<EquipmentDTO?> GetEquipmentByIdAsync(string id, CancellationToken cancellationToken = default);
 		Task<EquipmentDTO?> CreateEquipmentAsync(EquipmentDTO equipment, CancellationToken cancellationToken = default);
 		Task<EquipmentDTO?> UpdateEquipmentAsync(string id, EquipmentDTO equipment, CancellationToken cancellationToken = default);
-		Task<bool> DeleteEquipmentAsync(string id, CancellationToken cancellationToken = default);
+		Task<EquipmentDTO> DeleteEquipmentAsync(string id, byte[]? rowVersion = null, CancellationToken cancellationToken = default);
 	}
 }

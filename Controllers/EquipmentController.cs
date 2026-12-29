@@ -76,7 +76,7 @@ namespace CoffeManagement.Controllers
 				TempData["SuccessMessage"] = $"Thêm trang thiết bị \"{equipment.Name?.Trim()}\" thành công!";
 				return RedirectToAction(nameof(IndexViewEquipment));
 			}
-			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is ConcurrencyConflictException)
 			{
 				ModelState.AddModelError(string.Empty, ex.Message);
 				return View("CreateEquipmentView", equipment);

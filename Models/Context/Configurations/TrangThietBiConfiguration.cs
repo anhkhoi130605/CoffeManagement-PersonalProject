@@ -16,6 +16,8 @@ namespace CoffeManagement.Models.Context.Configurations
 
             entity.ToTable("TrangThietBi");
 
+            entity.HasIndex(e => e.TenThietBi, "UQ_TrangThietBi_TenThietBi").IsUnique();
+
             entity.Property(e => e.MaThietBi)
                 .HasMaxLength(20)
                 .IsUnicode(false);

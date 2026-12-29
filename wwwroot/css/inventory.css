@@ -387,6 +387,47 @@
     flex-shrink: 0;
 }
 
+.inventory-export-select {
+    width: 210px;
+}
+
+/* Form 6.7.3 Xuất hàng hóa (1 cột + đơn vị hiển thị cạnh số lượng) */
+.inventory-export-form {
+    padding: 20px 14px 12px;
+    max-width: 520px;
+}
+
+.inventory-export-fields {
+    display: flex;
+    flex-direction: column;
+}
+
+.inventory-export-qty-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.inventory-export-qty {
+    width: 78px;
+    flex: 0 0 78px;
+    text-align: right;
+    padding-right: 6px;
+}
+
+.inventory-export-unit-label {
+    font-size: 15px;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.inventory-grid-hint {
+    margin-left: 102px;
+    font-size: 13px;
+    min-height: 18px;
+    color: #1f4e79;
+}
+
 .inventory-form-select {
     width: 100%;
     height: 32px;
@@ -476,6 +517,7 @@
 
     .inventory-field-error,
     .inventory-grid-error,
+    .inventory-grid-hint,
     .inventory-hint,
     .inventory-form-actions {
         margin-left: 0;

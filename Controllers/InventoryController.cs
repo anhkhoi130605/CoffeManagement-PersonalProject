@@ -14,7 +14,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class InventoryController : Controller
 	{
-		// TODO: Export (GET/POST - Xuất hàng hóa)
 		// TODO: Edit (GET/POST - Chỉnh sửa hàng hóa)
 		// TODO: Delete (Xóa hàng hóa)
 		// TODO: Search (Tìm kiếm hàng hóa)
@@ -84,6 +83,57 @@ namespace CoffeManagement.Controllers
 				ModelState.AddModelError(string.Empty, ex.Message);
 				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
 				return View(importDto);
+			}
+		}
+
+		/// <summary>
+		/// 6.7.3 Hiển thị form xuất hàng hóa khỏi kho
+		/// GET: Inventory/Export
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Export(CancellationToken cancellationToken)
+		{
+			ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+			return View(new ExportInventoryDTO
+			{
+				ExportDate = DateTime.Today,
+				Quantity = 1,
+				Type = InventoryActionEnum.Export
+			});
+		}
+
+		/// <summary>
+		/// 6.7.3 Xử lý xuất hàng hóa khỏi kho (kiểm tra tồn kho, RowVersion và chuẩn PRG)
+		/// POST: Inventory/Export
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Export(ExportInventoryDTO exportDto, CancellationToken cancellationToken)
+		{
+			exportDto.Type = InventoryActionEnum.Export;
+
+			if (!ModelState.IsValid)
+			{
+				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+				return View(exportDto);
+			}
+
+			try
+			{
+				var exported = await _inventoryService.ExportInventoryItem(exportDto, cancellationToken);
+				TempData["SuccessMessage"] = $"Xuất hàng hóa \"{exported.Name}\" (SL: {exported.Quantity:0.##} {exported.Unit}) thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Export));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+				return View(exportDto);
 			}
 		}
 	}

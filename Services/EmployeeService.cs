@@ -1,9 +1,11 @@
 using CoffeManagement.DTOs.User;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Photo;
 using CoffeManagement.Interfaces.Profile;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
@@ -104,7 +106,19 @@ namespace CoffeManagement.Interfaces.Employees
 
 
 			await _unitOfWork.GenericRepository<NhanVien>().AddAsync(newUser, cancellationToken);
-			await _unitOfWork.SaveChangesAsync(cancellationToken);
+			try
+			{
+				await _unitOfWork.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateException ex) when (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+			{
+				if (!string.IsNullOrWhiteSpace(avatarPublicId))
+				{
+					await _photoService.DeleteImageAsync(avatarPublicId);
+				}
+
+				throw new ConcurrencyConflictException("Tên đăng nhập vừa được người khác tạo cùng lúc. Vui lòng chọn tên đăng nhập khác.", ex);
+			}
 
 			return new UserDTO
 			{
@@ -199,7 +213,7 @@ namespace CoffeManagement.Interfaces.Employees
 
 			if (existingUser.RowVersion == null || !existingUser.RowVersion.SequenceEqual(userDto.RowVersion))
 			{
-				throw new DbUpdateConcurrencyException("Dữ liệu nhân viên đã được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.");
+				throw new ConcurrencyConflictException("Dữ liệu nhân viên đã được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.");
 			}
 
 			var chucVu = await _unitOfWork.GenericRepository<ChucVu>()
@@ -273,7 +287,7 @@ namespace CoffeManagement.Interfaces.Employees
 			{
 				await _unitOfWork.SaveChangesAsync(cancellationToken);
 			}
-			catch (DbUpdateConcurrencyException)
+			catch (DbUpdateConcurrencyException ex)
 			{
 				// Dọn ảnh mới đã upload nếu lưu DB thất bại do xung đột dữ liệu
 				if (!string.IsNullOrWhiteSpace(newAvatarPublicId))
@@ -281,7 +295,7 @@ namespace CoffeManagement.Interfaces.Employees
 					await _photoService.DeleteImageAsync(newAvatarPublicId);
 				}
 
-				throw new DbUpdateConcurrencyException("Dữ liệu nhân viên đã được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.");
+				throw new ConcurrencyConflictException("Dữ liệu nhân viên đã được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.", ex);
 			}
 
 			// Xóa ảnh cũ trên Cloudinary sau khi đã lưu DB thành công
@@ -313,15 +327,13 @@ namespace CoffeManagement.Interfaces.Employees
 
 
 		/// <summary>
-		/// Xóa 1 nhân viên
+		/// Xóa 1 nhân viên (có kiểm soát đồng thời RowVersion)
 		/// </summary>
 		/// <param name="userName"></param>
+		/// <param name="rowVersion"></param>
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
-		/// <exception cref="ArgumentException"></exception>
-		/// <exception cref="KeyNotFoundException"></exception>
-		/// <exception cref="InvalidOperationException"></exception>
-		public async Task<DeleteUserDTO> DeleteUser(string userName, CancellationToken cancellationToken)
+		public async Task<DeleteUserDTO> DeleteUser(string userName, byte[]? rowVersion = null, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(userName))
 			{
@@ -340,20 +352,37 @@ namespace CoffeManagement.Interfaces.Employees
 				throw new KeyNotFoundException("Người dùng không tồn tại.");
 			}
 
+			// Kiểm tra khóa lạc quan (Optimistic Concurrency)
+			if (rowVersion == null || rowVersion.Length == 0)
+			{
+				throw new InvalidOperationException("Thiếu thông tin phiên bản dữ liệu. Vui lòng tải lại trang và thử lại.");
+			}
+
+			if (user.RowVersion == null || !user.RowVersion.SequenceEqual(rowVersion))
+			{
+				throw new ConcurrencyConflictException("Dữ liệu nhân viên đã được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.");
+			}
+
 			var avatarPublicId = user.AvatarPublicId;
 			var result = new DeleteUserDTO
 			{
 				FullName = user.HoVaTen,
 				Salary = user.MaChucVuNavigation?.Luong,
 				Username = user.TenDangNhap,
-				IsActive = user.IsActive
+				IsActive = user.IsActive,
+				RowVersion = user.RowVersion
 			};
 
+			_unitOfWork.GenericRepository<NhanVien>().SetOriginalRowVersion(user, rowVersion);
 			_unitOfWork.GenericRepository<NhanVien>().Delete(user);
 
 			try
 			{
 				await _unitOfWork.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				throw new ConcurrencyConflictException("Dữ liệu nhân viên đã bị thay đổi hoặc xóa bởi người khác. Vui lòng tải lại trang và thử lại.", ex);
 			}
 			catch (DbUpdateException)
 			{

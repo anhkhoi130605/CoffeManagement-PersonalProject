@@ -42,6 +42,7 @@
 <!-- Form xác nhận thông tin nhân viên trước khi xóa -->
 <form asp-controller="Employee" asp-action="DeleteConfirmed" method="post" class="employee-create-form" id="employeeDeleteForm">
     <input type="hidden" name="userName" value="@selectedUserName" />
+    <input type="hidden" name="rowVersion" value="@(Model?.RowVersionBase64 ?? string.Empty)" />
 
     <div class="employee-create-fields">
         <div class="employee-field-group">

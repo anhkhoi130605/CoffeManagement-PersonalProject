@@ -330,6 +330,43 @@
     background-color: #74a2f0;
 }
 
+.inventory-btn-danger {
+    color: #ffffff;
+    background-color: #c93b3b;
+}
+
+.inventory-btn-danger:hover {
+    background-color: #b02a2a;
+    color: #ffffff;
+}
+
+.inventory-btn-sm {
+    min-width: 64px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.inventory-delete-warning {
+    margin: 12px 0 0 142px;
+    font-size: 14px;
+    color: #b02a37;
+}
+
+.inventory-delete-table-wrapper {
+    margin-top: 24px;
+}
+
+.inventory-col-action {
+    width: 110px;
+    text-align: center;
+}
+
+.inventory-table tbody tr.inventory-row-selected {
+    background-color: #cfe2ff;
+    font-weight: 600;
+}
+
 .inventory-btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
@@ -541,6 +578,7 @@
     .inventory-grid-error,
     .inventory-grid-hint,
     .inventory-hint,
+    .inventory-delete-warning,
     .inventory-form-actions {
         margin-left: 0;
         padding-left: 0;

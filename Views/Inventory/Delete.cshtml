@@ -1,0 +1,264 @@
+@model CoffeManagement.DTOs.Inventory.DeleteInventoryDTO
+@using CoffeManagement.DTOs.Inventory
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Xóa hàng hóa";
+    ViewData["ActiveMenu"] = "Inventory";
+    ViewData["ActiveSubMenu"] = "InventoryDelete";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var existingItems = ViewBag.ExistingItems as List<InventoryItemDTO> ?? new List<InventoryItemDTO>();
+    var selectedId = ViewBag.SelectedId as string ?? Model?.Id ?? string.Empty;
+    var hasSelectedItem = !string.IsNullOrWhiteSpace(selectedId);
+
+    var importDateText = hasSelectedItem && Model?.ImportDate.HasValue == true
+        ? Model.ImportDate.Value.ToString("dd/MM/yyyy")
+        : string.Empty;
+    var exportDateText = hasSelectedItem && Model?.ExportDate.HasValue == true
+        ? Model.ExportDate.Value.ToString("dd/MM/yyyy")
+        : string.Empty;
+    var quantityValue = Model?.Quantity ?? 0m;
+    var quantityText = hasSelectedItem
+        ? (quantityValue % 1 == 0 ? quantityValue.ToString("N0", viCulture) : quantityValue.ToString("0.##", viCulture))
+        : string.Empty;
+    var priceText = hasSelectedItem && Model?.Price.HasValue == true
+        ? $"{Model.Price.Value.ToString("N0", viCulture)} VNĐ"
+        : string.Empty;
+    var totalPriceText = hasSelectedItem
+        ? $"{(Model?.TotalPrice ?? 0m).ToString("N0", viCulture)} VNĐ"
+        : string.Empty;
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="inventory-alert inventory-alert-success" role="status">@successMessage</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="inventory-alert inventory-alert-error" role="alert">@errorMessage</div>
+}
+
+<!-- Thanh chọn hàng hóa cần xóa -->
+<form asp-controller="Inventory"
+      asp-action="Delete"
+      method="get"
+      class="inventory-selector-form">
+    <div class="inventory-form-row inventory-selector-row">
+        <label for="selectDeleteInventory" class="inventory-import-label">Chọn hàng:</label>
+        <div class="inventory-select-wrapper inventory-selector-wrapper">
+            <select id="selectDeleteInventory"
+                    name="id"
+                    class="inventory-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn hàng hóa cần xóa --</option>
+                @foreach (var item in existingItems)
+                {
+                    var isSelected = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Id" selected="@(isSelected ? "selected" : null)">
+                        @item.Name (@item.Id)
+                    </option>
+                }
+            </select>
+            <span class="inventory-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form hiển thị thông tin hàng hóa trước khi xác nhận xóa -->
+<form asp-controller="Inventory"
+      asp-action="Delete"
+      method="post"
+      class="inventory-form"
+      id="inventoryDeleteForm">
+    <input type="hidden" name="Id" value="@selectedId" />
+    <input type="hidden" name="Name" value="@(Model?.Name ?? string.Empty)" />
+    <input type="hidden" name="RowVersion" value="@(Model?.RowVersionBase64 ?? string.Empty)" />
+
+    <div class="inventory-form-fields">
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label class="inventory-form-label">Mã hàng hóa:</label>
+                <input type="text"
+                       class="inventory-form-input inventory-input-readonly inventory-date-input"
+                       value="@(hasSelectedItem ? selectedId : "")"
+                       placeholder="Chưa chọn hàng hóa"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label class="inventory-form-label">Tên hàng hóa:</label>
+                <input type="text"
+                       class="inventory-form-input inventory-input-readonly"
+                       value="@(hasSelectedItem ? Model?.Name : "")"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label class="inventory-form-label">Số lượng tồn:</label>
+                <div class="inventory-inline-group">
+                    <input type="text"
+                           class="inventory-form-input inventory-input-readonly inventory-qty-input"
+                           value="@quantityText"
+                           readonly />
+                    <label class="inventory-inline-label">Đơn vị:</label>
+                    <input type="text"
+                           class="inventory-form-input inventory-input-readonly inventory-unit-input"
+                           value="@(hasSelectedItem ? Model?.Unit : "")"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label class="inventory-form-label">Ngày nhập:</label>
+                <div class="inventory-inline-group">
+                    <input type="text"
+                           class="inventory-form-input inventory-input-readonly inventory-qty-input"
+                           value="@importDateText"
+                           readonly />
+                    <label class="inventory-inline-label">Ngày xuất:</label>
+                    <input type="text"
+                           class="inventory-form-input inventory-input-readonly inventory-unit-input"
+                           value="@exportDateText"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="inventory-field-group">
+            <div class="inventory-form-row">
+                <label class="inventory-form-label">Đơn giá:</label>
+                <div class="inventory-inline-group">
+                    <input type="text"
+                           class="inventory-form-input inventory-input-readonly inventory-unit-input"
+                           value="@priceText"
+                           readonly />
+                    <label class="inventory-inline-label">Tổng tiền:</label>
+                    <input type="text"
+                           class="inventory-form-input inventory-input-readonly"
+                           value="@totalPriceText"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        @if (hasSelectedItem)
+        {
+            <p class="inventory-delete-warning">
+                Bạn có chắc chắn muốn xóa hàng hóa <strong>@Model?.Name</strong> (@selectedId) không?
+            </p>
+        }
+
+        <div class="inventory-form-actions">
+            <button type="submit"
+                    class="inventory-btn inventory-btn-danger"
+                    id="inventoryDeleteSubmitBtn"
+                    disabled="@(!hasSelectedItem ? "disabled" : null)">
+                Xóa
+            </button>
+            <a asp-controller="Inventory" asp-action="Index" class="inventory-btn">Hủy</a>
+        </div>
+    </div>
+</form>
+
+<!-- Bảng danh sách hàng hóa để chọn nhanh -->
+<div class="inventory-table-wrapper inventory-delete-table-wrapper">
+    <table class="inventory-table">
+        <thead>
+            <tr>
+                <th class="inventory-col-name">Tên</th>
+                <th class="inventory-col-import">Ngày Nhập</th>
+                <th class="inventory-col-qty">Số lượng</th>
+                <th class="inventory-col-unit">Đơn vị</th>
+                <th class="inventory-col-total">Tổng tiền</th>
+                <th class="inventory-col-action">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (existingItems.Any())
+            {
+                foreach (var item in existingItems)
+                {
+                    var isCurrent = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    var itemQty = item.Quantity ?? 0m;
+                    var itemQtyText = itemQty % 1 == 0
+                        ? itemQty.ToString("N0", viCulture)
+                        : itemQty.ToString("0.##", viCulture);
+                    var itemDateText = item.ImportDate.HasValue
+                        ? item.ImportDate.Value.ToString("dd/MM/yyyy")
+                        : string.Empty;
+
+                    <tr class="@(isCurrent ? "inventory-row-selected" : "")">
+                        <td class="inventory-col-name">@item.Name (@item.Id)</td>
+                        <td class="inventory-col-import">@itemDateText</td>
+                        <td class="inventory-col-qty">@itemQtyText</td>
+                        <td class="inventory-col-unit">@item.Unit</td>
+                        <td class="inventory-col-total">@((item.TotalPrice ?? 0m).ToString("N0", viCulture))</td>
+                        <td class="inventory-col-action">
+                            <a asp-controller="Inventory"
+                               asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="inventory-btn inventory-btn-sm">
+                                Chọn
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="inventory-empty-cell">Chưa có dữ liệu hàng hóa trong kho.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const deleteForm = document.getElementById("inventoryDeleteForm");
+            const submitBtn = document.getElementById("inventoryDeleteSubmitBtn");
+            if (!deleteForm) return;
+
+            const itemName = @Html.Raw(JsonSerializer.Serialize(Model?.Name ?? string.Empty));
+
+            deleteForm.addEventListener("submit", function (e) {
+                const idInput = deleteForm.querySelector('input[name="Id"]');
+                const id = idInput ? idInput.value : "";
+                if (!id) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn hàng hóa cần xóa.");
+                    return;
+                }
+
+                const displayName = itemName ? `${itemName} (${id})` : id;
+                const confirmed = confirm(`Bạn có chắc chắn muốn xóa hàng hóa "${displayName}" không?`);
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang xóa...";
+                }
+            });
+        })();
+    </script>
+}

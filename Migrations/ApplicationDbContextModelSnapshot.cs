@@ -765,6 +765,9 @@ namespace CoffeManagement.Migrations
 
                     b.HasIndex("MaNhanVien");
 
+                    b.HasIndex(new[] { "TenThietBi" }, "UQ_TrangThietBi_TenThietBi")
+                        .IsUnique();
+
                     b.ToTable("TrangThietBi", (string)null);
                 });
 

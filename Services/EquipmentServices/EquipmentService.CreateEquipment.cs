@@ -1,5 +1,7 @@
 using CoffeManagement.DTOs.Equipment;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Models.Entities;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoffeManagement.Services.EquipmentServices
@@ -89,7 +91,14 @@ namespace CoffeManagement.Services.EquipmentServices
 			};
 
 			await _unitOfWork.GenericRepository<TrangThietBi>().AddAsync(newEquipment, cancellationToken);
-			await _unitOfWork.SaveChangesAsync(cancellationToken);
+			try
+			{
+				await _unitOfWork.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateException ex) when (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+			{
+				throw new ConcurrencyConflictException("Trang thiết bị hoặc mã thiết bị vừa được người khác thêm mới cùng lúc. Vui lòng thử lại.", ex);
+			}
 
 			return new EquipmentDTO
 			{

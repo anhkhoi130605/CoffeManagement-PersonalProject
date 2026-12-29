@@ -1,4 +1,5 @@
-﻿using System;
+using CoffeManagement.Models.Entities.Enum;
+using System;
 using System.Collections.Generic;
 
 namespace CoffeManagement.Models.Entities;
@@ -11,7 +12,7 @@ public partial class ChiTietXuatNhapHang
 
     public Guid? MaNhanVien { get; set; }
 
-    public string? Loai { get; set; }
+    public InventoryActionEnum? Loai { get; set; }
 
     public decimal? SoLuong { get; set; }
 

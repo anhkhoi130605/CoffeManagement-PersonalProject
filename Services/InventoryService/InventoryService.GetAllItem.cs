@@ -1,4 +1,4 @@
-﻿using CoffeManagement.DTOs.Inventory;
+using CoffeManagement.DTOs.Inventory;
 using CoffeManagement.Models.Entities;
 
 namespace CoffeManagement.Services.InventoryService
@@ -11,15 +11,24 @@ namespace CoffeManagement.Services.InventoryService
 		public async Task<List<InventoryItemDTO>> GetAllInventoryItems(CancellationToken cancellationToken = default)
 		{
 			var items = await _unitOfWork.GenericRepository<NguyenLieu>().GetAllAsync(cancellationToken, x => x.ChiTietXuatNhapHangs);
-			var dto = items.Select(x => new InventoryItemDTO
+			var dto = items.Select(x =>
 			{
-				Name = x.TenThanhPhan,
-				ImportDate = x.ChiTietXuatNhapHangs.OrderByDescending(y => y.NgayNhap).FirstOrDefault()?.NgayNhap,
-				ExportDate = x.ChiTietXuatNhapHangs.OrderByDescending(y => y.NgayXuat).FirstOrDefault()?.NgayXuat,
-				Quantity = x.KhoiLuongTon,
-				Unit = x.DonViTinh,
-				Price = x.ChiTietXuatNhapHangs.Select(y => y.DonGia).FirstOrDefault(),
-				TotalPrice = x.KhoiLuongTon * x.ChiTietXuatNhapHangs.Select(y => y.DonGia).FirstOrDefault()
+				var latestPrice = x.ChiTietXuatNhapHangs
+					.OrderByDescending(y => y.MaXuatNhap)
+					.Select(y => y.DonGia)
+					.FirstOrDefault();
+
+				return new InventoryItemDTO
+				{
+					Name = x.TenThanhPhan,
+					ImportDate = x.ChiTietXuatNhapHangs.OrderByDescending(y => y.NgayNhap).FirstOrDefault()?.NgayNhap,
+					ExportDate = x.ChiTietXuatNhapHangs.OrderByDescending(y => y.NgayXuat).FirstOrDefault()?.NgayXuat,
+					Quantity = x.KhoiLuongTon,
+					Unit = x.DonViTinh,
+					Price = latestPrice,
+					TotalPrice = (x.KhoiLuongTon ?? 0m) * (latestPrice ?? 0m),
+					RowVersion = x.RowVersion
+				};
 			}).ToList();
 			return dto;
 		}

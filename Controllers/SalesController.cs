@@ -1,4 +1,5 @@
 using CoffeManagement.DTOs.Sale;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Sales;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -621,6 +622,11 @@ namespace CoffeManagement.Controllers
 				var saved = await _salesService.SavePrintSettingsAsync(request, username, cancellationToken);
 
 				TempData["SuccessMessage"] = $"Đã lưu cài đặt in ấn (Khổ giấy: {saved.PaperSize}, Máy in: {saved.PrinterName}, Giới hạn in: {saved.PrintLimit}).";
+				return RedirectToAction(nameof(PrintSettingsView));
+			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
 				return RedirectToAction(nameof(PrintSettingsView));
 			}
 			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)

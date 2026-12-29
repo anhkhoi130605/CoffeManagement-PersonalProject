@@ -10,5 +10,10 @@ namespace CoffeManagement.DTOs.Sale
 		public string? PrinterName { get; set; }
 		public int PrintLimit { get; set; } = 3;
 		public string? EmployeeId { get; set; }
+		public byte[]? RowVersion { get; set; }
+		public string RowVersionBase64 =>
+			RowVersion != null && RowVersion.Length > 0
+				? Convert.ToBase64String(RowVersion)
+				: string.Empty;
 	}
 }

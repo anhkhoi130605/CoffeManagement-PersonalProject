@@ -16,83 +16,117 @@ namespace CoffeManagement.Services
 			_uow = uow;
 		}
 
-		
 		/// <summary>
 		/// Thông báo về tài khoản
 		/// </summary>
-		/// <param name="message"></param>
-		/// <returns></returns>
 		public string? LoginResult(string? message)
 		{
 			return message;
 		}
 
-
-
 		/// <summary>
-		/// Đăng nhập
+		/// Đăng nhập (có kiểm tra khóa tài khoản tạm thời và xử lý xung đột đồng thời RowVersion)
 		/// </summary>
-		/// <param name="request"></param>
-		/// <param name="users"></param>
-		/// <param name="cancellationToken"></param>
-		/// <returns></returns>
-		public async Task<LoginResultDTO> LoginAsync(AccountRequestDTO request,NhanVien users,CancellationToken cancellationToken)
+		public async Task<LoginResultDTO> LoginAsync(AccountRequestDTO request, NhanVien users, CancellationToken cancellationToken)
 		{
-			var user = await _uow.GenericRepository<NhanVien>().Query().Include(x=>x.MaChucVuNavigation).FirstOrDefaultAsync(x => x.TenDangNhap == request.Username, cancellationToken);
 			// 1. Validate Username and Password
 			if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
 			{
 				return LoginResultDTO.Fail("Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
 			}
 
+			var username = request.Username.Trim();
 
-
-
-			// chống user Enumeration
-			if (user == null)
+			const int maxRetries = 3;
+			for (var attempt = 0; attempt < maxRetries; attempt++)
 			{
-				return LoginResultDTO.Fail("Tài Khoản hoặc mật khẩu không chính xác");
-			}
+				var user = await _uow.GenericRepository<NhanVien>()
+					.Query()
+					.Include(x => x.MaChucVuNavigation)
+					.FirstOrDefaultAsync(x => x.TenDangNhap == username, cancellationToken);
 
-			if (user.IsActive == ISActive.Inactive)
-			{
-				return LoginResultDTO.Fail("Tài khoản đã bị khóa, vui lòng liên hệ Admin!!!");
-			}
-
-
-			// Chống Brute force và implement Race condition
-			if (request.Username == user.TenDangNhap && request.Password != user.MatKhau)
-			{
-				user.SoLanDangNhapSai++;
-				if (user.SoLanDangNhapSai >=5)
+				// Chống User Enumeration
+				if (user == null)
 				{
-					var lockedUser = await _uow.GenericRepository<NhanVien>().GetByIdAsync(users.MaNhanVien, cancellationToken);
-					if(lockedUser != null)
+					return LoginResultDTO.Fail("Tài khoản hoặc mật khẩu không chính xác.");
+				}
+
+				if (user.IsActive == ISActive.Inactive)
+				{
+					return LoginResultDTO.Fail("Tài khoản đã bị khóa, vui lòng liên hệ Admin!!!");
+				}
+
+				// Kiểm tra tài khoản đang bị tạm khóa do nhập sai nhiều lần
+				if (user.KhoaDenLuc.HasValue && user.KhoaDenLuc.Value > DateTime.Now)
+				{
+					var remainingMinutes = (int)Math.Ceiling((user.KhoaDenLuc.Value - DateTime.Now).TotalMinutes);
+					return LoginResultDTO.Fail($"Tài khoản đang bị tạm khóa. Vui lòng thử lại sau {remainingMinutes} phút.");
+				}
+
+				// Chống Brute force và xử lý xung đột đồng thời khi cập nhật số lần sai
+				if (request.Password != user.MatKhau)
+				{
+					user.SoLanDangNhapSai++;
+					var isNowLocked = user.SoLanDangNhapSai >= 5;
+					if (isNowLocked)
 					{
-						lockedUser.KhoaDenLuc = DateTime.Now.AddMinutes(15);
+						user.KhoaDenLuc = DateTime.Now.AddMinutes(15);
+					}
+
+					try
+					{
 						await _uow.SaveChangesAsync(cancellationToken);
 					}
-					return LoginResultDTO.Fail("Tài khoản bị khóa 15 phút do nhập sai mật khẩu quá nhiều lần.");
+					catch (DbUpdateConcurrencyException ex)
+					{
+						// Nạp lại phiên bản mới nhất từ DB và thử cộng lại bộ đếm nếu xảy ra đăng nhập sai đồng thời
+						foreach (var entry in ex.Entries)
+						{
+							await entry.ReloadAsync(cancellationToken);
+						}
+
+						if (attempt < maxRetries - 1)
+						{
+							continue;
+						}
+					}
+
+					if (isNowLocked)
+					{
+						return LoginResultDTO.Fail("Tài khoản bị khóa 15 phút do nhập sai mật khẩu quá nhiều lần.");
+					}
+
+					return LoginResultDTO.Fail("Tài khoản hoặc mật khẩu không chính xác.");
 				}
-				await _uow.SaveChangesAsync(cancellationToken);
-				return LoginResultDTO.Fail($"Tài khoản hoặc mật khẩu không chính xác.");
+
+				// Reset bộ đếm và thời gian khóa nếu đăng nhập thành công
+				if (user.SoLanDangNhapSai > 0 || user.KhoaDenLuc.HasValue)
+				{
+					user.SoLanDangNhapSai = 0;
+					user.KhoaDenLuc = null;
+					try
+					{
+						await _uow.SaveChangesAsync(cancellationToken);
+					}
+					catch (DbUpdateConcurrencyException ex)
+					{
+						foreach (var entry in ex.Entries)
+						{
+							await entry.ReloadAsync(cancellationToken);
+						}
+
+						if (attempt < maxRetries - 1)
+						{
+							continue;
+						}
+					}
+				}
+
+				var role = user.MaChucVuNavigation?.TenChucVu ?? user.MaChucVu;
+				return LoginResultDTO.Success("Đăng nhập thành công.", user.TenDangNhap, user.HoVaTen, role);
 			}
 
-
-
-			// Reset bộ đếm và thời gian khóa nếu đăng nhập thành công
-			if (user.SoLanDangNhapSai > 0 || user.KhoaDenLuc.HasValue)
-			{
-				user.SoLanDangNhapSai = 0;
-				user.KhoaDenLuc = null;
-				await _uow.SaveChangesAsync(cancellationToken);
-			}
-
-
-
-			var role = user.MaChucVuNavigation?.TenChucVu??user.MaChucVu;
-			// Kiểm tra trạng thái tài khoản
-			return LoginResultDTO.Success("Đăng nhập thành công.",user.TenDangNhap,user.HoVaTen,role);
+			return LoginResultDTO.Fail("Hệ thống đang bận, vui lòng thử đăng nhập lại.");
 		}
 	}
 }

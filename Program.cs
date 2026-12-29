@@ -1,5 +1,6 @@
 using CoffeManagement.Interfaces.Employees;
 using CoffeManagement.Interfaces.Equipments;
+using CoffeManagement.Interfaces.Inventory;
 using CoffeManagement.Interfaces.Photo;
 using CoffeManagement.Interfaces.Profile;
 using CoffeManagement.Interfaces.Sales;
@@ -32,6 +33,7 @@ namespace CoffeManagement
 			builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 			builder.Services.AddScoped<ISalesService, SaleService>();
 			builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+			builder.Services.AddScoped<IInventoryService, CoffeManagement.Services.InventoryService.InventoryService>();
 
 			builder.Services.AddScoped<IPhotoService, PhotoService>();
 			// Cấu hình Cookie Authentication cho MVC

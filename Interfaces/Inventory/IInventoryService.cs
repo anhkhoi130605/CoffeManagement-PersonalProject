@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Inventory;
+
 namespace CoffeManagement.Interfaces.Inventory
 {
 	/// <summary>
@@ -5,5 +7,6 @@ namespace CoffeManagement.Interfaces.Inventory
 	/// </summary>
 	public interface IInventoryService
 	{
+		Task<List<InventoryItemDTO>> GetAllInventoryItems(CancellationToken cancellationToken = default);
 	}
 }

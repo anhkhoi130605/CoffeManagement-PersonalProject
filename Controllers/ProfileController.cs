@@ -1,8 +1,8 @@
 using CoffeManagement.DTOs.User;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Profile;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace CoffeManagement.Controllers;
 
@@ -73,7 +73,8 @@ public class ProfileController : Controller
 			Role = profile.Role,
 			Address = profile.Address,
 			PhoneNumber = profile.PhoneNumber,
-			Salary = profile.Salary
+			Salary = profile.Salary,
+			RowVersion = profile.RowVersion
 		};
 
 		return View(model);
@@ -112,6 +113,16 @@ public class ProfileController : Controller
 				return NotFound();
 			}
 			return RedirectToAction("Index");
+		}
+		catch (ConcurrencyConflictException ex)
+		{
+			TempData["ErrorMessage"] = ex.Message;
+			return RedirectToAction(nameof(UpdateProfile));
+		}
+		catch (InvalidOperationException ex)
+		{
+			ModelState.AddModelError(string.Empty, ex.Message);
+			return View(updateUserDTO);
 		}
 		catch (KeyNotFoundException ex)
 		{

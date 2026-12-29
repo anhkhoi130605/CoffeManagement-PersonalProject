@@ -2,6 +2,10 @@
 @{
     ViewData["SectionTitle"] = "Trang cá nhân - Chỉnh sửa";
     ViewData["ActiveMenu"] = "Profile";
+    var rowVersionBase64 = Model?.RowVersion != null && Model.RowVersion.Length > 0
+        ? Convert.ToBase64String(Model.RowVersion)
+        : string.Empty;
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
 }
 
 @section Styles {
@@ -9,7 +13,13 @@
 }
 
 <div class="profile-container">
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="profile-validation-summary" role="alert">@errorMessage</div>
+    }
+
     <form asp-controller="Profile" asp-action="UpdateProfile" method="post">
+        <input type="hidden" name="RowVersion" value="@rowVersionBase64" />
         <div asp-validation-summary="ModelOnly" class="profile-validation-summary"></div>
 
         <div class="profile-field-group">

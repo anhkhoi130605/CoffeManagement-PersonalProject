@@ -14,6 +14,7 @@ namespace CoffeManagement.Services.InventoryService
 			var dto = items.Select(x =>
 			{
 				var latestPrice = x.ChiTietXuatNhapHangs
+					.Where(y => y.DonGia.HasValue)
 					.OrderByDescending(y => y.MaXuatNhap)
 					.Select(y => y.DonGia)
 					.FirstOrDefault();

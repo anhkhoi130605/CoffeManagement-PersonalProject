@@ -113,10 +113,17 @@ namespace CoffeManagement.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("MaCaiDat")
                         .HasName("PK__CaiDatIn__E4676235D1B38582");
 
-                    b.HasIndex("MaNhanVien");
+                    b.HasIndex(new[] { "MaNhanVien" }, "UQ_CaiDatInAn_MaNhanVien")
+                        .IsUnique();
 
                     b.ToTable("CaiDatInAn", (string)null);
                 });

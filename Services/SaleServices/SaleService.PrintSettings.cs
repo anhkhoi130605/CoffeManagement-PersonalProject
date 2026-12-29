@@ -1,5 +1,7 @@
 using CoffeManagement.DTOs.Sale;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Models.Entities;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoffeManagement.Services.SaleServices
@@ -54,7 +56,8 @@ namespace CoffeManagement.Services.SaleServices
 				PaperSize = existing.KhoGiay?.Trim(),
 				PrinterName = existing.MayIn?.Trim(),
 				PrintLimit = existing.GioiHanIn ?? 1,
-				EmployeeId = existing.MaNhanVien.ToString()
+				EmployeeId = existing.MaNhanVien.ToString(),
+				RowVersion = existing.RowVersion
 			};
 		}
 
@@ -115,8 +118,9 @@ namespace CoffeManagement.Services.SaleServices
 			}
 
 			CaiDatInAn entity;
+			var isNewEntity = false;
 
-			// 3. Thêm mới hoặc cập nhật trong Transaction
+			// 3. Thêm mới hoặc cập nhật trong Transaction (có kiểm soát đồng thời RowVersion)
 			await _unitOfWork.BeginTransactionAsync(cancellationToken);
 			try
 			{
@@ -128,13 +132,27 @@ namespace CoffeManagement.Services.SaleServices
 
 				if (existing != null)
 				{
+					if (request.RowVersion != null && request.RowVersion.Length > 0)
+					{
+						if (existing.RowVersion == null || !existing.RowVersion.SequenceEqual(request.RowVersion))
+						{
+							throw new ConcurrencyConflictException("Cài đặt in ấn vừa được cập nhật từ phiên khác. Vui lòng tải lại trang và thử lại.");
+						}
+					}
+
 					existing.KhoGiay = paperSize;
 					existing.MayIn = printerName;
 					existing.GioiHanIn = request.PrintLimit;
+
+					var expectedRowVersion = request.RowVersion != null && request.RowVersion.Length > 0
+						? request.RowVersion
+						: existing.RowVersion;
+					_unitOfWork.GenericRepository<CaiDatInAn>().SetOriginalRowVersion(existing, expectedRowVersion);
 					entity = existing;
 				}
 				else
 				{
+					isNewEntity = true;
 					entity = new CaiDatInAn
 					{
 						KhoGiay = paperSize,
@@ -146,6 +164,16 @@ namespace CoffeManagement.Services.SaleServices
 				}
 
 				await _unitOfWork.CommitTransactionAsync(cancellationToken);
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+				throw new ConcurrencyConflictException("Cài đặt in ấn vừa được cập nhật từ phiên khác. Vui lòng tải lại trang và thử lại.", ex);
+			}
+			catch (DbUpdateException ex) when (isNewEntity && ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+			{
+				await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+				throw new ConcurrencyConflictException("Cài đặt in ấn vừa được tạo từ phiên khác. Vui lòng tải lại trang và thử lại.", ex);
 			}
 			catch
 			{
@@ -159,7 +187,8 @@ namespace CoffeManagement.Services.SaleServices
 				PaperSize = entity.KhoGiay ?? paperSize,
 				PrinterName = entity.MayIn ?? printerName,
 				PrintLimit = entity.GioiHanIn ?? request.PrintLimit,
-				EmployeeId = entity.MaNhanVien.ToString()
+				EmployeeId = entity.MaNhanVien.ToString(),
+				RowVersion = entity.RowVersion
 			};
 		}
 	}

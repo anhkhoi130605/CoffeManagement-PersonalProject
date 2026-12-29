@@ -1,4 +1,5 @@
 using CoffeManagement.DTOs.User;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Profile;
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
@@ -36,7 +37,8 @@ namespace CoffeManagement.Services
 				RoleId = user.MaChucVu,
 				Role = role,
 				Salary = salary,
-				Username = user.TenDangNhap
+				Username = user.TenDangNhap,
+				RowVersion = user.RowVersion
 			};
 			return Task.FromResult(dto);
 		}
@@ -62,6 +64,17 @@ namespace CoffeManagement.Services
 								.Include(x => x.MaChucVuNavigation)
 								.FirstOrDefaultAsync(x => x.TenDangNhap == username, cancellationToken);
 			if (user == null) return null;
+
+			// Kiểm tra khóa lạc quan (Optimistic Concurrency)
+			if (updateUserDTO.RowVersion == null || updateUserDTO.RowVersion.Length == 0)
+			{
+				throw new InvalidOperationException("Thiếu thông tin phiên bản dữ liệu. Vui lòng tải lại trang và thử lại.");
+			}
+
+			if (user.RowVersion == null || !user.RowVersion.SequenceEqual(updateUserDTO.RowVersion))
+			{
+				throw new ConcurrencyConflictException("Thông tin tài khoản vừa được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.");
+			}
 
 			user.HoVaTen = updateUserDTO.FullName ?? user.HoVaTen;
 			user.DiaChi = updateUserDTO.Address;
@@ -103,11 +116,21 @@ namespace CoffeManagement.Services
 			user.MaChucVu = chucVu.MaChucVu;
 
 			_uow.GenericRepository<NhanVien>().Update(user);
-			await _uow.SaveChangesAsync(cancellationToken);
+			_uow.GenericRepository<NhanVien>().SetOriginalRowVersion(user, updateUserDTO.RowVersion);
+
+			try
+			{
+				await _uow.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				throw new ConcurrencyConflictException("Thông tin tài khoản vừa được người khác cập nhật trước đó. Vui lòng tải lại trang và thử lại.", ex);
+			}
 
 			updateUserDTO.RoleId = chucVu.MaChucVu;
 			updateUserDTO.Role = chucVu.TenChucVu;
 			updateUserDTO.Salary = chucVu.Luong;
+			updateUserDTO.RowVersion = user.RowVersion;
 			return updateUserDTO;
 		}
 	}

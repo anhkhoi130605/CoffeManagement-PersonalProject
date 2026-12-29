@@ -2,6 +2,7 @@ namespace CoffeManagement.DTOs.Inventory
 {
 	public class InventoryItemDTO
 	{
+		public string? Id { get; set; }
 		public string? Name { get; set; }
 		//Ngày nhập
 		public DateTime? ImportDate { get; set; }

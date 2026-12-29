@@ -1,0 +1,197 @@
+@model CoffeManagement.DTOs.Inventory.UpdateInventoryItemDTO
+@using CoffeManagement.DTOs.Inventory
+@using CoffeManagement.Models.Entities.Enum
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Chỉnh sửa hàng hóa";
+    ViewData["ActiveMenu"] = "Inventory";
+    ViewData["ActiveSubMenu"] = "InventoryEdit";
+
+    var existingItems = ViewBag.ExistingItems as List<InventoryItemDTO> ?? new List<InventoryItemDTO>();
+    var selectedId = ViewBag.SelectedId as string ?? Model?.Id ?? string.Empty;
+    var hasSelectedItem = !string.IsNullOrWhiteSpace(selectedId);
+
+    var importDateValue = Model?.ImportDate.HasValue == true
+        ? Model.ImportDate.Value.ToString("yyyy-MM-dd")
+        : DateTime.Today.ToString("yyyy-MM-dd");
+    var quantityValue = Model?.Quantity.HasValue == true && Model.Quantity.Value >= 0 ? Model.Quantity.Value : 0m;
+    var priceValue = Model?.Price.HasValue == true && Model.Price.Value >= 0 ? Model.Price.Value : (decimal?)null;
+    var selectedUnit = Model?.Unit?.Trim() ?? string.Empty;
+
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+
+    var defaultUnits = new[] { "kg", "lít", "lon", "thùng", "hộp", "gói", "chai" };
+    var unitOptions = existingItems
+        .Select(i => i.Unit?.Trim())
+        .Where(u => !string.IsNullOrWhiteSpace(u))
+        .Concat(defaultUnits)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    if (!string.IsNullOrWhiteSpace(selectedUnit) && !unitOptions.Contains(selectedUnit, StringComparer.OrdinalIgnoreCase))
+    {
+        unitOptions.Insert(0, selectedUnit);
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="inventory-alert inventory-alert-error" role="alert">@errorMessage</div>
+}
+
+<!-- Thanh chọn hàng hóa cần chỉnh sửa -->
+<form asp-controller="Inventory"
+      asp-action="Edit"
+      method="get"
+      class="inventory-selector-form">
+    <div class="inventory-form-row inventory-selector-row">
+        <label for="selectInventoryEdit" class="inventory-import-label">Chọn hàng:</label>
+        <div class="inventory-select-wrapper inventory-selector-wrapper">
+            <select id="selectInventoryEdit"
+                    name="id"
+                    class="inventory-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn hàng hóa cần chỉnh sửa --</option>
+                @foreach (var item in existingItems)
+                {
+                    var isSelected = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Id" selected="@(isSelected ? "selected" : null)">
+                        @item.Name (@item.Id)
+                    </option>
+                }
+            </select>
+            <span class="inventory-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form chỉnh sửa hàng hóa (layout 2 cột khớp mockup 6.7.4) -->
+<form asp-controller="Inventory"
+      asp-action="Edit"
+      method="post"
+      class="inventory-import-form"
+      id="inventoryEditForm">
+    <input type="hidden" name="Id" value="@selectedId" />
+    <input type="hidden" name="Type" value="@InventoryActionEnum.Import" />
+    <input type="hidden" name="RowVersion" value="@(Model?.RowVersionBase64 ?? string.Empty)" />
+
+    <div asp-validation-summary="ModelOnly" class="inventory-validation-summary"></div>
+
+    <div class="inventory-import-grid">
+        <!-- Dòng 1: Tên hàng | Số lượng -->
+        <div class="inventory-grid-cell">
+            <div class="inventory-form-row">
+                <label for="inventoryEditName" class="inventory-import-label">Tên hàng:</label>
+                <input id="inventoryEditName"
+                       asp-for="Name"
+                       type="text"
+                       maxlength="100"
+                       class="inventory-form-input inventory-import-text"
+                       disabled="@(!hasSelectedItem ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="Name" class="inventory-grid-error"></span>
+        </div>
+
+        <div class="inventory-grid-cell">
+            <div class="inventory-form-row">
+                <label for="inventoryEditQuantity" class="inventory-import-label-right">Số lượng:</label>
+                <input id="inventoryEditQuantity"
+                       name="Quantity"
+                       type="number"
+                       min="0"
+                       step="any"
+                       value="@(hasSelectedItem ? quantityValue.ToString("0.##", CultureInfo.InvariantCulture) : "")"
+                       class="inventory-form-input inventory-import-qty"
+                       disabled="@(!hasSelectedItem ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="Quantity" class="inventory-grid-error"></span>
+        </div>
+
+        <!-- Dòng 2: Đơn giá | Đơn vị -->
+        <div class="inventory-grid-cell">
+            <div class="inventory-form-row">
+                <label for="inventoryEditPrice" class="inventory-import-label">Đơn giá:</label>
+                <input id="inventoryEditPrice"
+                       name="Price"
+                       type="number"
+                       min="0"
+                       step="1000"
+                       value="@(hasSelectedItem && priceValue.HasValue ? priceValue.Value.ToString("0.##", CultureInfo.InvariantCulture) : "")"
+                       class="inventory-form-input inventory-import-text"
+                       disabled="@(!hasSelectedItem ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="Price" class="inventory-grid-error"></span>
+        </div>
+
+        <div class="inventory-grid-cell">
+            <div class="inventory-form-row">
+                <label for="inventoryEditUnit" class="inventory-import-label-right">Đơn vị:</label>
+                <div class="inventory-select-wrapper">
+                    <select id="inventoryEditUnit"
+                            name="Unit"
+                            class="inventory-form-select"
+                            disabled="@(!hasSelectedItem ? "disabled" : null)"
+                            required>
+                        @foreach (var u in unitOptions)
+                        {
+                            var isSelected = !string.IsNullOrWhiteSpace(selectedUnit)
+                                ? string.Equals(u, selectedUnit, StringComparison.OrdinalIgnoreCase)
+                                : string.Equals(u, unitOptions.First(), StringComparison.OrdinalIgnoreCase);
+                            <option value="@u" selected="@(isSelected ? "selected" : null)">@u</option>
+                        }
+                    </select>
+                    <span class="inventory-select-arrow" aria-hidden="true">&#9662;</span>
+                </div>
+            </div>
+            <span asp-validation-for="Unit" class="inventory-grid-error"></span>
+        </div>
+
+        <!-- Dòng 3: Ngày nhập -->
+        <div class="inventory-grid-cell">
+            <div class="inventory-form-row">
+                <label for="inventoryEditImportDate" class="inventory-import-label">Ngày nhập:</label>
+                <input id="inventoryEditImportDate"
+                       name="ImportDate"
+                       type="date"
+                       value="@(hasSelectedItem ? importDateValue : "")"
+                       class="inventory-form-input inventory-import-date"
+                       disabled="@(!hasSelectedItem ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="ImportDate" class="inventory-grid-error"></span>
+        </div>
+    </div>
+
+    <div class="inventory-import-actions">
+        <button type="submit"
+                class="inventory-btn"
+                id="inventoryEditSubmitBtn"
+                disabled="@(!hasSelectedItem ? "disabled" : null)">
+            Lưu
+        </button>
+        <a asp-controller="Inventory" asp-action="Index" class="inventory-btn">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("inventoryEditForm");
+            const submitBtn = document.getElementById("inventoryEditSubmitBtn");
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang lưu...";
+                });
+            }
+        })();
+    </script>
+}

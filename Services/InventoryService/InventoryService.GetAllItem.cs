@@ -21,6 +21,7 @@ namespace CoffeManagement.Services.InventoryService
 
 				return new InventoryItemDTO
 				{
+					Id = x.MaNguyenLieu,
 					Name = x.TenThanhPhan,
 					ImportDate = x.ChiTietXuatNhapHangs.OrderByDescending(y => y.NgayNhap).FirstOrDefault()?.NgayNhap,
 					ExportDate = x.ChiTietXuatNhapHangs.OrderByDescending(y => y.NgayXuat).FirstOrDefault()?.NgayXuat,

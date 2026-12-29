@@ -7,6 +7,8 @@ namespace CoffeManagement.DTOs.Inventory
 	{
 		[Required(ErrorMessage = "Tên hàng hóa không được để trống")]
 		public string? Name { get; set; }
+		
+		[Required(ErrorMessage = "Ngày xuất là bắt buộc")]
 		public DateTime? ExportDate { get; set; }
 
 

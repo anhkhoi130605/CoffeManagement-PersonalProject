@@ -1,0 +1,29 @@
+using CoffeManagement.Models.Entities.Enum;
+using System.ComponentModel.DataAnnotations;
+
+namespace CoffeManagement.DTOs.Inventory
+{
+	public class ImportInventoryDTO
+	{
+		[Required(ErrorMessage = "Tên nguyên liệu không được để trống")]
+		public string? Name { get; set; }
+		//Ngày nhập
+		public DateTime? ImportDate { get; set; }
+		//Ngày xuất
+		public DateTime? ExportDate { get; set; }
+		[Required(ErrorMessage = "Số lượng không được để trống")]
+		public decimal? Quantity { get; set; }
+		[Required(ErrorMessage = "Đơn vị không được để trống")]
+		//Đơn vị
+		public string? Unit { get; set; }
+		[Required(ErrorMessage = "Đơn giá không được để trống")]
+		//Đơn giá
+		public decimal? Price { get; set; }
+		public InventoryActionEnum Type { get; set; }
+		public byte[]? RowVersion { get; set; }
+		public string RowVersionBase64 =>
+			RowVersion != null && RowVersion.Length > 0
+				? Convert.ToBase64String(RowVersion)
+				: string.Empty;
+	}
+}

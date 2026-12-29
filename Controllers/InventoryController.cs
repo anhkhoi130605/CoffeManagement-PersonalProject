@@ -1,4 +1,7 @@
+using CoffeManagement.DTOs.Inventory;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Inventory;
+using CoffeManagement.Models.Entities.Enum;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,7 +14,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class InventoryController : Controller
 	{
-		// TODO: Import (GET/POST - Nhập hàng hóa)
 		// TODO: Export (GET/POST - Xuất hàng hóa)
 		// TODO: Edit (GET/POST - Chỉnh sửa hàng hóa)
 		// TODO: Delete (Xóa hàng hóa)
@@ -32,6 +34,57 @@ namespace CoffeManagement.Controllers
 		{
 			var items = await _inventoryService.GetAllInventoryItems(cancellationToken);
 			return View(items);
+		}
+
+		/// <summary>
+		/// 6.7.2 Hiển thị form nhập hàng hóa vào kho
+		/// GET: Inventory/Import
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Import(CancellationToken cancellationToken)
+		{
+			ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+			return View(new ImportInventoryDTO
+			{
+				ImportDate = DateTime.Today,
+				Quantity = 1,
+				Type = InventoryActionEnum.Import
+			});
+		}
+
+		/// <summary>
+		/// 6.7.2 Xử lý nhập hàng hóa vào kho (hỗ trợ kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST: Inventory/Import
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Import(ImportInventoryDTO importDto, CancellationToken cancellationToken)
+		{
+			importDto.Type = InventoryActionEnum.Import;
+
+			if (!ModelState.IsValid)
+			{
+				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+				return View(importDto);
+			}
+
+			try
+			{
+				var imported = await _inventoryService.ImportInventoryItem(importDto, cancellationToken);
+				TempData["SuccessMessage"] = $"Nhập hàng hóa \"{imported.Name}\" (SL: {imported.Quantity:0.##} {imported.Unit}) thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Import));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+				return View(importDto);
+			}
 		}
 	}
 }

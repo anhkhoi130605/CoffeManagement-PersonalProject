@@ -1,4 +1,4 @@
-﻿namespace CoffeManagement.DTOs.Inventory
+namespace CoffeManagement.DTOs.Inventory
 {
 	public class InventoryItemDTO
 	{
@@ -12,5 +12,10 @@
 		public string? Unit { get; set; }
 		public decimal? Price { get; set; }
 		public decimal? TotalPrice { get; set; }
+		public byte[]? RowVersion { get; set; }
+		public string RowVersionBase64 =>
+			RowVersion != null && RowVersion.Length > 0
+				? Convert.ToBase64String(RowVersion)
+				: string.Empty;
 	}
 }

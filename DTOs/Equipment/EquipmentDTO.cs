@@ -20,5 +20,12 @@ namespace CoffeManagement.DTOs.Equipment
 		public decimal UnitPrice { get; set; }
 
 		public decimal TotalPrice { get; set; }
+
+		public byte[]? RowVersion { get; set; }
+
+		public string RowVersionBase64 =>
+			RowVersion != null && RowVersion.Length > 0
+				? Convert.ToBase64String(RowVersion)
+				: string.Empty;
 	}
 }

@@ -37,7 +37,8 @@ namespace CoffeManagement.Services.EquipmentServices
 				PurchaseDate = equipment.NgayMua ?? default,
 				Quantity = equipment.SoLuong ?? 0,
 				UnitPrice = equipment.DonGia ?? 0m,
-				TotalPrice = equipment.Gia ?? ((equipment.SoLuong ?? 0) * (equipment.DonGia ?? 0m))
+				TotalPrice = equipment.Gia ?? ((equipment.SoLuong ?? 0) * (equipment.DonGia ?? 0m)),
+				RowVersion = equipment.RowVersion
 			};
 		}
 	}

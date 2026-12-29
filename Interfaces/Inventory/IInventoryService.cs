@@ -12,5 +12,6 @@ namespace CoffeManagement.Interfaces.Inventory
 		Task<ImportInventoryDTO> ImportInventoryItem(ImportInventoryDTO importDto, CancellationToken cancellationToken = default);
 		Task<ExportInventoryDTO> ExportInventoryItem(ExportInventoryDTO exportDto, CancellationToken cancellationToken = default);
 		Task<UpdateInventoryItemDTO> UpdateInventoryItem(UpdateInventoryItemDTO updateDto, CancellationToken cancellationToken = default);
+		Task<DeleteInventoryDTO> DeleteInventoryItem(DeleteInventoryDTO deleteDto, byte[]? rowVersion = null,CancellationToken cancellationToken = default);
 	}
 }

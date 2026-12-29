@@ -14,7 +14,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class InventoryController : Controller
 	{
-		// TODO: Delete (Xóa hàng hóa)
 		// TODO: Search (Tìm kiếm hàng hóa)
 		private readonly IInventoryService _inventoryService;
 
@@ -208,6 +207,81 @@ namespace CoffeManagement.Controllers
 				ViewBag.ExistingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
 				ViewBag.SelectedId = targetId ?? string.Empty;
 				return View(updateDto);
+			}
+		}
+
+		/// <summary>
+		/// 6.7.5 Hiển thị màn hình chọn / xác nhận xóa hàng hóa
+		/// GET: Inventory/Delete?id=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Delete(string? id, CancellationToken cancellationToken)
+		{
+			var existingItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+			ViewBag.ExistingItems = existingItems;
+
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				ViewBag.SelectedId = string.Empty;
+				return View(new DeleteInventoryDTO());
+			}
+
+			var item = existingItems.FirstOrDefault(i =>
+				string.Equals(i.Id, id.Trim(), StringComparison.OrdinalIgnoreCase));
+
+			if (item == null)
+			{
+				TempData["ErrorMessage"] ??= "Hàng hóa không tồn tại trong kho!";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			ViewBag.SelectedId = item.Id;
+			var model = new DeleteInventoryDTO
+			{
+				Id = item.Id,
+				Name = item.Name,
+				ImportDate = item.ImportDate,
+				ExportDate = item.ExportDate,
+				Quantity = item.Quantity,
+				Unit = item.Unit,
+				Price = item.Price,
+				TotalPrice = item.TotalPrice,
+				RowVersion = item.RowVersion
+			};
+
+			return View(model);
+		}
+
+		/// <summary>
+		/// 6.7.5 Xử lý xóa hàng hóa khỏi kho (kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST: Inventory/Delete
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Delete(DeleteInventoryDTO deleteDto, byte[]? rowVersion, CancellationToken cancellationToken)
+		{
+			var targetId = deleteDto?.Id?.Trim();
+			if (string.IsNullOrWhiteSpace(targetId))
+			{
+				TempData["ErrorMessage"] = "Vui lòng chọn hàng hóa cần xóa.";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			try
+			{
+				var deleted = await _inventoryService.DeleteInventoryItem(deleteDto!, rowVersion, cancellationToken);
+				TempData["SuccessMessage"] = $"Xóa hàng hóa \"{deleted.Name}\" thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (KeyNotFoundException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is ConcurrencyConflictException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete), new { id = targetId });
 			}
 		}
 	}

@@ -13,7 +13,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class MenuController : Controller
 	{
-		// TODO: Delete (GET/POST - Xóa món)
 		private readonly IMenuService _menuService;
 
 		public MenuController(IMenuService menuService)
@@ -150,6 +149,76 @@ namespace CoffeManagement.Controllers
 				ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
 				ViewBag.SelectedId = targetId ?? string.Empty;
 				return View(updateDto);
+			}
+		}
+
+		/// <summary>
+		/// 6.8.4 Hiển thị màn hình chọn / xác nhận xóa món
+		/// GET: Menu/Delete?id=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Delete(string? id, CancellationToken cancellationToken)
+		{
+			var menuItems = await _menuService.SearchMenu(null, cancellationToken);
+			ViewBag.MenuItems = menuItems;
+
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				ViewBag.SelectedId = string.Empty;
+				return View(new DeleteMenuDTO());
+			}
+
+			var item = await _menuService.GetMenuByIdAsync(id, cancellationToken);
+			if (item == null)
+			{
+				TempData["ErrorMessage"] ??= "Món không tồn tại trong thực đơn!";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			ViewBag.SelectedId = item.Id;
+			var model = new DeleteMenuDTO
+			{
+				Id = item.Id,
+				Number = item.Number,
+				Name = item.Name,
+				Price = item.Price,
+				Ingredients = item.Ingredients,
+				RowVersion = item.RowVersion
+			};
+
+			return View(model);
+		}
+
+		/// <summary>
+		/// 6.8.4 Xác nhận xóa món khỏi thực đơn (kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST: Menu/Delete
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Delete(string? id, byte[]? rowVersion, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				TempData["ErrorMessage"] = "Vui lòng chọn món cần xóa.";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			var targetId = id.Trim();
+			try
+			{
+				var deleted = await _menuService.DeleteMenuAsync(targetId, rowVersion, cancellationToken);
+				TempData["SuccessMessage"] = $"Xóa món \"{deleted.Name}\" thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (KeyNotFoundException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is ConcurrencyConflictException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete), new { id = targetId });
 			}
 		}
 

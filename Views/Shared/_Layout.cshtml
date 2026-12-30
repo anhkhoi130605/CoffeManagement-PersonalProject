@@ -65,6 +65,16 @@
                                 </div>
                             }
                             <a asp-controller="Menu" asp-action="Index" class="sidebar-item @(activeMenu == "Menu" ? "active" : "")">Quản lý thực đơn</a>
+                            @if (activeMenu == "Menu")
+                            {
+                                <div class="sidebar-submenu">
+                                    <a asp-controller="Menu" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "MenuList" ? "active" : "")">Xem danh sách thực đơn</a>
+                                    <a asp-controller="Menu" asp-action="Create" class="sidebar-subitem @(activeSubMenu == "MenuCreate" ? "active" : "")">Thêm món</a>
+                                    <a asp-controller="Menu" asp-action="Edit" class="sidebar-subitem @(activeSubMenu == "MenuEdit" ? "active" : "")">Chỉnh sửa món</a>
+                                    <a asp-controller="Menu" asp-action="Delete" class="sidebar-subitem @(activeSubMenu == "MenuDelete" ? "active" : "")">Xóa món</a>
+                                    <a asp-controller="Menu" asp-action="Search" class="sidebar-subitem @(activeSubMenu == "MenuSearch" ? "active" : "")">Tìm kiếm thực đơn</a>
+                                </div>
+                            }
                             <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>
                             <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>
                             <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>

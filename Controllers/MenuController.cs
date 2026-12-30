@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Menu;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Menu;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +13,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class MenuController : Controller
 	{
-		// TODO: Create (GET/POST - Thêm món và định lượng thành phần)
 		// TODO: Edit (GET/POST - Chỉnh sửa món)
 		// TODO: Delete (GET/POST - Xóa món)
 		private readonly IMenuService _menuService;
@@ -30,6 +31,45 @@ namespace CoffeManagement.Controllers
 		{
 			var items = await _menuService.SearchMenu(null, cancellationToken);
 			return View(items);
+		}
+
+		/// <summary>
+		/// 6.8.2 Hiển thị form thêm món mới vào thực đơn
+		/// GET: Menu/Create
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Create(CancellationToken cancellationToken)
+		{
+			ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
+			return View(new CreateMenuDTO());
+		}
+
+		/// <summary>
+		/// 6.8.2 Xử lý thêm món mới (kèm định lượng nguyên liệu)
+		/// POST: Menu/Create
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Create(CreateMenuDTO createDto, CancellationToken cancellationToken)
+		{
+			if (!ModelState.IsValid)
+			{
+				ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
+				return View(createDto);
+			}
+
+			try
+			{
+				var created = await _menuService.CreateMenuAsync(createDto, cancellationToken);
+				TempData["SuccessMessage"] = $"Thêm món \"{created.Name}\" ({created.Id}) vào thực đơn thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException || ex is ConcurrencyConflictException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
+				return View(createDto);
+			}
 		}
 
 		/// <summary>

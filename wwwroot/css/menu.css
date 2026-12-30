@@ -316,7 +316,279 @@
     color: #111111;
 }
 
+/* Form Thêm / Chỉnh sửa / Xóa thực đơn (đồng bộ với equipment.css) */
+.menu-selector-form {
+    padding: 8px 10px 14px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #b8cde0;
+    max-width: 720px;
+}
+
+.menu-selector-row {
+    margin-bottom: 0;
+}
+
+.menu-select-wrapper {
+    position: relative;
+    flex: 1;
+    max-width: 380px;
+}
+
+.menu-form-select {
+    width: 100%;
+    height: 32px;
+    padding: 0 28px 0 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+    cursor: pointer;
+}
+
+.menu-select-wrapper .menu-form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.menu-select-arrow {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #d9d9d9;
+    border-left: 1px solid #555555;
+    color: #333333;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.menu-form {
+    padding: 12px 10px 8px;
+}
+
+.menu-form-fields {
+    max-width: 720px;
+}
+
+.menu-field-group {
+    margin-bottom: 16px;
+}
+
+.menu-field-group .menu-form-row {
+    margin-bottom: 4px;
+}
+
+.menu-validation-summary {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    color: #b02a37;
+    background-color: #f8d7da;
+    border: 1px solid #f1aeb5;
+    border-radius: 2px;
+    font-size: 14px;
+}
+
+.menu-validation-summary.validation-summary-valid {
+    display: none;
+}
+
+.menu-validation-summary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.menu-field-error {
+    display: block;
+    margin-left: 132px;
+    color: #d93025;
+    font-size: 13px;
+}
+
+.menu-form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.menu-form-label {
+    width: 120px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.menu-form-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.menu-form-input:focus,
+.menu-form-select:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.menu-form-input:disabled,
+.menu-form-select:disabled {
+    background-color: #ececec;
+    color: #666666;
+    cursor: not-allowed;
+}
+
+.menu-input-readonly {
+    background-color: #d9d9d9;
+    font-weight: 600;
+    cursor: default;
+}
+
+.menu-code-input {
+    max-width: 200px;
+}
+
+.menu-inline-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.menu-inline-label {
+    white-space: nowrap;
+    font-size: 15px;
+    color: #111111;
+}
+
+.menu-price-input {
+    max-width: 220px;
+    text-align: right;
+}
+
+.menu-stt-input {
+    max-width: 110px;
+    text-align: center;
+}
+
+.menu-ingredient-section {
+    margin-top: 18px;
+}
+
+.menu-ingredient-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.menu-ingredient-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111111;
+}
+
+.menu-ingredient-table td {
+    padding: 4px 6px;
+}
+
+.menu-ing-col-name {
+    width: 48%;
+}
+
+.menu-ing-col-qty {
+    width: 20%;
+}
+
+.menu-ing-col-unit {
+    width: 18%;
+}
+
+.menu-ing-col-action {
+    width: 14%;
+    text-align: center;
+}
+
+.menu-ing-qty-input {
+    width: 100%;
+    text-align: right;
+}
+
+.menu-ing-unit-input {
+    width: 100%;
+}
+
+.menu-form-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 24px;
+    padding-left: 132px;
+}
+
+.menu-delete-warning {
+    margin: 12px 0 0 132px;
+    font-size: 14px;
+    color: #b02a37;
+}
+
+.menu-delete-table-wrapper {
+    margin-top: 24px;
+}
+
+.menu-col-action {
+    width: 100px;
+    text-align: center;
+}
+
+.menu-required-note {
+    margin: 20px 0 0;
+    font-size: 14px;
+    color: #111111;
+}
+
 @media (max-width: 768px) {
+    .menu-form-row,
+    .menu-inline-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .menu-form-label,
+    .menu-code-input,
+    .menu-price-input,
+    .menu-stt-input,
+    .menu-select-wrapper {
+        width: auto;
+        max-width: none;
+    }
+
+    .menu-field-error,
+    .menu-delete-warning,
+    .menu-form-actions {
+        margin-left: 0;
+        padding-left: 0;
+    }
+
     .menu-search-bar {
         flex-direction: column;
         align-items: stretch;

@@ -12,7 +12,7 @@ namespace CoffeManagement.Services.InventoryService
 		/// </summary>
 		public async Task<DeleteInventoryDTO> DeleteInventoryItem(DeleteInventoryDTO deleteDto, byte[]? rowVersion = null, CancellationToken cancellationToken = default)
 		{
-			if (deleteDto == null)
+			if (deleteDto.Id == null || deleteDto.Name == null)
 			{
 				throw new ArgumentNullException(nameof(deleteDto));
 			}

@@ -367,6 +367,83 @@
     font-weight: 600;
 }
 
+/* Form 6.7.5 Tìm kiếm hàng hóa (khớp mockup) */
+.inventory-search-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 18px 8px 12px;
+}
+
+.inventory-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-left: 24px;
+    max-width: 720px;
+}
+
+.inventory-search-pill {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 14px;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 18px;
+}
+
+.inventory-search-pill:focus-within {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.inventory-search-icon {
+    display: inline-flex;
+    align-items: center;
+    color: #333333;
+    flex-shrink: 0;
+}
+
+.inventory-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+}
+
+.inventory-search-submit {
+    gap: 6px;
+    min-width: 132px;
+    flex-shrink: 0;
+}
+
+.inventory-search-arrow {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.inventory-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.inventory-search-heading {
+    margin: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
 .inventory-btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
@@ -587,6 +664,13 @@
     .inventory-import-actions {
         gap: 20px;
         margin-top: 28px;
+    }
+
+    .inventory-search-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-left: 0;
     }
 
     .inventory-table {

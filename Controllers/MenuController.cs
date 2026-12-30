@@ -13,7 +13,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class MenuController : Controller
 	{
-		// TODO: Edit (GET/POST - Chỉnh sửa món)
 		// TODO: Delete (GET/POST - Xóa món)
 		private readonly IMenuService _menuService;
 
@@ -69,6 +68,88 @@ namespace CoffeManagement.Controllers
 				ModelState.AddModelError(string.Empty, ex.Message);
 				ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
 				return View(createDto);
+			}
+		}
+
+		/// <summary>
+		/// 6.8.3 Hiển thị form chỉnh sửa món và định lượng thành phần
+		/// GET: Menu/Edit?id=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Edit(string? id, CancellationToken cancellationToken)
+		{
+			ViewBag.MenuItems = await _menuService.SearchMenu(null, cancellationToken);
+			ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
+
+			if (string.IsNullOrWhiteSpace(id))
+			{
+				ViewBag.SelectedId = string.Empty;
+				return View(new UpdateMenuDTO());
+			}
+
+			var item = await _menuService.GetMenuByIdAsync(id, cancellationToken);
+			if (item == null)
+			{
+				TempData["ErrorMessage"] ??= "Món không tồn tại trong thực đơn!";
+				return RedirectToAction(nameof(Edit));
+			}
+
+			ViewBag.SelectedId = item.Id;
+			var model = new UpdateMenuDTO
+			{
+				Id = item.Id,
+				Number = item.Number,
+				Name = item.Name,
+				Price = item.Price,
+				Ingredients = item.Ingredients,
+				RowVersion = item.RowVersion
+			};
+
+			return View(model);
+		}
+
+		/// <summary>
+		/// 6.8.3 Xử lý cập nhật món (kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST: Menu/Edit
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Edit(UpdateMenuDTO updateDto, CancellationToken cancellationToken)
+		{
+			var targetId = updateDto.Id?.Trim();
+			updateDto.Id = targetId;
+
+			if (string.IsNullOrWhiteSpace(targetId))
+			{
+				ModelState.AddModelError(string.Empty, "Vui lòng chọn món cần chỉnh sửa.");
+			}
+
+			if (!ModelState.IsValid)
+			{
+				ViewBag.MenuItems = await _menuService.SearchMenu(null, cancellationToken);
+				ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
+				ViewBag.SelectedId = targetId ?? string.Empty;
+				return View(updateDto);
+			}
+
+			try
+			{
+				var updated = await _menuService.UpdateMenuAsync(updateDto, cancellationToken);
+				TempData["SuccessMessage"] = $"Cập nhật món \"{updated.Name}\" thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (ConcurrencyConflictException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Edit), new { id = targetId });
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				ViewBag.MenuItems = await _menuService.SearchMenu(null, cancellationToken);
+				ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
+				ViewBag.SelectedId = targetId ?? string.Empty;
+				return View(updateDto);
 			}
 		}
 

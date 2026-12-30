@@ -11,5 +11,6 @@ namespace CoffeManagement.Interfaces.Menu
 		Task<SearchMenuDTO?> GetMenuByIdAsync(string id, CancellationToken cancellationToken = default);
 		Task<List<MenuIngredientDTO>> GetAllIngredientsAsync(CancellationToken cancellationToken = default);
 		Task<SearchMenuDTO> CreateMenuAsync(CreateMenuDTO createDto, CancellationToken cancellationToken = default);
+		Task<SearchMenuDTO> UpdateMenuAsync(UpdateMenuDTO updateDto, CancellationToken cancellationToken = default);
 	}
 }

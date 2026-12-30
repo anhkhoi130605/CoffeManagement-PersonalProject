@@ -711,6 +711,12 @@ namespace CoffeManagement.Migrations
                     b.Property<decimal>("GiaTien")
                         .HasColumnType("decimal(18, 2)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int?>("SoThuTu")
                         .HasColumnType("int");
 
@@ -721,6 +727,9 @@ namespace CoffeManagement.Migrations
 
                     b.HasKey("MaMon")
                         .HasName("PK__ThucDon__3A5B29A843EE141E");
+
+                    b.HasIndex(new[] { "TenMon" }, "UQ_ThucDon_TenMon")
+                        .IsUnique();
 
                     b.ToTable("ThucDon", (string)null);
                 });

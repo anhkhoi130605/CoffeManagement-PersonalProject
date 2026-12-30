@@ -1,0 +1,253 @@
+@model CoffeManagement.DTOs.Menu.CreateMenuDTO
+@using CoffeManagement.DTOs.Menu
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Thêm món vào thực đơn";
+    ViewData["ActiveMenu"] = "Menu";
+    ViewData["ActiveSubMenu"] = "MenuCreate";
+
+    var allIngredients = ViewBag.Ingredients as List<MenuIngredientDTO> ?? new List<MenuIngredientDTO>();
+    var selectedIngredients = Model?.Ingredients ?? new List<MenuIngredientDTO>();
+
+    var ingredientsClientData = allIngredients.Select(i => new
+    {
+        id = i.IngredientId ?? string.Empty,
+        name = i.IngredientName ?? string.Empty,
+        unit = i.Unit ?? string.Empty
+    }).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
+}
+
+<form asp-controller="Menu"
+      asp-action="Create"
+      method="post"
+      class="menu-form"
+      id="menuCreateForm">
+    <div class="menu-form-fields">
+        <div asp-validation-summary="ModelOnly" class="menu-validation-summary"></div>
+
+        <div class="menu-field-group">
+            <div class="menu-form-row">
+                <label for="menuName" class="menu-form-label">* Tên món:</label>
+                <input id="menuName"
+                       asp-for="Name"
+                       type="text"
+                       maxlength="100"
+                       class="menu-form-input"
+                       placeholder="Nhập tên món ăn / đồ uống"
+                       required />
+            </div>
+            <span asp-validation-for="Name" class="menu-field-error"></span>
+        </div>
+
+        <div class="menu-field-group">
+            <div class="menu-form-row">
+                <label for="menuPrice" class="menu-form-label">* Đơn giá:</label>
+                <div class="menu-inline-group">
+                    <input id="menuPrice"
+                           name="Price"
+                           type="number"
+                           min="0"
+                           step="1000"
+                           value="@(Model?.Price.HasValue == true ? Model.Price.Value.ToString("0.##", CultureInfo.InvariantCulture) : "")"
+                           class="menu-form-input menu-price-input"
+                           placeholder="VD: 35000"
+                           required />
+
+                    <label for="menuNumber" class="menu-inline-label">STT:</label>
+                    <input id="menuNumber"
+                           asp-for="Number"
+                           type="number"
+                           min="1"
+                           step="1"
+                           class="menu-form-input menu-stt-input"
+                           placeholder="Tự động" />
+                </div>
+            </div>
+            <span asp-validation-for="Price" class="menu-field-error"></span>
+            <span asp-validation-for="Number" class="menu-field-error"></span>
+        </div>
+
+        <!-- Định lượng thành phần nguyên liệu -->
+        <div class="menu-ingredient-section">
+            <div class="menu-ingredient-header">
+                <span class="menu-ingredient-title">Định lượng thành phần (tùy chọn):</span>
+                <button type="button" id="addIngredientRowBtn" class="menu-btn menu-btn-sm">+ Thêm thành phần</button>
+            </div>
+
+            <div class="menu-table-wrapper">
+                <table class="menu-table menu-ingredient-table" id="ingredientTable">
+                    <thead>
+                        <tr>
+                            <th class="menu-ing-col-name">Nguyên liệu</th>
+                            <th class="menu-ing-col-qty">Khối lượng</th>
+                            <th class="menu-ing-col-unit">Đơn vị</th>
+                            <th class="menu-ing-col-action">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ingredientTableBody">
+                        @if (selectedIngredients.Any())
+                        {
+                            for (var i = 0; i < selectedIngredients.Count; i++)
+                            {
+                                var ing = selectedIngredients[i];
+                                <tr class="js-ingredient-row">
+                                    <td>
+                                        <select name="Ingredients[@i].IngredientId" class="menu-form-select js-ing-select">
+                                            <option value="">-- Chọn nguyên liệu --</option>
+                                            @foreach (var opt in allIngredients)
+                                            {
+                                                var isSelected = string.Equals(opt.IngredientId, ing.IngredientId, StringComparison.OrdinalIgnoreCase);
+                                                <option value="@opt.IngredientId" data-unit="@opt.Unit" selected="@(isSelected ? "selected" : null)">
+                                                    @opt.IngredientName (@opt.IngredientId)
+                                                </option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number"
+                                               name="Ingredients[@i].Quantity"
+                                               value="@(ing.Quantity > 0 ? ing.Quantity.ToString("0.##", CultureInfo.InvariantCulture) : "")"
+                                               min="0.01"
+                                               step="any"
+                                               class="menu-form-input menu-ing-qty-input"
+                                               placeholder="VD: 0.02" />
+                                    </td>
+                                    <td>
+                                        <input type="text"
+                                               name="Ingredients[@i].Unit"
+                                               value="@ing.Unit"
+                                               maxlength="30"
+                                               class="menu-form-input menu-ing-unit-input js-ing-unit"
+                                               placeholder="kg, lít..." />
+                                    </td>
+                                    <td class="menu-ing-col-action">
+                                        <button type="button" class="menu-btn menu-btn-danger menu-btn-sm js-remove-ing">Xóa</button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="menu-form-actions">
+            <button type="submit" class="menu-btn menu-btn-primary" id="menuCreateSubmitBtn">Thêm</button>
+            <button type="button" class="menu-btn" id="menuCreateCancelBtn">Hủy</button>
+            <a asp-controller="Menu" asp-action="Index" class="menu-btn">Quay lại</a>
+        </div>
+
+        <p class="menu-required-note">(*) : Các trường bắt buộc nhập</p>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("menuCreateForm");
+            const nameInput = document.getElementById("menuName");
+            const priceInput = document.getElementById("menuPrice");
+            const numberInput = document.getElementById("menuNumber");
+            const tbody = document.getElementById("ingredientTableBody");
+            const addRowBtn = document.getElementById("addIngredientRowBtn");
+            const cancelBtn = document.getElementById("menuCreateCancelBtn");
+            const submitBtn = document.getElementById("menuCreateSubmitBtn");
+            const allIngredients = @Html.Raw(JsonSerializer.Serialize(ingredientsClientData));
+
+            function reindexRows() {
+                if (!tbody) return;
+                const rows = tbody.querySelectorAll(".js-ingredient-row");
+                rows.forEach(function (row, idx) {
+                    const select = row.querySelector(".js-ing-select");
+                    const qty = row.querySelector(".menu-ing-qty-input");
+                    const unit = row.querySelector(".js-ing-unit");
+                    if (select) select.name = `Ingredients[${idx}].IngredientId`;
+                    if (qty) qty.name = `Ingredients[${idx}].Quantity`;
+                    if (unit) unit.name = `Ingredients[${idx}].Unit`;
+                });
+            }
+
+            function bindRowEvents(row) {
+                const select = row.querySelector(".js-ing-select");
+                const unitInput = row.querySelector(".js-ing-unit");
+                const removeBtn = row.querySelector(".js-remove-ing");
+
+                if (select && unitInput) {
+                    select.addEventListener("change", function () {
+                        const selectedOpt = select.options[select.selectedIndex];
+                        const defaultUnit = selectedOpt ? (selectedOpt.getAttribute("data-unit") || "") : "";
+                        if (defaultUnit) {
+                            unitInput.value = defaultUnit;
+                        }
+                    });
+                }
+
+                if (removeBtn) {
+                    removeBtn.addEventListener("click", function () {
+                        row.remove();
+                        reindexRows();
+                    });
+                }
+            }
+
+            function createIngredientRow() {
+                const tr = document.createElement("tr");
+                tr.className = "js-ingredient-row";
+
+                let optionsHtml = '<option value="">-- Chọn nguyên liệu --</option>';
+                allIngredients.forEach(function (ing) {
+                    const safeId = ing.id.replace(/"/g, "&quot;");
+                    const safeUnit = ing.unit.replace(/"/g, "&quot;");
+                    optionsHtml += `<option value="${safeId}" data-unit="${safeUnit}">${ing.name} (${ing.id})</option>`;
+                });
+
+                tr.innerHTML = `
+                    <td><select class="menu-form-select js-ing-select">${optionsHtml}</select></td>
+                    <td><input type="number" min="0.01" step="any" class="menu-form-input menu-ing-qty-input" placeholder="VD: 0.02" /></td>
+                    <td><input type="text" maxlength="30" class="menu-form-input menu-ing-unit-input js-ing-unit" placeholder="kg, lít..." /></td>
+                    <td class="menu-ing-col-action"><button type="button" class="menu-btn menu-btn-danger menu-btn-sm js-remove-ing">Xóa</button></td>
+                `;
+
+                bindRowEvents(tr);
+                return tr;
+            }
+
+            if (tbody) {
+                tbody.querySelectorAll(".js-ingredient-row").forEach(bindRowEvents);
+                reindexRows();
+            }
+
+            if (addRowBtn && tbody) {
+                addRowBtn.addEventListener("click", function () {
+                    tbody.appendChild(createIngredientRow());
+                    reindexRows();
+                });
+            }
+
+            if (form && cancelBtn) {
+                cancelBtn.addEventListener("click", function () {
+                    if (nameInput) nameInput.value = "";
+                    if (priceInput) priceInput.value = "";
+                    if (numberInput) numberInput.value = "";
+                    if (tbody) tbody.innerHTML = "";
+                    form.querySelectorAll(".menu-field-error").forEach(function (el) { el.textContent = ""; });
+                    const summary = form.querySelector(".menu-validation-summary");
+                    if (summary) summary.innerHTML = "";
+                });
+            }
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    reindexRows();
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang thêm...";
+                });
+            }
+        })();
+    </script>
+}

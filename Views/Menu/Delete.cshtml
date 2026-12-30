@@ -1,0 +1,218 @@
+@model CoffeManagement.DTOs.Menu.DeleteMenuDTO
+@using CoffeManagement.DTOs.Menu
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Xóa món khỏi thực đơn";
+    ViewData["ActiveMenu"] = "Menu";
+    ViewData["ActiveSubMenu"] = "MenuDelete";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var menuItems = ViewBag.MenuItems as List<SearchMenuDTO> ?? new List<SearchMenuDTO>();
+    var selectedId = ViewBag.SelectedId as string ?? Model?.Id ?? string.Empty;
+    var hasSelectedMenu = !string.IsNullOrWhiteSpace(selectedId);
+
+    var ingredientsText = hasSelectedMenu && Model?.Ingredients.Any() == true
+        ? string.Join(", ", Model.Ingredients.Select(ing => $"{ing.IngredientName} ({ing.Quantity.ToString("0.##", viCulture)} {ing.Unit})"))
+        : (hasSelectedMenu ? "Không có định lượng nguyên liệu" : string.Empty);
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="menu-alert menu-alert-success" role="status">@successMessage</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="menu-alert menu-alert-error" role="alert">@errorMessage</div>
+}
+
+<!-- Thanh chọn món cần xóa -->
+<form asp-controller="Menu"
+      asp-action="Delete"
+      method="get"
+      class="menu-selector-form">
+    <div class="menu-form-row menu-selector-row">
+        <label for="selectDeleteMenu" class="menu-form-label">Chọn món:</label>
+        <div class="menu-select-wrapper">
+            <select id="selectDeleteMenu"
+                    name="id"
+                    class="menu-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn món cần xóa --</option>
+                @foreach (var item in menuItems)
+                {
+                    var isSelected = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Id" selected="@(isSelected ? "selected" : null)">
+                        @item.Name (@item.Id)
+                    </option>
+                }
+            </select>
+            <span class="menu-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form hiển thị chi tiết món trước khi xác nhận xóa -->
+<form asp-controller="Menu"
+      asp-action="Delete"
+      method="post"
+      class="menu-form"
+      id="menuDeleteForm">
+    <input type="hidden" name="id" value="@selectedId" />
+    <input type="hidden" name="rowVersion" value="@(Model?.RowVersionBase64 ?? string.Empty)" />
+
+    <div class="menu-form-fields">
+        <div class="menu-field-group">
+            <div class="menu-form-row">
+                <label class="menu-form-label">Mã món:</label>
+                <input type="text"
+                       class="menu-form-input menu-input-readonly menu-code-input"
+                       value="@(hasSelectedMenu ? selectedId : "")"
+                       placeholder="Chưa chọn món"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="menu-field-group">
+            <div class="menu-form-row">
+                <label class="menu-form-label">Tên món:</label>
+                <input type="text"
+                       class="menu-form-input menu-input-readonly"
+                       value="@(hasSelectedMenu ? Model?.Name : "")"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="menu-field-group">
+            <div class="menu-form-row">
+                <label class="menu-form-label">Đơn giá:</label>
+                <div class="menu-inline-group">
+                    <input type="text"
+                           class="menu-form-input menu-input-readonly menu-price-input"
+                           value="@(hasSelectedMenu ? $"{Model!.Price.ToString("N0", viCulture)} VNĐ" : "")"
+                           readonly />
+                    <label class="menu-inline-label">STT:</label>
+                    <input type="text"
+                           class="menu-form-input menu-input-readonly menu-stt-input"
+                           value="@(hasSelectedMenu ? Model?.Number?.ToString() : "")"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-field-group">
+            <div class="menu-form-row">
+                <label class="menu-form-label">Thành phần:</label>
+                <input type="text"
+                       class="menu-form-input menu-input-readonly"
+                       value="@ingredientsText"
+                       readonly />
+            </div>
+        </div>
+
+        @if (hasSelectedMenu)
+        {
+            <p class="menu-delete-warning">
+                Bạn có chắc chắn muốn xóa món <strong>@Model?.Name</strong> (@selectedId) khỏi thực đơn không?
+            </p>
+        }
+
+        <div class="menu-form-actions">
+            <button type="submit"
+                    class="menu-btn menu-btn-danger"
+                    id="menuDeleteSubmitBtn"
+                    disabled="@(!hasSelectedMenu ? "disabled" : null)">
+                Xóa
+            </button>
+            <a asp-controller="Menu" asp-action="Index" class="menu-btn">Hủy</a>
+        </div>
+    </div>
+</form>
+
+<!-- Bảng danh sách thực đơn để chọn nhanh -->
+<div class="menu-table-wrapper menu-delete-table-wrapper">
+    <table class="menu-table">
+        <thead>
+            <tr>
+                <th class="menu-col-stt">STT</th>
+                <th class="menu-col-code">Mã món</th>
+                <th class="menu-col-name">Tên món</th>
+                <th class="menu-col-price">Đơn giá</th>
+                <th class="menu-col-action">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (menuItems.Any())
+            {
+                for (var i = 0; i < menuItems.Count; i++)
+                {
+                    var item = menuItems[i];
+                    var isCurrent = string.Equals(item.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+
+                    <tr class="@(isCurrent ? "menu-row-selected" : "")">
+                        <td class="menu-col-stt">@(item.Number ?? (i + 1))</td>
+                        <td class="menu-col-code">@item.Id</td>
+                        <td class="menu-col-name">@item.Name</td>
+                        <td class="menu-col-price">@item.Price.ToString("N0", viCulture) VNĐ</td>
+                        <td class="menu-col-action">
+                            <a asp-controller="Menu"
+                               asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="menu-btn menu-btn-sm">
+                                Chọn
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="menu-empty-cell">Chưa có dữ liệu thực đơn.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const deleteForm = document.getElementById("menuDeleteForm");
+            const submitBtn = document.getElementById("menuDeleteSubmitBtn");
+            if (!deleteForm) return;
+
+            const dishName = @Html.Raw(JsonSerializer.Serialize(Model?.Name ?? string.Empty));
+
+            deleteForm.addEventListener("submit", function (e) {
+                const idInput = deleteForm.querySelector('input[name="id"]');
+                const id = idInput ? idInput.value : "";
+                if (!id) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn món cần xóa.");
+                    return;
+                }
+
+                const displayName = dishName ? `${dishName} (${id})` : id;
+                const confirmed = confirm(`Bạn có chắc chắn muốn xóa món "${displayName}" khỏi thực đơn không?`);
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang xóa...";
+                }
+            });
+        })();
+    </script>
+}

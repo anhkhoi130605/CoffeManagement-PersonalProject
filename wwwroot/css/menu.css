@@ -101,27 +101,43 @@
     background-color: #ffffff;
 }
 
+.menu-table tbody tr.js-menu-row {
+    cursor: pointer;
+}
+
 .menu-table tbody tr.js-menu-row:hover {
     background-color: #dbeafe;
 }
 
+.menu-table tbody tr.js-menu-row.is-selected,
+.menu-table tbody tr.menu-row-selected {
+    background-color: #cfe2ff;
+    font-weight: 600;
+}
+
 .menu-col-stt {
-    width: 10%;
+    width: 8%;
     text-align: center;
 }
 
 .menu-col-code {
-    width: 18%;
+    width: 12%;
     text-align: center;
 }
 
 .menu-col-name {
-    width: 48%;
+    width: 26%;
     text-align: left;
 }
 
+.menu-col-ingredients {
+    width: 36%;
+    text-align: left;
+    font-size: 14px;
+}
+
 .menu-col-price {
-    width: 24%;
+    width: 18%;
     text-align: right;
 }
 
@@ -171,6 +187,56 @@
 .menu-btn:hover {
     background-color: #c8c8c8;
     color: #111111;
+}
+
+.menu-btn-primary {
+    background-color: #8cb4f5;
+}
+
+.menu-btn-primary:hover {
+    background-color: #74a2f0;
+}
+
+.menu-btn-danger {
+    color: #ffffff;
+    background-color: #c93b3b;
+}
+
+.menu-btn-danger:hover {
+    background-color: #b02a2a;
+    color: #ffffff;
+}
+
+.menu-btn.is-disabled,
+.menu-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.menu-btn-sm {
+    min-width: 64px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.menu-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+.menu-feedback {
+    min-height: 20px;
+    font-size: 14px;
+    color: #1f4e79;
+    text-align: center;
+}
+
+.menu-feedback.is-warning {
+    color: #b02a37;
 }
 
 /* Form Tìm kiếm thực đơn (đồng bộ với inventory.css) */

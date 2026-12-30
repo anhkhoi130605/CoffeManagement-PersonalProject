@@ -7,16 +7,17 @@ namespace CoffeManagement.Services.MenuService
 	public partial class MenuService
 	{
 		/// <summary>
-		/// Tìm kiếm trong thực đơn
+		/// Tìm kiếm trong thực đơn theo tên món hoặc mã món (kèm định lượng thành phần)
 		/// </summary>
-		/// <param name="searchTerm"></param>
-		/// <param name="cancellationToken"></param>
-		/// <returns></returns>
 		public async Task<List<SearchMenuDTO>> SearchMenu(string? searchTerm, CancellationToken cancellationToken = default)
 		{
 			var query = _unitOfWork.GenericRepository<ThucDon>()
 				.Query()
-				.AsNoTracking();
+				.AsNoTracking()
+				.Include(t => t.DinhLuongs)
+					.ThenInclude(dl => dl.MaNguyenLieuNavigation)
+				.AsQueryable();
+
 			if (!string.IsNullOrWhiteSpace(searchTerm))
 			{
 				var trimmedKeyword = searchTerm.Trim();
@@ -30,15 +31,25 @@ namespace CoffeManagement.Services.MenuService
 				.OrderBy(t => t.SoThuTu ?? int.MaxValue)
 				.ThenBy(t => t.MaMon.Length)
 				.ThenBy(t => t.TenMon, StringComparer.OrdinalIgnoreCase)
-				.Select(t =>
+				.Select(t => new SearchMenuDTO
 				{
-					return new SearchMenuDTO
-					{
-						Id = t.MaMon,
-						Number = t.SoThuTu,
-						Name = string.IsNullOrWhiteSpace(t.TenMon) ? t.MaMon : t.TenMon,
-						Price = t.GiaTien,
-					};
+					Id = t.MaMon,
+					Number = t.SoThuTu,
+					Name = string.IsNullOrWhiteSpace(t.TenMon) ? t.MaMon : t.TenMon,
+					Price = t.GiaTien,
+					Ingredients = t.DinhLuongs
+						.OrderBy(dl => dl.MaNguyenLieu, StringComparer.OrdinalIgnoreCase)
+						.Select(dl => new MenuIngredientDTO
+						{
+							IngredientId = dl.MaNguyenLieu,
+							IngredientName = dl.MaNguyenLieuNavigation?.TenThanhPhan ?? dl.MaNguyenLieu,
+							Quantity = dl.KhoiLuong,
+							Unit = string.IsNullOrWhiteSpace(dl.DonViTinh)
+								? dl.MaNguyenLieuNavigation?.DonViTinh
+								: dl.DonViTinh
+						})
+						.ToList(),
+					RowVersion = t.RowVersion
 				})
 				.ToList();
 		}

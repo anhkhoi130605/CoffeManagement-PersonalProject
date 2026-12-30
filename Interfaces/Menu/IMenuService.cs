@@ -8,5 +8,7 @@ namespace CoffeManagement.Interfaces.Menu
 	public interface IMenuService
 	{
 		Task<List<SearchMenuDTO>> SearchMenu(string? searchTerm, CancellationToken cancellationToken = default);
+		Task<SearchMenuDTO?> GetMenuByIdAsync(string id, CancellationToken cancellationToken = default);
+		Task<List<MenuIngredientDTO>> GetAllIngredientsAsync(CancellationToken cancellationToken = default);
 	}
 }

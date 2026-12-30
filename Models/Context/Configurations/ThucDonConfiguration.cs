@@ -16,6 +16,8 @@ namespace CoffeManagement.Models.Context.Configurations
 
             entity.ToTable("ThucDon");
 
+            entity.HasIndex(e => e.TenMon, "UQ_ThucDon_TenMon").IsUnique();
+
             entity.Property(e => e.MaMon)
                 .HasMaxLength(20)
                 .IsUnicode(false);
@@ -23,6 +25,8 @@ namespace CoffeManagement.Models.Context.Configurations
             entity.Property(e => e.TenMon)
                 .IsRequired()
                 .HasMaxLength(100);
+            entity.Property(e => e.RowVersion)
+                .IsRowVersion();
 
             OnConfigurePartial(entity);
         }

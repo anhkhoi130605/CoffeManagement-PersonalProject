@@ -60,6 +60,7 @@
                             </span>
                         </div>
                     </th>
+                    <th class="menu-col-ingredients">Thành phần</th>
                     <th class="menu-col-price js-sortable" data-sort-key="price" data-sort-type="number" title="Sắp xếp theo đơn giá">
                         <div class="menu-th-content">
                             <span>Đơn giá</span>
@@ -78,8 +79,12 @@
                     {
                         var item = items[i];
                         var displayNumber = item.Number ?? (i + 1);
+                        var ingredientsText = item.Ingredients.Any()
+                            ? string.Join(", ", item.Ingredients.Select(ing => $"{ing.IngredientName} ({ing.Quantity.ToString("0.##", viCulture)} {ing.Unit})"))
+                            : "-";
 
                         <tr class="js-menu-row"
+                            data-id="@item.Id"
                             data-number="@displayNumber"
                             data-code="@item.Id"
                             data-name="@item.Name"
@@ -87,6 +92,7 @@
                             <td class="menu-col-stt">@displayNumber</td>
                             <td class="menu-col-code">@item.Id</td>
                             <td class="menu-col-name">@item.Name</td>
+                            <td class="menu-col-ingredients">@ingredientsText</td>
                             <td class="menu-col-price">@item.Price.ToString("N0", viCulture) VNĐ</td>
                         </tr>
                     }
@@ -94,7 +100,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="4" class="menu-empty-cell">Chưa có dữ liệu thực đơn.</td>
+                        <td colspan="5" class="menu-empty-cell">Chưa có dữ liệu thực đơn.</td>
                     </tr>
                 }
             </tbody>
@@ -104,12 +110,87 @@
     <div class="menu-summary">
         <span>Tổng số món: <strong>@totalCount</strong></span>
     </div>
+
+    <div class="menu-actions">
+        <a asp-controller="Menu" asp-action="Create" class="menu-btn menu-btn-primary">Thêm</a>
+        <a asp-controller="Menu"
+           asp-action="Edit"
+           class="menu-btn is-disabled"
+           id="editMenuBtn"
+           data-base-url="@Url.Action("Edit", "Menu")"
+           aria-disabled="true">
+            Chỉnh sửa
+        </a>
+        <a asp-controller="Menu"
+           asp-action="Delete"
+           class="menu-btn menu-btn-danger is-disabled"
+           id="deleteMenuBtn"
+           data-base-url="@Url.Action("Delete", "Menu")"
+           aria-disabled="true">
+            Xóa
+        </a>
+    </div>
+
+    <div id="menuFeedback" class="menu-feedback" aria-live="polite">
+        Chọn một dòng món trong thực đơn để chỉnh sửa hoặc xóa.
+    </div>
 </div>
 
 @section Scripts {
     <script>
         (function () {
             const tbody = document.getElementById("menuTableBody");
+            const rows = document.querySelectorAll(".js-menu-row");
+            const editBtn = document.getElementById("editMenuBtn");
+            const deleteBtn = document.getElementById("deleteMenuBtn");
+            const feedback = document.getElementById("menuFeedback");
+
+            let selectedId = "";
+
+            function updateActionLinks() {
+                const hasSelection = Boolean(selectedId);
+                [editBtn, deleteBtn].forEach(function (btn) {
+                    if (!btn) return;
+                    const baseUrl = btn.dataset.baseUrl || "";
+                    if (hasSelection) {
+                        btn.href = `${baseUrl}?id=${encodeURIComponent(selectedId)}`;
+                        btn.classList.remove("is-disabled");
+                        btn.setAttribute("aria-disabled", "false");
+                    } else {
+                        btn.href = baseUrl;
+                        btn.classList.add("is-disabled");
+                        btn.setAttribute("aria-disabled", "true");
+                    }
+                });
+            }
+
+            rows.forEach(function (row) {
+                row.addEventListener("click", function () {
+                    rows.forEach(function (r) { r.classList.remove("is-selected"); });
+                    row.classList.add("is-selected");
+                    selectedId = row.dataset.id || "";
+                    const name = row.dataset.name || selectedId;
+                    if (feedback) {
+                        feedback.textContent = `Đang chọn món: ${name} (${selectedId}).`;
+                        feedback.classList.remove("is-warning");
+                    }
+                    updateActionLinks();
+                });
+            });
+
+            [editBtn, deleteBtn].forEach(function (btn) {
+                if (!btn) return;
+                btn.addEventListener("click", function (event) {
+                    if (!selectedId) {
+                        event.preventDefault();
+                        if (feedback) {
+                            feedback.textContent = "Vui lòng chọn một món trong bảng trước khi thao tác.";
+                            feedback.classList.add("is-warning");
+                        }
+                    }
+                });
+            });
+
             const sortHeaders = document.querySelectorAll(".js-sortable");
             let currentSortKey = "";
             let currentSortAsc = true;
@@ -128,8 +209,8 @@
                         currentSortAsc = true;
                     }
 
-                    const rows = Array.from(tbody.querySelectorAll(".js-menu-row"));
-                    rows.sort(function (a, b) {
+                    const rowArray = Array.from(tbody.querySelectorAll(".js-menu-row"));
+                    rowArray.sort(function (a, b) {
                         const valA = a.dataset[key] || "";
                         const valB = b.dataset[key] || "";
                         let cmp = 0;
@@ -142,7 +223,7 @@
                         return currentSortAsc ? cmp : -cmp;
                     });
 
-                    rows.forEach(function (row) {
+                    rowArray.forEach(function (row) {
                         tbody.appendChild(row);
                     });
                 });

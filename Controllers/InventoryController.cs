@@ -14,7 +14,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class InventoryController : Controller
 	{
-		// TODO: Search (Tìm kiếm hàng hóa)
 		private readonly IInventoryService _inventoryService;
 
 		public InventoryController(IInventoryService inventoryService)
@@ -283,6 +282,27 @@ namespace CoffeManagement.Controllers
 				TempData["ErrorMessage"] = ex.Message;
 				return RedirectToAction(nameof(Delete), new { id = targetId });
 			}
+		}
+
+		/// <summary>
+		/// 6.7.6 Tìm kiếm hàng hóa theo tên hoặc mã hàng hóa
+		/// GET: Inventory/Search?searchTerm=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Search(string? searchTerm, CancellationToken cancellationToken)
+		{
+			var keyword = searchTerm?.Trim() ?? string.Empty;
+			var allItems = await _inventoryService.GetAllInventoryItems(cancellationToken);
+
+			ViewBag.SearchTerm = keyword;
+			ViewBag.HasSearched = !string.IsNullOrWhiteSpace(keyword);
+			ViewBag.AllItems = allItems;
+
+			var results = !string.IsNullOrWhiteSpace(keyword)
+				? await _inventoryService.SearchInventoryItem(keyword, cancellationToken)
+				: allItems;
+
+			return View(results);
 		}
 	}
 }

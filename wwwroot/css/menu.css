@@ -1,0 +1,264 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.menu-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.menu-alert {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+.menu-alert-success {
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+    color: #0f5132;
+}
+
+.menu-alert-error {
+    background-color: #f8d7da;
+    border-color: #f1aeb5;
+    color: #842029;
+}
+
+.menu-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.menu-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+    table-layout: fixed;
+}
+
+.menu-table th,
+.menu-table td {
+    height: 34px;
+    padding: 6px 10px;
+    font-size: 15px;
+    color: #111111;
+    border-right: 1px solid #555555;
+    border-bottom: 1px solid #d0d0d0;
+    vertical-align: middle;
+}
+
+.menu-table th:last-child,
+.menu-table td:last-child {
+    border-right: none;
+}
+
+.menu-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.menu-table thead th {
+    background-color: #cccccc;
+    font-weight: 400;
+    border-bottom: 1px solid #999999;
+    text-align: left;
+    user-select: none;
+}
+
+.menu-table thead th.js-sortable {
+    cursor: pointer;
+}
+
+.menu-table thead th.js-sortable:hover {
+    background-color: #bfbfbf;
+}
+
+.menu-th-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sort-icon-both {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 9px;
+    line-height: 0.9;
+    color: #111111;
+}
+
+.menu-table tbody tr:nth-child(odd) {
+    background-color: #eeeeee;
+}
+
+.menu-table tbody tr:nth-child(even) {
+    background-color: #ffffff;
+}
+
+.menu-table tbody tr.js-menu-row:hover {
+    background-color: #dbeafe;
+}
+
+.menu-col-stt {
+    width: 10%;
+    text-align: center;
+}
+
+.menu-col-code {
+    width: 18%;
+    text-align: center;
+}
+
+.menu-col-name {
+    width: 48%;
+    text-align: left;
+}
+
+.menu-col-price {
+    width: 24%;
+    text-align: right;
+}
+
+.menu-table thead .menu-col-stt,
+.menu-table thead .menu-col-code,
+.menu-table thead .menu-col-price {
+    text-align: left;
+}
+
+.menu-empty-cell {
+    text-align: center;
+    color: #555555;
+    padding: 20px 10px;
+}
+
+.menu-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+}
+
+.menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 112px;
+    height: 32px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.menu-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+/* Form Tìm kiếm thực đơn (đồng bộ với inventory.css) */
+.menu-search-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 18px 8px 12px;
+}
+
+.menu-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-left: 24px;
+    max-width: 720px;
+}
+
+.menu-search-pill {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 14px;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 18px;
+}
+
+.menu-search-pill:focus-within {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.menu-search-icon {
+    display: inline-flex;
+    align-items: center;
+    color: #333333;
+    flex-shrink: 0;
+}
+
+.menu-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+}
+
+.menu-search-submit {
+    gap: 6px;
+    min-width: 132px;
+    flex-shrink: 0;
+}
+
+.menu-search-arrow {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.menu-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.menu-search-heading {
+    margin: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+@media (max-width: 768px) {
+    .menu-search-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-left: 0;
+    }
+
+    .menu-table {
+        min-width: 540px;
+    }
+}

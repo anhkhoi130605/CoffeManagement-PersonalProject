@@ -1,0 +1,152 @@
+@model List<CoffeManagement.DTOs.Menu.SearchMenuDTO>
+@using CoffeManagement.DTOs.Menu
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Danh sách thực đơn";
+    ViewData["ActiveMenu"] = "Menu";
+    ViewData["ActiveSubMenu"] = "MenuList";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var items = Model ?? new List<SearchMenuDTO>();
+    var totalCount = items.Count;
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
+}
+
+<div class="menu-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="menu-alert menu-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="menu-alert menu-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <div class="menu-table-wrapper">
+        <table class="menu-table" id="menuTable">
+            <thead>
+                <tr>
+                    <th class="menu-col-stt js-sortable" data-sort-key="number" data-sort-type="number" title="Sắp xếp theo số thứ tự">
+                        <div class="menu-th-content">
+                            <span>STT</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="menu-col-code js-sortable" data-sort-key="code" data-sort-type="text" title="Sắp xếp theo mã món">
+                        <div class="menu-th-content">
+                            <span>Mã món</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="menu-col-name js-sortable" data-sort-key="name" data-sort-type="text" title="Sắp xếp theo tên món">
+                        <div class="menu-th-content">
+                            <span>Tên món</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="menu-col-price js-sortable" data-sort-key="price" data-sort-type="number" title="Sắp xếp theo đơn giá">
+                        <div class="menu-th-content">
+                            <span>Đơn giá</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="menuTableBody">
+                @if (items.Any())
+                {
+                    for (var i = 0; i < items.Count; i++)
+                    {
+                        var item = items[i];
+                        var displayNumber = item.Number ?? (i + 1);
+
+                        <tr class="js-menu-row"
+                            data-number="@displayNumber"
+                            data-code="@item.Id"
+                            data-name="@item.Name"
+                            data-price="@item.Price.ToString(CultureInfo.InvariantCulture)">
+                            <td class="menu-col-stt">@displayNumber</td>
+                            <td class="menu-col-code">@item.Id</td>
+                            <td class="menu-col-name">@item.Name</td>
+                            <td class="menu-col-price">@item.Price.ToString("N0", viCulture) VNĐ</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="menu-empty-cell">Chưa có dữ liệu thực đơn.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="menu-summary">
+        <span>Tổng số món: <strong>@totalCount</strong></span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tbody = document.getElementById("menuTableBody");
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tbody) return;
+                    const key = th.dataset.sortKey;
+                    const type = th.dataset.sortType;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rows = Array.from(tbody.querySelectorAll(".js-menu-row"));
+                    rows.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        let cmp = 0;
+
+                        if (type === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rows.forEach(function (row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

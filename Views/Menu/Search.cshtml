@@ -1,0 +1,183 @@
+@model List<CoffeManagement.DTOs.Menu.SearchMenuDTO>
+@using CoffeManagement.DTOs.Menu
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Tìm kiếm thực đơn";
+    ViewData["ActiveMenu"] = "Menu";
+    ViewData["ActiveSubMenu"] = "MenuSearch";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var results = Model ?? new List<SearchMenuDTO>();
+    var allItems = ViewBag.AllItems as List<SearchMenuDTO> ?? results;
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+    var hasSearched = ViewBag.HasSearched is true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
+}
+
+<div class="menu-search-container">
+    <!-- Thanh tìm kiếm thực đơn -->
+    <form asp-controller="Menu"
+          asp-action="Search"
+          method="get"
+          class="menu-search-bar"
+          role="search">
+        <div class="menu-search-pill">
+            <span class="menu-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                </svg>
+            </span>
+            <input id="menuSearchInput"
+                   name="searchTerm"
+                   type="search"
+                   value="@searchTerm"
+                   list="menuSearchSuggestions"
+                   class="menu-search-input"
+                   placeholder="Nhập tên món hoặc mã món..."
+                   autocomplete="off" />
+            <datalist id="menuSearchSuggestions">
+                @foreach (var item in allItems)
+                {
+                    if (!string.IsNullOrWhiteSpace(item.Name))
+                    {
+                        <option value="@item.Name">@item.Id - @item.Name</option>
+                    }
+                }
+            </datalist>
+        </div>
+
+        <button type="submit" class="menu-btn menu-search-submit">
+            <span class="menu-search-arrow" aria-hidden="true">&#10140;</span>
+            <span>Tìm kiếm</span>
+        </button>
+    </form>
+
+    <div class="menu-search-results">
+        <p class="menu-search-heading">Kết quả:</p>
+
+        <div class="menu-table-wrapper">
+            <table class="menu-table" id="menuSearchTable">
+                <thead>
+                    <tr>
+                        <th class="menu-col-stt js-sortable" data-sort-key="number" data-sort-type="number" title="Sắp xếp theo số thứ tự">
+                            <div class="menu-th-content">
+                                <span>STT</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                        <th class="menu-col-code js-sortable" data-sort-key="code" data-sort-type="text" title="Sắp xếp theo mã món">
+                            <div class="menu-th-content">
+                                <span>Mã món</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                        <th class="menu-col-name js-sortable" data-sort-key="name" data-sort-type="text" title="Sắp xếp theo tên món">
+                            <div class="menu-th-content">
+                                <span>Tên món</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                        <th class="menu-col-price js-sortable" data-sort-key="price" data-sort-type="number" title="Sắp xếp theo đơn giá">
+                            <div class="menu-th-content">
+                                <span>Đơn giá</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="menuSearchTableBody">
+                    @if (results.Any())
+                    {
+                        for (var i = 0; i < results.Count; i++)
+                        {
+                            var item = results[i];
+                            var displayNumber = item.Number ?? (i + 1);
+
+                            <tr class="js-menu-row"
+                                data-number="@displayNumber"
+                                data-code="@item.Id"
+                                data-name="@item.Name"
+                                data-price="@item.Price.ToString(CultureInfo.InvariantCulture)">
+                                <td class="menu-col-stt">@displayNumber</td>
+                                <td class="menu-col-code">@item.Id</td>
+                                <td class="menu-col-name">@item.Name</td>
+                                <td class="menu-col-price">@item.Price.ToString("N0", viCulture) VNĐ</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="menu-empty-cell">
+                                @(hasSearched
+                                    ? $"Không tìm thấy món phù hợp với từ khóa \"{searchTerm}\"."
+                                    : "Chưa có dữ liệu thực đơn.")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tbody = document.getElementById("menuSearchTableBody");
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tbody) return;
+                    const key = th.dataset.sortKey;
+                    const type = th.dataset.sortType;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rows = Array.from(tbody.querySelectorAll(".js-menu-row"));
+                    rows.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        let cmp = 0;
+
+                        if (type === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rows.forEach(function (row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

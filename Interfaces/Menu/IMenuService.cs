@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Menu;
+
 namespace CoffeManagement.Interfaces.Menu
 {
 	/// <summary>
@@ -5,5 +7,6 @@ namespace CoffeManagement.Interfaces.Menu
 	/// </summary>
 	public interface IMenuService
 	{
+		Task<List<SearchMenuDTO>> SearchMenu(string? searchTerm, CancellationToken cancellationToken = default);
 	}
 }

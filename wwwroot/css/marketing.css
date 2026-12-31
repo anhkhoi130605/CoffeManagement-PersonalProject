@@ -250,7 +250,154 @@
     color: #b02a37;
 }
 
+/* Form Thêm / Sửa / Xóa khuyến mãi (đồng bộ với equipment.css) */
+.marketing-form {
+    padding: 12px 10px 8px;
+}
+
+.marketing-form-fields {
+    max-width: 680px;
+}
+
+.marketing-field-group {
+    margin-bottom: 18px;
+}
+
+.marketing-field-group .marketing-form-row {
+    margin-bottom: 4px;
+}
+
+.marketing-validation-summary {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    color: #b02a37;
+    background-color: #f8d7da;
+    border: 1px solid #f1aeb5;
+    border-radius: 2px;
+    font-size: 14px;
+}
+
+.marketing-validation-summary.validation-summary-valid {
+    display: none;
+}
+
+.marketing-validation-summary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.marketing-field-error {
+    display: block;
+    margin-left: 146px;
+    color: #d93025;
+    font-size: 13px;
+}
+
+.marketing-form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.marketing-form-label {
+    width: 134px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #111111;
+}
+
+.marketing-form-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.marketing-form-input:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.marketing-inline-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.marketing-inline-label {
+    white-space: nowrap;
+    font-size: 15px;
+    color: #111111;
+}
+
+.marketing-date-input {
+    max-width: 190px;
+}
+
+.marketing-percent-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.marketing-percent-input {
+    width: 120px;
+    flex: 0 0 120px;
+    text-align: right;
+}
+
+.marketing-percent-suffix {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111111;
+}
+
+.marketing-form-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 28px;
+    padding-left: 146px;
+}
+
+.marketing-required-note {
+    margin: 22px 0 0;
+    font-size: 14px;
+    color: #111111;
+}
+
 @media (max-width: 768px) {
+    .marketing-form-row,
+    .marketing-inline-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .marketing-form-label,
+    .marketing-date-input {
+        width: auto;
+        max-width: none;
+    }
+
+    .marketing-field-error,
+    .marketing-form-actions {
+        margin-left: 0;
+        padding-left: 0;
+    }
+
     .marketing-table {
         min-width: 700px;
     }

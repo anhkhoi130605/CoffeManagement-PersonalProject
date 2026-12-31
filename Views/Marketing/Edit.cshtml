@@ -1,0 +1,185 @@
+@model CoffeManagement.DTOs.Marketing.UpdateDiscountDTO
+@using CoffeManagement.DTOs.Marketing
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Sửa khuyến mãi";
+    ViewData["ActiveMenu"] = "Marketing";
+    ViewData["ActiveSubMenu"] = "MarketingEdit";
+
+    var discounts = ViewBag.Discounts as List<MarketingItemDTO> ?? new List<MarketingItemDTO>();
+    var selectedName = ViewBag.SelectedName as string ?? Model?.TenKhuyenMai ?? string.Empty;
+    var hasSelected = !string.IsNullOrWhiteSpace(selectedName) && !string.IsNullOrWhiteSpace(Model?.MaKhuyenMai);
+
+    var startDateValue = Model?.NgayBatDau.HasValue == true
+        ? Model.NgayBatDau.Value.ToString("yyyy-MM-dd")
+        : string.Empty;
+    var endDateValue = Model?.NgayKetThuc.HasValue == true
+        ? Model.NgayKetThuc.Value.ToString("yyyy-MM-dd")
+        : string.Empty;
+    var discountValue = Model?.PhanTramGiamGia.HasValue == true
+        ? Model.PhanTramGiamGia.Value.ToString("0.##", CultureInfo.InvariantCulture)
+        : string.Empty;
+
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/marketing.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="marketing-alert marketing-alert-error" role="alert">@errorMessage</div>
+}
+
+<!-- Thanh chọn tên khuyến mãi cần chỉnh sửa -->
+<form asp-controller="Marketing"
+      asp-action="Edit"
+      method="get"
+      class="marketing-selector-form">
+    <div class="marketing-form-row marketing-selector-row">
+        <label for="selectEditDiscount" class="marketing-form-label">Chọn khuyến mãi:</label>
+        <div class="marketing-select-wrapper">
+            <select id="selectEditDiscount"
+                    name="name"
+                    class="marketing-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn tên khuyến mãi --</option>
+                @foreach (var item in discounts)
+                {
+                    var isSelected = string.Equals(item.Name, selectedName, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Name" selected="@(isSelected ? "selected" : null)">@item.Name</option>
+                }
+            </select>
+            <span class="marketing-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form chỉnh sửa chương trình khuyến mãi -->
+<form asp-controller="Marketing"
+      asp-action="Edit"
+      method="post"
+      class="marketing-form"
+      id="marketingEditForm">
+    <input type="hidden" name="MaKhuyenMai" value="@(Model?.MaKhuyenMai ?? string.Empty)" />
+    <input type="hidden" name="selectedName" value="@selectedName" />
+    <input type="hidden" name="RowVersion" value="@(Model?.RowVersionBase64 ?? string.Empty)" />
+
+    <div class="marketing-form-fields">
+        <div asp-validation-summary="ModelOnly" class="marketing-validation-summary"></div>
+
+        @if (!hasSelected)
+        {
+            <div class="marketing-feedback">
+                Vui lòng chọn tên chương trình khuyến mãi phía trên để chỉnh sửa.
+            </div>
+        }
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label for="editDiscountName" class="marketing-form-label">* Tên khuyến mãi:</label>
+                <input id="editDiscountName"
+                       asp-for="TenKhuyenMai"
+                       type="text"
+                       maxlength="100"
+                       class="marketing-form-input"
+                       placeholder="Nhập tên chương trình khuyến mãi"
+                       disabled="@(!hasSelected ? "disabled" : null)"
+                       required />
+            </div>
+            <span asp-validation-for="TenKhuyenMai" class="marketing-field-error"></span>
+        </div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label for="editDiscountStartDate" class="marketing-form-label">* Ngày bắt đầu:</label>
+                <div class="marketing-inline-group">
+                    <input id="editDiscountStartDate"
+                           name="NgayBatDau"
+                           type="date"
+                           value="@(hasSelected ? startDateValue : "")"
+                           class="marketing-form-input marketing-date-input"
+                           disabled="@(!hasSelected ? "disabled" : null)"
+                           required />
+
+                    <label for="editDiscountEndDate" class="marketing-inline-label">* Ngày kết thúc:</label>
+                    <input id="editDiscountEndDate"
+                           name="NgayKetThuc"
+                           type="date"
+                           value="@(hasSelected ? endDateValue : "")"
+                           class="marketing-form-input marketing-date-input"
+                           disabled="@(!hasSelected ? "disabled" : null)"
+                           required />
+                </div>
+            </div>
+            <span asp-validation-for="NgayBatDau" class="marketing-field-error"></span>
+            <span asp-validation-for="NgayKetThuc" class="marketing-field-error"></span>
+        </div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label for="editDiscountPercent" class="marketing-form-label">* Giảm giá:</label>
+                <div class="marketing-percent-group">
+                    <input id="editDiscountPercent"
+                           name="PhanTramGiamGia"
+                           type="number"
+                           min="0.01"
+                           max="100"
+                           step="any"
+                           value="@(hasSelected ? discountValue : "")"
+                           class="marketing-form-input marketing-percent-input"
+                           disabled="@(!hasSelected ? "disabled" : null)"
+                           required />
+                    <span class="marketing-percent-suffix">%</span>
+                </div>
+            </div>
+            <span asp-validation-for="PhanTramGiamGia" class="marketing-field-error"></span>
+        </div>
+
+        <div class="marketing-form-actions">
+            <button type="submit"
+                    class="marketing-btn marketing-btn-primary"
+                    id="marketingEditSubmitBtn"
+                    disabled="@(!hasSelected ? "disabled" : null)">
+                Lưu
+            </button>
+            <a asp-controller="Marketing" asp-action="Index" class="marketing-btn">Hủy</a>
+        </div>
+
+        <p class="marketing-required-note">(*) : Các trường bắt buộc nhập</p>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("marketingEditForm");
+            const startInput = document.getElementById("editDiscountStartDate");
+            const endInput = document.getElementById("editDiscountEndDate");
+            const submitBtn = document.getElementById("marketingEditSubmitBtn");
+
+            function syncDateBounds() {
+                if (!startInput || !endInput) return;
+                if (startInput.value) {
+                    endInput.min = startInput.value;
+                    if (endInput.value && endInput.value < startInput.value) {
+                        endInput.value = startInput.value;
+                    }
+                }
+            }
+
+            if (startInput) {
+                startInput.addEventListener("change", syncDateBounds);
+                syncDateBounds();
+            }
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang lưu...";
+                });
+            }
+        })();
+    </script>
+}

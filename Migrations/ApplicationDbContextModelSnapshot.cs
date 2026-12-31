@@ -506,6 +506,12 @@ namespace CoffeManagement.Migrations
                     b.Property<DateOnly>("NgayKetThuc")
                         .HasColumnType("date");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("TenKhuyenMai")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -515,6 +521,9 @@ namespace CoffeManagement.Migrations
                         .HasName("PK__Marketin__6F56B3BDB9E4BF94");
 
                     b.HasIndex("MaNhanVien");
+
+                    b.HasIndex(new[] { "TenKhuyenMai" }, "UQ_Marketing_TenKhuyenMai")
+                        .IsUnique();
 
                     b.ToTable("Marketing", (string)null);
                 });

@@ -7,6 +7,8 @@ namespace CoffeManagement.Interfaces.Budget
 	/// </summary>
 	public interface IBudgetService
 	{
-		Task< List<BudgeDTO>> GetAllBudgetAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
+		Task<List<BudgeDTO>> GetAllBudgetAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
+		Task<List<ExpenseItemDTO>> GetAllExpensesAsync(CancellationToken cancellationToken = default);
+		Task<List<ExpenseItemDTO>> AddExpensesAsync(List<ExpenseItemDTO> expenses, string? username, CancellationToken cancellationToken = default);
 	}
 }

@@ -11,5 +11,6 @@ namespace CoffeManagement.Interfaces.Marketing
 		Task<UpdateDiscountDTO?> GetDiscountByNameAsync(string name, CancellationToken cancellationToken = default);
 		Task<CreateDiscountDTO> CreateDiscountAsync(CreateDiscountDTO discount, CancellationToken cancellationToken = default);
 		Task<UpdateDiscountDTO> UpdateDiscountAsync(UpdateDiscountDTO discount, CancellationToken cancellationToken = default);
+		Task<DeleteDiscountDTO> DeleteDiscountAsync(DeleteDiscountDTO discount, byte[]? rowVersion = null, CancellationToken cancellationToken = default);
 	}
 }

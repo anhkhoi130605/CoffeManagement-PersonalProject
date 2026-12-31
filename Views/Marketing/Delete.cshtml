@@ -1,0 +1,219 @@
+@model CoffeManagement.DTOs.Marketing.DeleteDiscountDTO
+@using CoffeManagement.DTOs.Marketing
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["SectionTitle"] = "Xóa khuyến mãi";
+    ViewData["ActiveMenu"] = "Marketing";
+    ViewData["ActiveSubMenu"] = "MarketingDelete";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var discounts = ViewBag.Discounts as List<MarketingItemDTO> ?? new List<MarketingItemDTO>();
+    var selectedName = ViewBag.SelectedName as string ?? Model?.TenKhuyenMai ?? string.Empty;
+    var hasSelected = !string.IsNullOrWhiteSpace(selectedName) && !string.IsNullOrWhiteSpace(Model?.MaKhuyenMai);
+
+    var startDateText = hasSelected && Model?.NgayBatDau.HasValue == true
+        ? Model.NgayBatDau.Value.ToString("dd/MM/yyyy")
+        : string.Empty;
+    var endDateText = hasSelected && Model?.NgayKetThuc.HasValue == true
+        ? Model.NgayKetThuc.Value.ToString("dd/MM/yyyy")
+        : string.Empty;
+    var discountValue = Model?.PhanTramGiamGia ?? 0m;
+    var discountText = hasSelected
+        ? (discountValue % 1 == 0 ? $"{discountValue.ToString("N0", viCulture)}%" : $"{discountValue.ToString("0.##", viCulture)}%")
+        : string.Empty;
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/marketing.css" asp-append-version="true" />
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="marketing-alert marketing-alert-success" role="status">@successMessage</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="marketing-alert marketing-alert-error" role="alert">@errorMessage</div>
+}
+
+<!-- Thanh chọn tên khuyến mãi cần xóa -->
+<form asp-controller="Marketing"
+      asp-action="Delete"
+      method="get"
+      class="marketing-selector-form">
+    <div class="marketing-form-row marketing-selector-row">
+        <label for="selectDeleteDiscount" class="marketing-form-label">Chọn khuyến mãi:</label>
+        <div class="marketing-select-wrapper">
+            <select id="selectDeleteDiscount"
+                    name="name"
+                    class="marketing-form-select"
+                    onchange="this.form.submit()">
+                <option value="">-- Chọn tên khuyến mãi cần xóa --</option>
+                @foreach (var item in discounts)
+                {
+                    var isSelected = string.Equals(item.Name, selectedName, StringComparison.OrdinalIgnoreCase);
+                    <option value="@item.Name" selected="@(isSelected ? "selected" : null)">@item.Name</option>
+                }
+            </select>
+            <span class="marketing-select-arrow" aria-hidden="true">&#9662;</span>
+        </div>
+    </div>
+</form>
+
+<!-- Form hiển thị thông tin khuyến mãi trước khi xác nhận xóa -->
+<form asp-controller="Marketing"
+      asp-action="Delete"
+      method="post"
+      class="marketing-form"
+      id="marketingDeleteForm">
+    <input type="hidden" name="MaKhuyenMai" value="@(Model?.MaKhuyenMai ?? string.Empty)" />
+    <input type="hidden" name="TenKhuyenMai" value="@(Model?.TenKhuyenMai ?? string.Empty)" />
+    <input type="hidden" name="RowVersion" value="@(Model?.RowVersionBase64 ?? string.Empty)" />
+
+    <div class="marketing-form-fields">
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label class="marketing-form-label">Tên khuyến mãi:</label>
+                <input type="text"
+                       class="marketing-form-input marketing-input-readonly"
+                       value="@(hasSelected ? Model?.TenKhuyenMai : "")"
+                       placeholder="Chưa chọn khuyến mãi"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label class="marketing-form-label">Ngày bắt đầu:</label>
+                <div class="marketing-inline-group">
+                    <input type="text"
+                           class="marketing-form-input marketing-input-readonly marketing-date-input"
+                           value="@startDateText"
+                           readonly />
+                    <label class="marketing-inline-label">Ngày kết thúc:</label>
+                    <input type="text"
+                           class="marketing-form-input marketing-input-readonly marketing-date-input"
+                           value="@endDateText"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label class="marketing-form-label">Giảm giá:</label>
+                <input type="text"
+                       class="marketing-form-input marketing-input-readonly marketing-percent-input"
+                       value="@discountText"
+                       readonly />
+            </div>
+        </div>
+
+        @if (hasSelected)
+        {
+            <p class="marketing-delete-warning">
+                Bạn có chắc chắn muốn xóa chương trình khuyến mãi <strong>@Model?.TenKhuyenMai</strong> không?
+            </p>
+        }
+
+        <div class="marketing-form-actions">
+            <button type="submit"
+                    class="marketing-btn marketing-btn-danger"
+                    id="marketingDeleteSubmitBtn"
+                    disabled="@(!hasSelected ? "disabled" : null)">
+                Xóa
+            </button>
+            <a asp-controller="Marketing" asp-action="Index" class="marketing-btn">Hủy</a>
+        </div>
+    </div>
+</form>
+
+<!-- Bảng danh sách khuyến mãi để chọn nhanh -->
+<div class="marketing-table-wrapper marketing-delete-table-wrapper">
+    <table class="marketing-table">
+        <thead>
+            <tr>
+                <th class="marketing-col-stt">STT</th>
+                <th class="marketing-col-name">Tên chương trình khuyến mãi</th>
+                <th class="marketing-col-date">Ngày bắt đầu</th>
+                <th class="marketing-col-date">Ngày kết thúc</th>
+                <th class="marketing-col-discount">Giảm giá</th>
+                <th class="marketing-col-action">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (discounts.Any())
+            {
+                for (var i = 0; i < discounts.Count; i++)
+                {
+                    var item = discounts[i];
+                    var isCurrent = string.Equals(item.Name, selectedName, StringComparison.OrdinalIgnoreCase);
+                    var itemDiscount = item.Discount ?? 0m;
+                    var itemDiscountText = itemDiscount % 1 == 0
+                        ? $"{itemDiscount.ToString("N0", viCulture)}%"
+                        : $"{itemDiscount.ToString("0.##", viCulture)}%";
+
+                    <tr class="@(isCurrent ? "marketing-row-selected" : "")">
+                        <td class="marketing-col-stt">@(i + 1)</td>
+                        <td class="marketing-col-name">@item.Name</td>
+                        <td class="marketing-col-date">@(item.StartDate != default ? item.StartDate.ToString("dd/MM/yyyy") : "-")</td>
+                        <td class="marketing-col-date">@(item.EndDate != default ? item.EndDate.ToString("dd/MM/yyyy") : "-")</td>
+                        <td class="marketing-col-discount">@itemDiscountText</td>
+                        <td class="marketing-col-action">
+                            <a asp-controller="Marketing"
+                               asp-action="Delete"
+                               asp-route-name="@item.Name"
+                               class="marketing-btn marketing-btn-sm">
+                                Chọn
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="marketing-empty-cell">Chưa có chương trình khuyến mãi nào.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const deleteForm = document.getElementById("marketingDeleteForm");
+            const submitBtn = document.getElementById("marketingDeleteSubmitBtn");
+            if (!deleteForm) return;
+
+            const discountName = @Html.Raw(JsonSerializer.Serialize(Model?.TenKhuyenMai ?? string.Empty));
+
+            deleteForm.addEventListener("submit", function (e) {
+                const nameInput = deleteForm.querySelector('input[name="TenKhuyenMai"]');
+                const idInput = deleteForm.querySelector('input[name="MaKhuyenMai"]');
+                if (!(idInput && idInput.value) && !(nameInput && nameInput.value)) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn chương trình khuyến mãi cần xóa.");
+                    return;
+                }
+
+                const confirmed = confirm(`Bạn có chắc chắn muốn xóa chương trình khuyến mãi "${discountName}" không?`);
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang xóa...";
+                }
+            });
+        })();
+    </script>
+}

@@ -13,7 +13,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class MarketingController : Controller
 	{
-		// TODO: Delete (GET/POST - Xóa khuyến mãi)
 		private readonly IMarketingService _marketingService;
 
 		public MarketingController(IMarketingService marketingService)
@@ -89,6 +88,11 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// 6.9.3 Hiển thị form chỉnh sửa chương trình khuyến mãi (chọn theo tên khuyến mãi)
 		/// GET: Marketing/Edit?name=...
@@ -114,6 +118,11 @@ namespace CoffeManagement.Controllers
 			ViewBag.SelectedName = item.TenKhuyenMai;
 			return View(item);
 		}
+
+
+
+
+
 
 		/// <summary>
 		/// 6.9.3 Xử lý cập nhật chương trình khuyến mãi (kiểm soát đồng thời RowVersion và chuẩn PRG)
@@ -156,6 +165,75 @@ namespace CoffeManagement.Controllers
 				ViewBag.Discounts = await _marketingService.GetAllItemAsync(cancellationToken);
 				ViewBag.SelectedName = currentSelection ?? string.Empty;
 				return View(discount);
+			}
+		}
+
+		/// <summary>
+		/// 6.9.4 Hiển thị màn hình chọn / xác nhận xóa chương trình khuyến mãi (chọn theo tên khuyến mãi)
+		/// GET: Marketing/Delete?name=...
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> Delete(string? name, CancellationToken cancellationToken)
+		{
+			ViewBag.Discounts = await _marketingService.GetAllItemAsync(cancellationToken);
+
+			if (string.IsNullOrWhiteSpace(name))
+			{
+				ViewBag.SelectedName = string.Empty;
+				return View(new DeleteDiscountDTO());
+			}
+
+			var item = await _marketingService.GetDiscountByNameAsync(name, cancellationToken);
+			if (item == null)
+			{
+				TempData["ErrorMessage"] ??= "Chương trình khuyến mãi không tồn tại!";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			ViewBag.SelectedName = item.TenKhuyenMai;
+			var model = new DeleteDiscountDTO
+			{
+				MaKhuyenMai = item.MaKhuyenMai,
+				TenKhuyenMai = item.TenKhuyenMai,
+				NgayBatDau = item.NgayBatDau,
+				NgayKetThuc = item.NgayKetThuc,
+				PhanTramGiamGia = item.PhanTramGiamGia,
+				RowVersion = item.RowVersion
+			};
+
+			return View(model);
+		}
+
+		/// <summary>
+		/// 6.9.4 Xác nhận xóa chương trình khuyến mãi (kiểm soát đồng thời RowVersion và chuẩn PRG)
+		/// POST: Marketing/Delete
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Delete(DeleteDiscountDTO discount, byte[]? rowVersion, CancellationToken cancellationToken)
+		{
+			var targetName = discount?.TenKhuyenMai?.Trim();
+			if (string.IsNullOrWhiteSpace(discount?.MaKhuyenMai) && string.IsNullOrWhiteSpace(targetName))
+			{
+				TempData["ErrorMessage"] = "Vui lòng chọn chương trình khuyến mãi cần xóa.";
+				return RedirectToAction(nameof(Delete));
+			}
+
+			try
+			{
+				var deleted = await _marketingService.DeleteDiscountAsync(discount!, rowVersion, cancellationToken);
+				TempData["SuccessMessage"] = $"Xóa chương trình khuyến mãi \"{deleted.TenKhuyenMai}\" thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (KeyNotFoundException ex)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is ConcurrencyConflictException)
+			{
+				TempData["ErrorMessage"] = ex.Message;
+				return RedirectToAction(nameof(Delete), new { name = targetName });
 			}
 		}
 	}

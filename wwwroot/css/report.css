@@ -1,0 +1,353 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.report-container {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 12px 14px 16px;
+}
+
+.report-alert {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+.report-alert-success {
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+    color: #0f5132;
+}
+
+.report-alert-error {
+    background-color: #f8d7da;
+    border-color: #f1aeb5;
+    color: #842029;
+}
+
+/* Phần Chọn mục (2 hàng x 4 cột) + Từ ngày - đến ngày - Xem (khớp mockup 6.12) */
+.report-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.report-category-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-left: 24px;
+}
+
+.report-category-label {
+    font-size: 15px;
+    color: #111111;
+    white-space: nowrap;
+    padding-top: 2px;
+}
+
+.report-category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(110px, auto));
+    gap: 10px 18px;
+}
+
+.report-radio-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    color: #111111;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.report-radio-item input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #111111;
+    cursor: pointer;
+    margin: 0;
+}
+
+.report-date-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-left: 24px;
+}
+
+.report-date-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-date-label {
+    font-size: 15px;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.report-date-input {
+    height: 30px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.report-date-input:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.report-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    height: 30px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.report-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+/* Bảng số liệu thống kê */
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+}
+
+.report-table th,
+.report-table td {
+    height: 34px;
+    padding: 6px 10px;
+    font-size: 15px;
+    color: #111111;
+    border-right: 1px solid #555555;
+    vertical-align: middle;
+    text-align: left;
+}
+
+.report-table th:last-child,
+.report-table td:last-child {
+    border-right: none;
+}
+
+.report-table thead th {
+    background-color: #cccccc;
+    font-weight: 400;
+    border-bottom: 1px solid #999999;
+    user-select: none;
+    cursor: pointer;
+}
+
+.report-table thead th:hover {
+    background-color: #bfbfbf;
+}
+
+.report-th-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sort-icon-both {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 9px;
+    line-height: 0.9;
+    color: #111111;
+}
+
+.report-table tbody tr:nth-child(odd) {
+    background-color: #eeeeee;
+}
+
+.report-table tbody tr:nth-child(even) {
+    background-color: #ffffff;
+}
+
+.report-table tbody tr.js-report-row:hover {
+    background-color: #dbeafe;
+}
+
+.report-table tfoot tr.report-total-row {
+    background-color: #ffffff;
+    border-top: 1px solid #999999;
+    font-weight: 600;
+}
+
+.report-num-col {
+    text-align: left;
+}
+
+.report-empty-cell {
+    text-align: center !important;
+    color: #555555;
+    padding: 18px 10px;
+}
+
+/* 2 khung Xuất file và In file phía dưới (khớp mockup 6.12) */
+.report-bottom-panels {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 36px;
+    margin-top: 18px;
+}
+
+.report-box {
+    flex: 1;
+    min-width: 240px;
+    max-width: 310px;
+    margin: 0;
+    padding: 14px 20px 18px;
+    border: 1px solid #777777;
+    background-color: #f8fbff;
+}
+
+.report-box-legend {
+    padding: 0 6px;
+    font-size: 15px;
+    color: #111111;
+    background-color: #e8f3ff;
+}
+
+.report-box-form {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.report-export-title {
+    font-size: 15px;
+    color: #111111;
+}
+
+.report-export-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 6px;
+}
+
+.report-print-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.report-print-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-print-label {
+    min-width: 78px;
+    font-size: 15px;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.report-select {
+    flex: 1;
+    height: 30px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.report-copies-input {
+    width: 74px;
+    height: 30px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.report-select:focus,
+.report-copies-input:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.report-box-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.report-box-btn {
+    min-width: 104px;
+    height: 30px;
+}
+
+@media (max-width: 720px) {
+    .report-category-section {
+        flex-direction: column;
+        padding-left: 0;
+    }
+
+    .report-category-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+    }
+
+    .report-date-bar {
+        padding-left: 0;
+    }
+
+    .report-bottom-panels {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .report-box {
+        max-width: none;
+    }
+}

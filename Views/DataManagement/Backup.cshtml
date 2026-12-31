@@ -1,0 +1,82 @@
+@{
+    ViewData["SectionTitle"] = "Sao lưu dữ liệu";
+    ViewData["ActiveMenu"] = "DataManagement";
+    ViewData["ActiveSubMenu"] = "DataBackup";
+
+    var backupFolderPath = ViewBag.BackupFolderPath as string ?? string.Empty;
+    var defaultBackupPath = ViewBag.DefaultBackupPath as string ?? string.Empty;
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = ViewBag.ErrorMessage as string ?? TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/data-management.css" asp-append-version="true" />
+}
+
+<div class="dm-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="dm-alert dm-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="dm-alert dm-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <form asp-controller="DataManagement"
+          asp-action="Backup"
+          method="post"
+          class="dm-form"
+          id="backupForm">
+        <div class="dm-field-row">
+            <label for="backupFolderPath" class="dm-label">Chọn nơi lưu trữ file:</label>
+            <input type="text"
+                   id="backupFolderPath"
+                   name="backupFolderPath"
+                   value="@backupFolderPath"
+                   class="dm-path-input"
+                   placeholder="Ví dụ: C:\BackupCoffe\"
+                   required />
+            <button type="button" class="dm-btn dm-browse-btn" id="backupBrowseBtn">Duyệt....</button>
+        </div>
+
+        <div class="dm-actions">
+            <button type="submit" class="dm-btn dm-action-btn" id="backupSubmitBtn">Sao lưu</button>
+            <a asp-controller="DataManagement" asp-action="Backup" class="dm-btn dm-action-btn">Hủy</a>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(defaultBackupPath))
+        {
+            <div class="dm-hint">
+                Gợi ý: Thư mục sao lưu mặc định của SQL Server là <code>@defaultBackupPath</code> (đã có sẵn quyền ghi).
+            </div>
+        }
+    </form>
+</div>
+
+<partial name="_ServerBrowserModal" />
+
+@section Scripts {
+    <script src="~/js/data-management-browser.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            window.initDataManagementBrowser({
+                browseUrl: "@Url.Action("Browse", "DataManagement")",
+                mode: "folder",
+                inputId: "backupFolderPath",
+                browseBtnId: "backupBrowseBtn",
+                defaultPath: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(defaultBackupPath))
+            });
+
+            const form = document.getElementById("backupForm");
+            const submitBtn = document.getElementById("backupSubmitBtn");
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang sao lưu...";
+                });
+            }
+        })();
+    </script>
+}

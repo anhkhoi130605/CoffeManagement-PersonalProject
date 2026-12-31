@@ -27,6 +27,10 @@ namespace CoffeManagement.Services.BudgetService
 			}).ToList();
 		}
 
+
+
+
+
 		/// <summary>
 		/// 6.10.2 Thêm một hoặc nhiều khoản chi tiêu mới (ghi đồng thời NganSach và ChiTietChiTien trong 1 Transaction)
 		/// </summary>

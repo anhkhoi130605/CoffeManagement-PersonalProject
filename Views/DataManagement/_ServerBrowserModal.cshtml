@@ -1,0 +1,31 @@
+<div class="dm-modal-backdrop" id="dmBrowserModal" role="dialog" aria-modal="true" aria-labelledby="dmBrowserTitle">
+    <div class="dm-modal">
+        <div class="dm-modal-header">
+            <span id="dmBrowserTitle">Chọn thư mục</span>
+            <button type="button" class="dm-modal-close" id="dmBrowserCloseBtn" title="Đóng">&times;</button>
+        </div>
+
+        <div class="dm-modal-toolbar">
+            <button type="button" class="dm-small-btn" id="dmBrowserUpBtn">&#8593; Lên 1 cấp</button>
+            <button type="button" class="dm-small-btn" id="dmBrowserDefaultBtn">Thư mục SQL mặc định</button>
+            <div class="dm-drive-group" id="dmBrowserDrives"></div>
+        </div>
+
+        <div class="dm-modal-pathbar">
+            <strong>Đường dẫn:</strong>
+            <span class="dm-modal-current-path" id="dmBrowserCurrentPath"></span>
+        </div>
+
+        <div class="dm-modal-warning" id="dmBrowserWarning" style="display: none;"></div>
+
+        <div class="dm-modal-list" id="dmBrowserList"></div>
+
+        <div class="dm-modal-footer">
+            <span class="dm-modal-selected-label" id="dmBrowserSelectedLabel"></span>
+            <div class="dm-modal-footer-btns">
+                <button type="button" class="dm-btn" id="dmBrowserConfirmBtn">Chọn</button>
+                <button type="button" class="dm-btn" id="dmBrowserCancelBtn">Hủy</button>
+            </div>
+        </div>
+    </div>
+</div>

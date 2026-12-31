@@ -1,0 +1,89 @@
+@{
+    ViewData["SectionTitle"] = "Phục hồi dữ liệu";
+    ViewData["ActiveMenu"] = "DataManagement";
+    ViewData["ActiveSubMenu"] = "DataRestore";
+
+    var backupFilePath = ViewBag.BackupFilePath as string ?? string.Empty;
+    var defaultBackupPath = ViewBag.DefaultBackupPath as string ?? string.Empty;
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = ViewBag.ErrorMessage as string ?? TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/data-management.css" asp-append-version="true" />
+}
+
+<div class="dm-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="dm-alert dm-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="dm-alert dm-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <form asp-controller="DataManagement"
+          asp-action="Restore"
+          method="post"
+          class="dm-form"
+          id="restoreForm">
+        <div class="dm-field-row">
+            <label for="backupFilePath" class="dm-label">Chọn file phục hồi:</label>
+            <input type="text"
+                   id="backupFilePath"
+                   name="backupFilePath"
+                   value="@backupFilePath"
+                   class="dm-path-input"
+                   placeholder="Chọn file .bak hoặc .pcf..."
+                   required />
+            <button type="button" class="dm-btn dm-browse-btn" id="restoreBrowseBtn">Duyệt....</button>
+        </div>
+
+        <div class="dm-actions">
+            <button type="submit" class="dm-btn dm-action-btn" id="restoreSubmitBtn">Phục hồi</button>
+            <a asp-controller="DataManagement" asp-action="Restore" class="dm-btn dm-action-btn">Hủy</a>
+        </div>
+
+        <div class="dm-hint">
+            Lưu ý: Thao tác phục hồi sẽ ghi đè toàn bộ cơ sở dữ liệu hiện tại bằng dữ liệu từ file sao lưu đã chọn.
+        </div>
+    </form>
+</div>
+
+<partial name="_ServerBrowserModal" />
+
+@section Scripts {
+    <script src="~/js/data-management-browser.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            window.initDataManagementBrowser({
+                browseUrl: "@Url.Action("Browse", "DataManagement")",
+                mode: "file",
+                inputId: "backupFilePath",
+                browseBtnId: "restoreBrowseBtn",
+                defaultPath: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(defaultBackupPath))
+            });
+
+            const form = document.getElementById("restoreForm");
+            const input = document.getElementById("backupFilePath");
+            const submitBtn = document.getElementById("restoreSubmitBtn");
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function (e) {
+                    const filePath = (input?.value || "").trim();
+                    const confirmed = window.confirm(
+                        `Bạn có chắc chắn muốn phục hồi toàn bộ dữ liệu từ file:\n${filePath}\n\nDữ liệu hiện tại sẽ bị ghi đè và không thể hoàn tác!`
+                    );
+                    if (!confirmed) {
+                        e.preventDefault();
+                        return;
+                    }
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang phục hồi...";
+                });
+            }
+        })();
+    </script>
+}

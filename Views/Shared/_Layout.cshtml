@@ -93,7 +93,14 @@
                                     <a asp-controller="Budget" asp-action="CreateExpense" class="sidebar-subitem @(activeSubMenu == "BudgetCreate" ? "active" : "")">Thêm chi tiêu</a>
                                 </div>
                             }
-                            <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
+                            <a asp-controller="DataManagement" asp-action="Backup" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
+                            @if (activeMenu == "DataManagement")
+                            {
+                                <div class="sidebar-submenu">
+                                    <a asp-controller="DataManagement" asp-action="Backup" class="sidebar-subitem @(activeSubMenu == "DataBackup" ? "active" : "")">Sao lưu dữ liệu</a>
+                                    <a asp-controller="DataManagement" asp-action="Restore" class="sidebar-subitem @(activeSubMenu == "DataRestore" ? "active" : "")">Phục hồi dữ liệu</a>
+                                </div>
+                            }
                             <a asp-controller="Report" asp-action="Index" class="sidebar-item @(activeMenu == "Report" ? "active" : "")">Thống kê, báo cáo</a>
                         }
                 </nav>

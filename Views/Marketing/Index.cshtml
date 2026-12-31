@@ -1,0 +1,264 @@
+@model List<CoffeManagement.DTOs.Marketing.MarketingItemDTO>
+@using CoffeManagement.DTOs.Marketing
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Danh sách chương trình khuyến mãi";
+    ViewData["ActiveMenu"] = "Marketing";
+    ViewData["ActiveSubMenu"] = "MarketingList";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var items = Model ?? new List<MarketingItemDTO>();
+    var totalCount = items.Count;
+    var activeCount = items.Count(m => m.StartDate <= today && today <= m.EndDate);
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/marketing.css" asp-append-version="true" />
+}
+
+<div class="marketing-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="marketing-alert marketing-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="marketing-alert marketing-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <div class="marketing-table-wrapper">
+        <table class="marketing-table" id="marketingTable">
+            <thead>
+                <tr>
+                    <th class="marketing-col-stt">STT</th>
+                    <th class="marketing-col-name js-sortable" data-sort-key="name" data-sort-type="text" title="Sắp xếp theo tên chương trình">
+                        <div class="marketing-th-content">
+                            <span>Tên chương trình khuyến mãi</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="marketing-col-date js-sortable" data-sort-key="startDate" data-sort-type="date" title="Sắp xếp theo ngày bắt đầu">
+                        <div class="marketing-th-content">
+                            <span>Ngày bắt đầu</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="marketing-col-date js-sortable" data-sort-key="endDate" data-sort-type="date" title="Sắp xếp theo ngày kết thúc">
+                        <div class="marketing-th-content">
+                            <span>Ngày kết thúc</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="marketing-col-discount js-sortable" data-sort-key="discount" data-sort-type="number" title="Sắp xếp theo mức giảm giá">
+                        <div class="marketing-th-content">
+                            <span>Giảm giá</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="marketing-col-status">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody id="marketingTableBody">
+                @if (items.Any())
+                {
+                    for (var i = 0; i < items.Count; i++)
+                    {
+                        var item = items[i];
+                        var startText = item.StartDate != default ? item.StartDate.ToString("dd/MM/yyyy") : "-";
+                        var startSort = item.StartDate != default ? item.StartDate.ToString("yyyy-MM-dd") : string.Empty;
+                        var endText = item.EndDate != default ? item.EndDate.ToString("dd/MM/yyyy") : "-";
+                        var endSort = item.EndDate != default ? item.EndDate.ToString("yyyy-MM-dd") : string.Empty;
+
+                        var discount = item.Discount ?? 0m;
+                        var discountText = discount % 1 == 0
+                            ? $"{discount.ToString("N0", viCulture)}%"
+                            : $"{discount.ToString("0.##", viCulture)}%";
+
+                        string statusText;
+                        string statusClass;
+                        if (today < item.StartDate)
+                        {
+                            statusText = "Sắp diễn ra";
+                            statusClass = "marketing-status-upcoming";
+                        }
+                        else if (today > item.EndDate)
+                        {
+                            statusText = "Đã kết thúc";
+                            statusClass = "marketing-status-expired";
+                        }
+                        else
+                        {
+                            statusText = "Đang áp dụng";
+                            statusClass = "marketing-status-active";
+                        }
+
+                        <tr class="js-marketing-row"
+                            data-name="@item.Name"
+                            data-start-date="@startSort"
+                            data-end-date="@endSort"
+                            data-discount="@discount.ToString(CultureInfo.InvariantCulture)"
+                            data-rowversion="@item.RowVersionBase64">
+                            <td class="marketing-col-stt js-row-stt">@(i + 1)</td>
+                            <td class="marketing-col-name">@item.Name</td>
+                            <td class="marketing-col-date">@startText</td>
+                            <td class="marketing-col-date">@endText</td>
+                            <td class="marketing-col-discount">@discountText</td>
+                            <td class="marketing-col-status">
+                                <span class="marketing-status-badge @statusClass">@statusText</span>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="marketing-empty-cell">Chưa có chương trình khuyến mãi nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="marketing-summary">
+        <span>Tổng số chương trình: <strong>@totalCount</strong></span>
+        <span>Đang áp dụng: <strong>@activeCount</strong></span>
+    </div>
+
+    <div class="marketing-actions">
+        <a asp-controller="Marketing" asp-action="Create" class="marketing-btn marketing-btn-primary">Thêm</a>
+        <a asp-controller="Marketing"
+           asp-action="Edit"
+           class="marketing-btn is-disabled"
+           id="editMarketingBtn"
+           data-base-url="@Url.Action("Edit", "Marketing")"
+           aria-disabled="true">
+            Chỉnh sửa
+        </a>
+        <a asp-controller="Marketing"
+           asp-action="Delete"
+           class="marketing-btn marketing-btn-danger is-disabled"
+           id="deleteMarketingBtn"
+           data-base-url="@Url.Action("Delete", "Marketing")"
+           aria-disabled="true">
+            Xóa
+        </a>
+    </div>
+
+    <div id="marketingFeedback" class="marketing-feedback" aria-live="polite">
+        Chọn một chương trình khuyến mãi trong danh sách để chỉnh sửa hoặc xóa.
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tbody = document.getElementById("marketingTableBody");
+            const rows = document.querySelectorAll(".js-marketing-row");
+            const editBtn = document.getElementById("editMarketingBtn");
+            const deleteBtn = document.getElementById("deleteMarketingBtn");
+            const feedback = document.getElementById("marketingFeedback");
+
+            let selectedName = "";
+
+            function updateActionLinks() {
+                const hasSelection = Boolean(selectedName);
+                [editBtn, deleteBtn].forEach(function (btn) {
+                    if (!btn) return;
+                    const baseUrl = btn.dataset.baseUrl || "";
+                    if (hasSelection) {
+                        btn.href = `${baseUrl}?name=${encodeURIComponent(selectedName)}`;
+                        btn.classList.remove("is-disabled");
+                        btn.setAttribute("aria-disabled", "false");
+                    } else {
+                        btn.href = baseUrl;
+                        btn.classList.add("is-disabled");
+                        btn.setAttribute("aria-disabled", "true");
+                    }
+                });
+            }
+
+            rows.forEach(function (row) {
+                row.addEventListener("click", function () {
+                    rows.forEach(function (r) { r.classList.remove("is-selected"); });
+                    row.classList.add("is-selected");
+                    selectedName = row.dataset.name || "";
+                    if (feedback) {
+                        feedback.textContent = `Đang chọn chương trình: ${selectedName}.`;
+                        feedback.classList.remove("is-warning");
+                    }
+                    updateActionLinks();
+                });
+            });
+
+            [editBtn, deleteBtn].forEach(function (btn) {
+                if (!btn) return;
+                btn.addEventListener("click", function (event) {
+                    if (!selectedName) {
+                        event.preventDefault();
+                        if (feedback) {
+                            feedback.textContent = "Vui lòng chọn một chương trình khuyến mãi trong bảng trước khi thao tác.";
+                            feedback.classList.add("is-warning");
+                        }
+                    }
+                });
+            });
+
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tbody) return;
+                    const key = th.dataset.sortKey;
+                    const type = th.dataset.sortType;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rowArray = Array.from(tbody.querySelectorAll(".js-marketing-row"));
+                    rowArray.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        let cmp = 0;
+
+                        if (type === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rowArray.forEach(function (row, idx) {
+                        const sttCell = row.querySelector(".js-row-stt");
+                        if (sttCell) sttCell.textContent = String(idx + 1);
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

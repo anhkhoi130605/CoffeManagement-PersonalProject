@@ -76,6 +76,15 @@
                                 </div>
                             }
                             <a asp-controller="Marketing" asp-action="Index" class="sidebar-item @(activeMenu == "Marketing" ? "active" : "")">Quản lý Marketing</a>
+                            @if (activeMenu == "Marketing")
+                            {
+                                <div class="sidebar-submenu">
+                                    <a asp-controller="Marketing" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "MarketingList" ? "active" : "")">Xem danh sách khuyến mãi</a>
+                                    <a asp-controller="Marketing" asp-action="Create" class="sidebar-subitem @(activeSubMenu == "MarketingCreate" ? "active" : "")">Thêm khuyến mãi</a>
+                                    <a asp-controller="Marketing" asp-action="Edit" class="sidebar-subitem @(activeSubMenu == "MarketingEdit" ? "active" : "")">Chỉnh sửa khuyến mãi</a>
+                                    <a asp-controller="Marketing" asp-action="Delete" class="sidebar-subitem @(activeSubMenu == "MarketingDelete" ? "active" : "")">Xóa khuyến mãi</a>
+                                </div>
+                            }
                             <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>
                             <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
                             <a asp-controller="Report" asp-action="Index" class="sidebar-item @(activeMenu == "Report" ? "active" : "")">Thống kê, báo cáo</a>

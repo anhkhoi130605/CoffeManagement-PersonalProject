@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Marketing;
+
 namespace CoffeManagement.Interfaces.Marketing
 {
 	/// <summary>
@@ -5,5 +7,6 @@ namespace CoffeManagement.Interfaces.Marketing
 	/// </summary>
 	public interface IMarketingService
 	{
+		Task<List<MarketingItemDTO>> GetAllItemAsync(CancellationToken cancellationToken = default);
 	}
 }

@@ -8,6 +8,8 @@ namespace CoffeManagement.Interfaces.Marketing
 	public interface IMarketingService
 	{
 		Task<List<MarketingItemDTO>> GetAllItemAsync(CancellationToken cancellationToken = default);
+		Task<UpdateDiscountDTO?> GetDiscountByNameAsync(string name, CancellationToken cancellationToken = default);
 		Task<CreateDiscountDTO> CreateDiscountAsync(CreateDiscountDTO discount, CancellationToken cancellationToken = default);
+		Task<UpdateDiscountDTO> UpdateDiscountAsync(UpdateDiscountDTO discount, CancellationToken cancellationToken = default);
 	}
 }

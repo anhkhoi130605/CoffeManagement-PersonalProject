@@ -20,6 +20,11 @@ namespace CoffeManagement.Controllers
 			_menuService = menuService;
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// 6.8.1 Xem danh sách thực đơn
 		/// GET: Menu/Index
@@ -31,6 +36,11 @@ namespace CoffeManagement.Controllers
 			return View(items);
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// 6.8.2 Hiển thị form thêm món mới vào thực đơn
 		/// GET: Menu/Create
@@ -41,6 +51,11 @@ namespace CoffeManagement.Controllers
 			ViewBag.Ingredients = await _menuService.GetAllIngredientsAsync(cancellationToken);
 			return View(new CreateMenuDTO());
 		}
+
+
+
+
+
 
 		/// <summary>
 		/// 6.8.2 Xử lý thêm món mới (kèm định lượng nguyên liệu)
@@ -69,6 +84,11 @@ namespace CoffeManagement.Controllers
 				return View(createDto);
 			}
 		}
+
+
+
+
+
 
 		/// <summary>
 		/// 6.8.3 Hiển thị form chỉnh sửa món và định lượng thành phần
@@ -106,6 +126,11 @@ namespace CoffeManagement.Controllers
 
 			return View(model);
 		}
+
+
+
+
+
 
 		/// <summary>
 		/// 6.8.3 Xử lý cập nhật món (kiểm soát đồng thời RowVersion và chuẩn PRG)
@@ -152,6 +177,11 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// 6.8.4 Hiển thị màn hình chọn / xác nhận xóa món
 		/// GET: Menu/Delete?id=...
@@ -189,6 +219,11 @@ namespace CoffeManagement.Controllers
 			return View(model);
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// 6.8.4 Xác nhận xóa món khỏi thực đơn (kiểm soát đồng thời RowVersion và chuẩn PRG)
 		/// POST: Menu/Delete
@@ -221,6 +256,11 @@ namespace CoffeManagement.Controllers
 				return RedirectToAction(nameof(Delete), new { id = targetId });
 			}
 		}
+
+
+
+
+
 
 		/// <summary>
 		/// 6.8.5 Tìm kiếm danh mục thực đơn theo tên hoặc mã món

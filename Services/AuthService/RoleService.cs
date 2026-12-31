@@ -2,7 +2,7 @@
 using CoffeManagement.Models.Entities;
 using CoffeManagement.Models.Transactions.Interfaces;
 
-namespace CoffeManagement.Services
+namespace CoffeManagement.Services.AuthService
 {
 	public class RoleService : IRoleServices
 	{

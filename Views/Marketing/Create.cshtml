@@ -1,0 +1,166 @@
+@model CoffeManagement.DTOs.Marketing.CreateDiscountDTO
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Thêm khuyến mãi";
+    ViewData["ActiveMenu"] = "Marketing";
+    ViewData["ActiveSubMenu"] = "MarketingCreate";
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var startDateValue = Model != null && Model.StartDate != default
+        ? Model.StartDate.ToString("yyyy-MM-dd")
+        : today.ToString("yyyy-MM-dd");
+    var endDateValue = Model != null && Model.EndDate != default
+        ? Model.EndDate.ToString("yyyy-MM-dd")
+        : today.AddDays(7).ToString("yyyy-MM-dd");
+    var discountValue = Model != null && Model.DiscountPercentage > 0
+        ? Model.DiscountPercentage.ToString("0.##", CultureInfo.InvariantCulture)
+        : "10";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/marketing.css" asp-append-version="true" />
+}
+
+<form asp-controller="Marketing"
+      asp-action="Create"
+      method="post"
+      class="marketing-form"
+      id="marketingCreateForm">
+    <div class="marketing-form-fields">
+        <div asp-validation-summary="ModelOnly" class="marketing-validation-summary"></div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label for="discountName" class="marketing-form-label">* Tên khuyến mãi:</label>
+                <input id="discountName"
+                       asp-for="Name"
+                       type="text"
+                       maxlength="100"
+                       class="marketing-form-input"
+                       placeholder="Nhập tên chương trình khuyến mãi"
+                       required />
+            </div>
+            <span asp-validation-for="Name" class="marketing-field-error"></span>
+        </div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label for="discountStartDate" class="marketing-form-label">* Ngày bắt đầu:</label>
+                <div class="marketing-inline-group">
+                    <input id="discountStartDate"
+                           name="StartDate"
+                           type="date"
+                           value="@startDateValue"
+                           class="marketing-form-input marketing-date-input"
+                           required />
+
+                    <label for="discountEndDate" class="marketing-inline-label">* Ngày kết thúc:</label>
+                    <input id="discountEndDate"
+                           name="EndDate"
+                           type="date"
+                           value="@endDateValue"
+                           class="marketing-form-input marketing-date-input"
+                           required />
+                </div>
+            </div>
+            <span asp-validation-for="StartDate" class="marketing-field-error"></span>
+            <span asp-validation-for="EndDate" class="marketing-field-error"></span>
+        </div>
+
+        <div class="marketing-field-group">
+            <div class="marketing-form-row">
+                <label for="discountPercent" class="marketing-form-label">* Giảm giá:</label>
+                <div class="marketing-percent-group">
+                    <input id="discountPercent"
+                           name="DiscountPercentage"
+                           type="number"
+                           min="0.01"
+                           max="100"
+                           step="any"
+                           value="@discountValue"
+                           class="marketing-form-input marketing-percent-input"
+                           required />
+                    <span class="marketing-percent-suffix">%</span>
+                </div>
+            </div>
+            <span asp-validation-for="DiscountPercentage" class="marketing-field-error"></span>
+        </div>
+
+        <div class="marketing-form-actions">
+            <button type="submit" class="marketing-btn marketing-btn-primary" id="marketingSubmitBtn">Thêm</button>
+            <button type="button" id="marketingCancelBtn" class="marketing-btn">Hủy</button>
+            <a asp-controller="Marketing" asp-action="Index" class="marketing-btn">Quay lại</a>
+        </div>
+
+        <p class="marketing-required-note">(*) : Các trường bắt buộc nhập</p>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("marketingCreateForm");
+            const nameInput = document.getElementById("discountName");
+            const startInput = document.getElementById("discountStartDate");
+            const endInput = document.getElementById("discountEndDate");
+            const percentInput = document.getElementById("discountPercent");
+            const cancelBtn = document.getElementById("marketingCancelBtn");
+            const submitBtn = document.getElementById("marketingSubmitBtn");
+
+            const defaultStart = "@today.ToString("yyyy-MM-dd")";
+            const defaultEnd = "@today.AddDays(7).ToString("yyyy-MM-dd")";
+
+            function syncDateBounds() {
+                if (!startInput || !endInput) return;
+                if (startInput.value) {
+                    endInput.min = startInput.value;
+                    if (endInput.value && endInput.value < startInput.value) {
+                        endInput.value = startInput.value;
+                    }
+                }
+            }
+
+            if (startInput) {
+                startInput.addEventListener("change", syncDateBounds);
+                syncDateBounds();
+            }
+
+            if (form && cancelBtn) {
+                cancelBtn.addEventListener("click", function () {
+                    if (nameInput) {
+                        nameInput.value = "";
+                        nameInput.classList.remove("input-validation-error");
+                    }
+                    if (startInput) {
+                        startInput.value = defaultStart;
+                        startInput.classList.remove("input-validation-error");
+                    }
+                    if (endInput) {
+                        endInput.value = defaultEnd;
+                        endInput.classList.remove("input-validation-error");
+                    }
+                    if (percentInput) {
+                        percentInput.value = "10";
+                        percentInput.classList.remove("input-validation-error");
+                    }
+                    syncDateBounds();
+
+                    form.querySelectorAll(".marketing-field-error").forEach(function (el) {
+                        el.textContent = "";
+                    });
+                    const summary = form.querySelector(".marketing-validation-summary");
+                    if (summary) {
+                        summary.innerHTML = "";
+                    }
+                });
+            }
+
+            if (form && submitBtn) {
+                form.addEventListener("submit", function () {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang thêm...";
+                });
+            }
+        })();
+    </script>
+}

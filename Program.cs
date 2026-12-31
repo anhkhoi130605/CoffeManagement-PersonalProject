@@ -7,6 +7,7 @@ using CoffeManagement.Interfaces.Marketing;
 using CoffeManagement.Interfaces.Menu;
 using CoffeManagement.Interfaces.Photo;
 using CoffeManagement.Interfaces.Profile;
+using CoffeManagement.Interfaces.Reports;
 using CoffeManagement.Interfaces.Sales;
 using CoffeManagement.Interfaces.Users;
 using CoffeManagement.Models.Entities;
@@ -20,6 +21,7 @@ using CoffeManagement.Services.EquipmentServices;
 using CoffeManagement.Services.InventoryService;
 using CoffeManagement.Services.MarketingService;
 using CoffeManagement.Services.MenuService;
+using CoffeManagement.Services.ReportService;
 using CoffeManagement.Services.SaleServices;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -50,6 +52,7 @@ namespace CoffeManagement
 			builder.Services.AddScoped<IBudgetService, BudgetService>();
 			builder.Services.AddScoped<IPhotoService, PhotoService>();
 			builder.Services.AddScoped<IDataManagementService, DataManagementService>();
+			builder.Services.AddScoped<IReportService, ReportService>();
 			// Cấu hình Cookie Authentication cho MVC
 			builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 				.AddCookie(options =>

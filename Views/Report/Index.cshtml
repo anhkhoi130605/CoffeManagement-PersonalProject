@@ -1,0 +1,334 @@
+@model CoffeManagement.DTOs.Report.ReportResultDTO
+@using CoffeManagement.DTOs.Report
+@{
+    ViewData["SectionTitle"] = "Thống kê, báo cáo";
+    ViewData["ActiveMenu"] = "Report";
+
+    var startDateVal = Model.StartDate.ToString("yyyy-MM-dd");
+    var endDateVal = Model.EndDate.ToString("yyyy-MM-dd");
+    var errorMessage = ViewBag.ErrorMessage as string ?? TempData["ErrorMessage"]?.ToString();
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+
+    var paperSizes = new List<string> { "A4", "A5", "A3", "K80", "Letter" };
+    var currentPaper = Model.PrintSettings?.PaperSize ?? "A4";
+    if (!paperSizes.Contains(currentPaper, StringComparer.OrdinalIgnoreCase))
+    {
+        paperSizes.Insert(0, currentPaper);
+    }
+
+    var printers = new List<string>
+    {
+        "Hp Laser",
+        "Canon LBP2900",
+        "Epson TM-T82",
+        "Microsoft Print to PDF"
+    };
+    var currentPrinter = Model.PrintSettings?.PrinterName ?? "Hp Laser";
+    if (!printers.Contains(currentPrinter, StringComparer.OrdinalIgnoreCase))
+    {
+        printers.Insert(0, currentPrinter);
+    }
+
+    var currentCopies = Model.PrintSettings?.Copies is > 0 ? Model.PrintSettings.Copies : 1;
+
+    var row1Categories = new (ReportCategory Value, string Label)[]
+    {
+        (ReportCategory.All, "Tất cả"),
+        (ReportCategory.ImportExport, "Nhập-xuất"),
+        (ReportCategory.Import, "Nhập"),
+        (ReportCategory.Sales, "Bán hàng")
+    };
+
+    var row2Categories = new (ReportCategory Value, string Label)[]
+    {
+        (ReportCategory.Salary, "Lương"),
+        (ReportCategory.EmployeeInfo, "TT nhân viên"),
+        (ReportCategory.Export, "Xuất"),
+        (ReportCategory.OtherExpenses, "Phí khác")
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/report.css" asp-append-version="true" />
+}
+
+<div class="report-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="report-alert report-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="report-alert report-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <!-- Bộ lọc Chọn mục + Từ ngày - đến ngày - Xem (khớp mockup 6.12) -->
+    <form asp-controller="Report"
+          asp-action="Index"
+          method="get"
+          class="report-filter-form"
+          id="reportFilterForm">
+        <div class="report-category-section">
+            <span class="report-category-label">Chọn mục:</span>
+            <div class="report-category-grid">
+                @foreach (var item in row1Categories)
+                {
+                    <label class="report-radio-item">
+                        <input type="radio"
+                               name="category"
+                               value="@item.Value"
+                               class="js-category-radio"
+                               @(Model.Category == item.Value ? "checked" : null) />
+                        <span>@item.Label</span>
+                    </label>
+                }
+                @foreach (var item in row2Categories)
+                {
+                    <label class="report-radio-item">
+                        <input type="radio"
+                               name="category"
+                               value="@item.Value"
+                               class="js-category-radio"
+                               @(Model.Category == item.Value ? "checked" : null) />
+                        <span>@item.Label</span>
+                    </label>
+                }
+            </div>
+        </div>
+
+        <div class="report-date-bar">
+            <div class="report-date-group">
+                <label for="startDate" class="report-date-label">Từ ngày</label>
+                <input type="date"
+                       id="startDate"
+                       name="startDate"
+                       value="@startDateVal"
+                       class="report-date-input"
+                       required />
+            </div>
+
+            <div class="report-date-group">
+                <label for="endDate" class="report-date-label">đến ngày</label>
+                <input type="date"
+                       id="endDate"
+                       name="endDate"
+                       value="@endDateVal"
+                       class="report-date-input"
+                       required />
+            </div>
+
+            <button type="submit" class="report-btn">Xem</button>
+        </div>
+    </form>
+
+    <!-- Bảng số liệu thống kê -->
+    <div class="report-table-wrapper">
+        <table class="report-table" id="reportTable">
+            <thead>
+                <tr>
+                    @for (var c = 0; c < Model.Columns.Count; c++)
+                    {
+                        var col = Model.Columns[c];
+                        <th class="js-sortable @(col.IsNumeric ? "report-num-col" : "")"
+                            data-col-index="@c"
+                            data-sort-type="@col.SortType"
+                            title="Sắp xếp theo @col.Header">
+                            <div class="report-th-content">
+                                <span>@col.Header</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody id="reportTableBody">
+                @if (Model.Rows.Any())
+                {
+                    foreach (var row in Model.Rows)
+                    {
+                        <tr class="js-report-row">
+                            @for (var c = 0; c < Model.Columns.Count; c++)
+                            {
+                                var cell = c < row.Cells.Count ? row.Cells[c] : new ReportCellDTO();
+                                <td class="@(cell.IsNumeric ? "report-num-col" : "")"
+                                    data-sort-value="@cell.SortValue">@cell.DisplayValue</td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@Math.Max(1, Model.Columns.Count)" class="report-empty-cell">
+                            Không có dữ liệu thống kê cho mục "@Model.CategoryDisplayName" trong khoảng thời gian đã chọn.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            @if (Model.TotalCells != null && Model.TotalCells.Any())
+            {
+                <tfoot>
+                    <tr class="report-total-row">
+                        @for (var c = 0; c < Model.Columns.Count; c++)
+                        {
+                            var val = c < Model.TotalCells.Count ? Model.TotalCells[c] : string.Empty;
+                            <td class="@(Model.Columns[c].IsNumeric ? "report-num-col" : "")">@val</td>
+                        }
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+
+    <!-- Hai khung Xuất file & In file phía dưới (khớp mockup 6.12) -->
+    <div class="report-bottom-panels">
+        <!-- Khung trái: Xuất file -->
+        <fieldset class="report-box">
+            <legend class="report-box-legend">Xuất file</legend>
+            <form asp-controller="Report"
+                  asp-action="Export"
+                  method="post"
+                  class="report-box-form"
+                  id="reportExportForm">
+                <input type="hidden" name="category" value="@Model.Category" />
+                <input type="hidden" name="startDate" value="@startDateVal" />
+                <input type="hidden" name="endDate" value="@endDateVal" />
+
+                <div class="report-export-title">Chọn định dạng:</div>
+                <div class="report-export-options">
+                    <label class="report-radio-item">
+                        <input type="radio" name="format" value="@ReportExportFormat.Txt" />
+                        <span>.txt - Text File</span>
+                    </label>
+                    <label class="report-radio-item">
+                        <input type="radio" name="format" value="@ReportExportFormat.Xls" checked />
+                        <span>.xls - Excel File</span>
+                    </label>
+                    <label class="report-radio-item">
+                        <input type="radio" name="format" value="@ReportExportFormat.Sql" />
+                        <span>.sql - SQL File</span>
+                    </label>
+                </div>
+
+                <div class="report-box-actions">
+                    <button type="submit" class="report-btn report-box-btn">Xuất file</button>
+                </div>
+            </form>
+        </fieldset>
+
+        <!-- Khung phải: In file -->
+        <fieldset class="report-box">
+            <legend class="report-box-legend">In file</legend>
+            <form asp-controller="Report"
+                  asp-action="Print"
+                  method="get"
+                  target="_blank"
+                  class="report-box-form"
+                  id="reportPrintForm">
+                <input type="hidden" name="category" value="@Model.Category" />
+                <input type="hidden" name="startDate" value="@startDateVal" />
+                <input type="hidden" name="endDate" value="@endDateVal" />
+
+                <div class="report-print-fields">
+                    <div class="report-print-row">
+                        <label for="paperSize" class="report-print-label">Khổ giấy:</label>
+                        <select id="paperSize" name="paperSize" class="report-select">
+                            @foreach (var size in paperSizes)
+                            {
+                                <option value="@size" selected="@(string.Equals(size, currentPaper, StringComparison.OrdinalIgnoreCase))">@size</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="report-print-row">
+                        <label for="printerName" class="report-print-label">Máy in:</label>
+                        <select id="printerName" name="printerName" class="report-select">
+                            @foreach (var printer in printers)
+                            {
+                                <option value="@printer" selected="@(string.Equals(printer, currentPrinter, StringComparison.OrdinalIgnoreCase))">@printer</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="report-print-row">
+                        <label for="copies" class="report-print-label">Số lượng:</label>
+                        <input type="number"
+                               id="copies"
+                               name="copies"
+                               value="@currentCopies"
+                               min="1"
+                               max="20"
+                               step="1"
+                               class="report-copies-input"
+                               required />
+                    </div>
+                </div>
+
+                <div class="report-box-actions">
+                    <button type="submit" class="report-btn report-box-btn">In</button>
+                </div>
+            </form>
+        </fieldset>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const filterForm = document.getElementById("reportFilterForm");
+            document.querySelectorAll(".js-category-radio").forEach(function (radio) {
+                radio.addEventListener("change", function () {
+                    if (filterForm) {
+                        filterForm.submit();
+                    }
+                });
+            });
+
+            // Sắp xếp bảng phía client theo từng cột (Ngày / Chữ / Số)
+            const tableBody = document.getElementById("reportTableBody");
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentCol = -1;
+            let currentAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tableBody) return;
+                    const colIndex = parseInt(th.dataset.colIndex || "-1", 10);
+                    const sortType = th.dataset.sortType || "text";
+                    if (colIndex < 0) return;
+
+                    if (currentCol === colIndex) {
+                        currentAsc = !currentAsc;
+                    } else {
+                        currentCol = colIndex;
+                        currentAsc = true;
+                    }
+
+                    const rows = Array.from(tableBody.querySelectorAll(".js-report-row"));
+                    rows.sort(function (a, b) {
+                        const cellA = a.children[colIndex];
+                        const cellB = b.children[colIndex];
+                        const valA = cellA?.dataset.sortValue ?? cellA?.textContent ?? "";
+                        const valB = cellB?.dataset.sortValue ?? cellB?.textContent ?? "";
+
+                        let cmp = 0;
+                        if (sortType === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentAsc ? cmp : -cmp;
+                    });
+
+                    rows.forEach(function (row) {
+                        tableBody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

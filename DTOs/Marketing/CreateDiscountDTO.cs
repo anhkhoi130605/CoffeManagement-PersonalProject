@@ -13,6 +13,7 @@ namespace CoffeManagement.DTOs.Marketing
 		[Required(ErrorMessage = "Ngày kết thúc không được để trống.")]
 		public DateOnly EndDate { get; set; }
 
+		[Range(0, 100, ErrorMessage = "Phần trăm giảm giá phải nằm trong khoảng từ 0 đến 100.")]
 		public decimal DiscountPercentage { get; set; }
 	}
 }

@@ -181,6 +181,64 @@
     width: 33%;
 }
 
+.budget-col-desc {
+    width: 38%;
+}
+
+.budget-col-amount {
+    width: 28%;
+}
+
+/* Form 6.10.2 Thêm chi tiêu (nhập trực tiếp trên dòng <thêm>) */
+.budget-expense-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.budget-new-row {
+    background-color: #ffffff !important;
+    border-top: 1px solid #d0d0d0;
+}
+
+.budget-input-cell {
+    padding: 0 !important;
+}
+
+.budget-cell-input {
+    width: 100%;
+    height: 34px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: transparent;
+    border: none;
+    outline: none;
+}
+
+.budget-cell-input::placeholder {
+    color: #333333;
+}
+
+.budget-cell-input:focus {
+    background-color: #eef6ff;
+    box-shadow: inset 0 0 0 1px #2b6cb0;
+}
+
+.budget-expense-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 44px;
+    margin-top: 8px;
+}
+
+.budget-action-btn {
+    min-width: 96px;
+    height: 32px;
+}
+
 .budget-empty-cell {
     text-align: center !important;
     color: #555555;

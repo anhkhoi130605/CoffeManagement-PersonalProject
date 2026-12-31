@@ -12,13 +12,16 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class BudgetController : Controller
 	{
-		// TODO: CreateExpense (GET/POST - Thêm chi tiêu)
 		private readonly IBudgetService _budgetService;
 
 		public BudgetController(IBudgetService budgetService)
 		{
 			_budgetService = budgetService;
 		}
+
+
+
+
 
 		/// <summary>
 		/// 6.10.1 Xem thu chi theo khoảng thời gian (Từ ngày - đến ngày)
@@ -43,6 +46,92 @@ namespace CoffeManagement.Controllers
 			{
 				ViewBag.ErrorMessage = ex.Message;
 				return View(new List<BudgeDTO>());
+			}
+		}
+
+
+
+
+
+
+		/// <summary>
+		/// 6.10.2 Hiển thị bảng danh sách chi tiêu kèm dòng thêm mới (&lt;thêm&gt;)
+		/// GET: Budget/CreateExpense
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> CreateExpense(CancellationToken cancellationToken)
+		{
+			var existingExpenses = await _budgetService.GetAllExpensesAsync(cancellationToken);
+			return View(existingExpenses);
+		}
+
+
+
+
+
+
+		/// <summary>
+		/// 6.10.2 Lưu các khoản chi tiêu mới nhập (chuẩn PRG)
+		/// POST: Budget/CreateExpense
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> CreateExpense(List<ExpenseItemDTO>? newExpenses, CancellationToken cancellationToken)
+		{
+			try
+			{
+				var saved = await _budgetService.AddExpensesAsync(
+					newExpenses ?? new List<ExpenseItemDTO>(),
+					User.Identity?.Name,
+					cancellationToken);
+
+				TempData["SuccessMessage"] = $"Đã thêm {saved.Count} khoản chi tiêu thành công!";
+				return RedirectToAction(nameof(CreateExpense));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				ViewBag.ErrorMessage = ex.Message;
+				ViewBag.PendingExpenses = newExpenses ?? new List<ExpenseItemDTO>();
+				var existingExpenses = await _budgetService.GetAllExpensesAsync(cancellationToken);
+				return View(existingExpenses);
+			}
+		}
+
+		/// <summary>
+		/// 6.10.2 Hiển thị bảng danh sách chi tiêu kèm dòng thêm mới (&lt;thêm&gt;)
+		/// GET: Budget/CreateExpense
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> CreateExpense(CancellationToken cancellationToken)
+		{
+			var existingExpenses = await _budgetService.GetAllExpensesAsync(cancellationToken);
+			return View(existingExpenses);
+		}
+
+		/// <summary>
+		/// 6.10.2 Lưu các khoản chi tiêu mới nhập (chuẩn PRG)
+		/// POST: Budget/CreateExpense
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> CreateExpense(List<ExpenseItemDTO>? newExpenses, CancellationToken cancellationToken)
+		{
+			try
+			{
+				var saved = await _budgetService.AddExpensesAsync(
+					newExpenses ?? new List<ExpenseItemDTO>(),
+					User.Identity?.Name,
+					cancellationToken);
+
+				TempData["SuccessMessage"] = $"Đã thêm {saved.Count} khoản chi tiêu thành công!";
+				return RedirectToAction(nameof(CreateExpense));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
+			{
+				ViewBag.ErrorMessage = ex.Message;
+				ViewBag.PendingExpenses = newExpenses ?? new List<ExpenseItemDTO>();
+				var existingExpenses = await _budgetService.GetAllExpensesAsync(cancellationToken);
+				return View(existingExpenses);
 			}
 		}
 	}

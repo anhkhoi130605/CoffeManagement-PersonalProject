@@ -1,0 +1,293 @@
+@model List<CoffeManagement.DTOs.Budget.ExpenseItemDTO>
+@using CoffeManagement.DTOs.Budget
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Thêm chi tiêu";
+    ViewData["ActiveMenu"] = "Budget";
+    ViewData["ActiveSubMenu"] = "BudgetCreate";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var existingExpenses = Model ?? new List<ExpenseItemDTO>();
+    var pendingExpenses = ViewBag.PendingExpenses as List<ExpenseItemDTO> ?? new List<ExpenseItemDTO>();
+    var todayIso = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = ViewBag.ErrorMessage as string ?? TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/budget.css" asp-append-version="true" />
+}
+
+<div class="budget-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="budget-alert budget-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="budget-alert budget-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <form asp-controller="Budget"
+          asp-action="CreateExpense"
+          method="post"
+          class="budget-expense-form"
+          id="budgetExpenseForm">
+        <div class="budget-table-wrapper">
+            <table class="budget-table" id="expenseTable">
+                <thead>
+                    <tr>
+                        <th class="budget-col-date js-sortable" data-sort-key="date" data-sort-type="date" title="Sắp xếp theo ngày">
+                            <div class="budget-th-content">
+                                <span>Ngày</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                        <th class="budget-col-desc js-sortable" data-sort-key="desc" data-sort-type="text" title="Sắp xếp theo khoản chi">
+                            <div class="budget-th-content">
+                                <span>Khoản chi</span>
+                                <span class="sort-icon-both" aria-hidden="true">
+                                    <span>&#9650;</span>
+                                    <span>&#9660;</span>
+                                </span>
+                            </div>
+                        </th>
+                        <th class="budget-col-amount">Số tiền</th>
+                    </tr>
+                </thead>
+                <tbody id="expenseExistingBody">
+                    @foreach (var item in existingExpenses)
+                    {
+                        var dateText = item.Date.HasValue ? item.Date.Value.ToString("dd/MM/yyyy") : "-";
+                        var dateSort = item.Date.HasValue ? item.Date.Value.ToString("yyyy-MM-dd") : string.Empty;
+                        var amount = item.Amount ?? 0m;
+
+                        <tr class="js-expense-row"
+                            data-date="@dateSort"
+                            data-desc="@item.Description">
+                            <td class="budget-col-date">@dateText</td>
+                            <td class="budget-col-desc">@item.Description</td>
+                            <td class="budget-col-amount">@amount.ToString("N0", viCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tbody id="expenseNewBody">
+                    @if (pendingExpenses.Any())
+                    {
+                        for (var i = 0; i < pendingExpenses.Count; i++)
+                        {
+                            var row = pendingExpenses[i];
+                            var hasDate = row.Date.HasValue;
+                            var dateVal = hasDate ? row.Date!.Value.ToString("yyyy-MM-dd") : string.Empty;
+                            var amountVal = row.Amount.HasValue ? row.Amount.Value.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
+
+                            <tr class="budget-new-row js-new-expense-row">
+                                <td class="budget-col-date budget-input-cell">
+                                    <input type="@(hasDate ? "date" : "text")"
+                                           name="newExpenses[@i].Date"
+                                           value="@dateVal"
+                                           class="budget-cell-input js-expense-date"
+                                           placeholder="<thêm>" />
+                                </td>
+                                <td class="budget-col-desc budget-input-cell">
+                                    <input type="text"
+                                           name="newExpenses[@i].Description"
+                                           value="@row.Description"
+                                           maxlength="150"
+                                           class="budget-cell-input js-expense-desc"
+                                           placeholder="<thêm>" />
+                                </td>
+                                <td class="budget-col-amount budget-input-cell">
+                                    <input type="number"
+                                           name="newExpenses[@i].Amount"
+                                           value="@amountVal"
+                                           min="1"
+                                           step="any"
+                                           class="budget-cell-input js-expense-amount"
+                                           placeholder="<thêm>" />
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                    <!-- Dòng <thêm> mới ở cuối bảng (khớp mockup 6.10.2) -->
+                    @{
+                        var nextIndex = pendingExpenses.Count;
+                    }
+                    <tr class="budget-new-row js-new-expense-row">
+                        <td class="budget-col-date budget-input-cell">
+                            <input type="text"
+                                   name="newExpenses[@nextIndex].Date"
+                                   value=""
+                                   class="budget-cell-input js-expense-date"
+                                   placeholder="<thêm>" />
+                        </td>
+                        <td class="budget-col-desc budget-input-cell">
+                            <input type="text"
+                                   name="newExpenses[@nextIndex].Description"
+                                   value=""
+                                   maxlength="150"
+                                   class="budget-cell-input js-expense-desc"
+                                   placeholder="<thêm>" />
+                        </td>
+                        <td class="budget-col-amount budget-input-cell">
+                            <input type="number"
+                                   name="newExpenses[@nextIndex].Amount"
+                                   value=""
+                                   min="1"
+                                   step="1000"
+                                   class="budget-cell-input js-expense-amount"
+                                   placeholder="<thêm>" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="budget-expense-actions">
+            <button type="submit" class="budget-btn budget-action-btn" id="expenseSaveBtn">Lưu</button>
+            <a asp-controller="Budget" asp-action="Index" class="budget-btn budget-action-btn">Hủy</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("budgetExpenseForm");
+            const existingBody = document.getElementById("expenseExistingBody");
+            const newBody = document.getElementById("expenseNewBody");
+            const saveBtn = document.getElementById("expenseSaveBtn");
+            const todayIso = "@todayIso";
+
+            function reindexNewRows() {
+                if (!newBody) return;
+                const rows = newBody.querySelectorAll(".js-new-expense-row");
+                rows.forEach(function (row, idx) {
+                    const dateInput = row.querySelector(".js-expense-date");
+                    const descInput = row.querySelector(".js-expense-desc");
+                    const amountInput = row.querySelector(".js-expense-amount");
+                    if (dateInput) dateInput.name = `newExpenses[${idx}].Date`;
+                    if (descInput) descInput.name = `newExpenses[${idx}].Description`;
+                    if (amountInput) amountInput.name = `newExpenses[${idx}].Amount`;
+                });
+            }
+
+            function rowHasAnyValue(row) {
+                const dateVal = (row.querySelector(".js-expense-date")?.value || "").trim();
+                const descVal = (row.querySelector(".js-expense-desc")?.value || "").trim();
+                const amountVal = (row.querySelector(".js-expense-amount")?.value || "").trim();
+                return Boolean(dateVal || descVal || amountVal);
+            }
+
+            function createBlankRow() {
+                const tr = document.createElement("tr");
+                tr.className = "budget-new-row js-new-expense-row";
+                tr.innerHTML = `
+                    <td class="budget-col-date budget-input-cell">
+                        <input type="text" class="budget-cell-input js-expense-date" placeholder="<thêm>" />
+                    </td>
+                    <td class="budget-col-desc budget-input-cell">
+                        <input type="text" maxlength="150" class="budget-cell-input js-expense-desc" placeholder="<thêm>" />
+                    </td>
+                    <td class="budget-col-amount budget-input-cell">
+                        <input type="number" min="1" step="any" class="budget-cell-input js-expense-amount" placeholder="<thêm>" />
+                    </td>
+                `;
+                bindNewRowEvents(tr);
+                return tr;
+            }
+
+            function ensureTrailingBlankRow() {
+                if (!newBody) return;
+                const rows = newBody.querySelectorAll(".js-new-expense-row");
+                if (rows.length === 0 || rowHasAnyValue(rows[rows.length - 1])) {
+                    newBody.appendChild(createBlankRow());
+                    reindexNewRows();
+                }
+            }
+
+            function bindNewRowEvents(row) {
+                const dateInput = row.querySelector(".js-expense-date");
+                const descInput = row.querySelector(".js-expense-desc");
+                const amountInput = row.querySelector(".js-expense-amount");
+
+                if (dateInput) {
+                    dateInput.addEventListener("focus", function () {
+                        if (dateInput.type !== "date") {
+                            dateInput.type = "date";
+                        }
+                    });
+
+                    dateInput.addEventListener("blur", function () {
+                        if (!dateInput.value) {
+                            dateInput.type = "text";
+                        }
+                    });
+                }
+
+                [dateInput, descInput, amountInput].forEach(function (input) {
+                    if (!input) return;
+                    input.addEventListener("input", function () {
+                        if (dateInput && !dateInput.value && (descInput?.value || amountInput?.value)) {
+                            dateInput.type = "date";
+                            dateInput.value = todayIso;
+                        }
+                        ensureTrailingBlankRow();
+                    });
+                    input.addEventListener("change", ensureTrailingBlankRow);
+                });
+            }
+
+            if (newBody) {
+                newBody.querySelectorAll(".js-new-expense-row").forEach(bindNewRowEvents);
+                reindexNewRows();
+            }
+
+            if (form && saveBtn) {
+                form.addEventListener("submit", function () {
+                    reindexNewRows();
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = "Đang lưu...";
+                });
+            }
+
+            // Sắp xếp các dòng chi tiêu hiện có phía client
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!existingBody) return;
+                    const key = th.dataset.sortKey;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rows = Array.from(existingBody.querySelectorAll(".js-expense-row"));
+                    rows.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        const cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rows.forEach(function (row) {
+                        existingBody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

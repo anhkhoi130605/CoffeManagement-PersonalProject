@@ -109,7 +109,8 @@
     background-color: #dbeafe;
 }
 
-.marketing-table tbody tr.js-marketing-row.is-selected {
+.marketing-table tbody tr.js-marketing-row.is-selected,
+.marketing-table tbody tr.marketing-row-selected {
     background-color: #cfe2ff;
     font-weight: 600;
 }
@@ -237,6 +238,34 @@
 .marketing-btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+}
+
+.marketing-btn-sm {
+    min-width: 64px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.marketing-input-readonly {
+    background-color: #d9d9d9;
+    font-weight: 600;
+    cursor: default;
+}
+
+.marketing-delete-warning {
+    margin: 12px 0 0 146px;
+    font-size: 14px;
+    color: #b02a37;
+}
+
+.marketing-delete-table-wrapper {
+    margin-top: 24px;
+}
+
+.marketing-col-action {
+    width: 100px;
+    text-align: center;
 }
 
 .marketing-feedback {
@@ -456,6 +485,7 @@
     }
 
     .marketing-field-error,
+    .marketing-delete-warning,
     .marketing-form-actions {
         margin-left: 0;
         padding-left: 0;

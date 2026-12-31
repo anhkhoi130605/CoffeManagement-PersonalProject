@@ -5,7 +5,7 @@ using CoffeManagement.Models.Transactions.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using static CoffeManagement.Models.Entities.Enum.UserEnum;
 
-namespace CoffeManagement.Services
+namespace CoffeManagement.Services.AuthService
 {
 	public class UserService : IUserServices
 	{

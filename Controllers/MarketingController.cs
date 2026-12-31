@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Marketing;
+using CoffeManagement.Exceptions;
 using CoffeManagement.Interfaces.Marketing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +13,6 @@ namespace CoffeManagement.Controllers
 	[Authorize(Roles = "Quản lý")]
 	public class MarketingController : Controller
 	{
-		// TODO: Create (GET/POST - Thêm khuyến mãi)
 		// TODO: Edit (GET/POST - Sửa khuyến mãi)
 		// TODO: Delete (GET/POST - Xóa khuyến mãi)
 		private readonly IMarketingService _marketingService;
@@ -30,6 +31,48 @@ namespace CoffeManagement.Controllers
 		{
 			var items = await _marketingService.GetAllItemAsync(cancellationToken);
 			return View(items);
+		}
+
+		/// <summary>
+		/// 6.9.2 Hiển thị form thêm chương trình khuyến mãi
+		/// GET: Marketing/Create
+		/// </summary>
+		[HttpGet]
+		public IActionResult Create()
+		{
+			var today = DateOnly.FromDateTime(DateTime.Today);
+			return View(new CreateDiscountDTO
+			{
+				StartDate = today,
+				EndDate = today.AddDays(7),
+				DiscountPercentage = 10
+			});
+		}
+
+		/// <summary>
+		/// 6.9.2 Xử lý thêm chương trình khuyến mãi mới
+		/// POST: Marketing/Create
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Create(CreateDiscountDTO discount, CancellationToken cancellationToken)
+		{
+			if (!ModelState.IsValid)
+			{
+				return View(discount);
+			}
+
+			try
+			{
+				var created = await _marketingService.CreateDiscountAsync(discount, cancellationToken);
+				TempData["SuccessMessage"] = $"Thêm chương trình khuyến mãi \"{created.Name}\" thành công!";
+				return RedirectToAction(nameof(Index));
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is ConcurrencyConflictException)
+			{
+				ModelState.AddModelError(string.Empty, ex.Message);
+				return View(discount);
+			}
 		}
 	}
 }

@@ -1,3 +1,5 @@
+using CoffeManagement.DTOs.Budget;
+
 namespace CoffeManagement.Interfaces.Budget
 {
 	/// <summary>
@@ -5,5 +7,6 @@ namespace CoffeManagement.Interfaces.Budget
 	/// </summary>
 	public interface IBudgetService
 	{
+		Task< List<BudgeDTO>> GetAllBudgetAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
 	}
 }

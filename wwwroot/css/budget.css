@@ -1,0 +1,205 @@
+.app-panel {
+    background-color: #e8f3ff;
+}
+
+.budget-container {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 16px 10px 12px;
+}
+
+.budget-alert {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+.budget-alert-success {
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+    color: #0f5132;
+}
+
+.budget-alert-error {
+    background-color: #f8d7da;
+    border-color: #f1aeb5;
+    color: #842029;
+}
+
+/* Thanh lọc Từ ngày - đến ngày - Xem (khớp mockup 6.10.1) */
+.budget-filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-left: 16px;
+}
+
+.budget-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.budget-filter-label {
+    font-size: 15px;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.budget-date-input {
+    height: 30px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 1px;
+    outline: none;
+}
+
+.budget-date-input:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+}
+
+.budget-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    height: 30px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #111111;
+    text-decoration: none;
+    background-color: #d9d9d9;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.budget-btn:hover {
+    background-color: #c8c8c8;
+    color: #111111;
+}
+
+/* Bảng xem thu chi 3 cột (Ngày | Thu | Chi + dòng Tổng) */
+.budget-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.budget-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+    table-layout: fixed;
+}
+
+.budget-table th,
+.budget-table td {
+    height: 34px;
+    padding: 6px 10px;
+    font-size: 15px;
+    color: #111111;
+    border-right: 1px solid #555555;
+    vertical-align: middle;
+    text-align: left;
+}
+
+.budget-table th:last-child,
+.budget-table td:last-child {
+    border-right: none;
+}
+
+.budget-table thead th {
+    background-color: #cccccc;
+    font-weight: 400;
+    border-bottom: 1px solid #999999;
+    user-select: none;
+}
+
+.budget-table thead th.js-sortable {
+    cursor: pointer;
+}
+
+.budget-table thead th.js-sortable:hover {
+    background-color: #bfbfbf;
+}
+
+.budget-th-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sort-icon-both {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 9px;
+    line-height: 0.9;
+    color: #111111;
+}
+
+.budget-table tbody tr:nth-child(odd) {
+    background-color: #eeeeee;
+}
+
+.budget-table tbody tr:nth-child(even) {
+    background-color: #ffffff;
+}
+
+.budget-table tbody tr.js-budget-row:hover {
+    background-color: #dbeafe;
+}
+
+.budget-table tfoot tr.budget-total-row {
+    background-color: #ffffff;
+    border-top: 1px solid #999999;
+    font-weight: 600;
+}
+
+.budget-col-date {
+    width: 34%;
+}
+
+.budget-col-collect {
+    width: 33%;
+}
+
+.budget-col-spend {
+    width: 33%;
+}
+
+.budget-empty-cell {
+    text-align: center !important;
+    color: #555555;
+    padding: 18px 10px;
+}
+
+@media (max-width: 640px) {
+    .budget-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-left: 0;
+    }
+
+    .budget-filter-group {
+        justify-content: space-between;
+    }
+
+    .budget-date-input {
+        flex: 1;
+    }
+}

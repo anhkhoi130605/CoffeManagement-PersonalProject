@@ -1,0 +1,193 @@
+@model List<CoffeManagement.DTOs.Budget.BudgeDTO>
+@using CoffeManagement.DTOs.Budget
+@using System.Globalization
+@{
+    ViewData["SectionTitle"] = "Xem thu chi";
+    ViewData["ActiveMenu"] = "Budget";
+    ViewData["ActiveSubMenu"] = "BudgetList";
+
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var startDate = ViewBag.StartDate is DateOnly s ? s : new DateOnly(today.Year, 1, 1);
+    var endDate = ViewBag.EndDate is DateOnly e ? e : today;
+
+    var items = Model ?? new List<BudgeDTO>();
+    var totalCollect = items.Sum(i => i.Collect);
+    var totalSpend = items.Sum(i => i.Spend);
+
+    var successMessage = TempData["SuccessMessage"]?.ToString();
+    var errorMessage = ViewBag.ErrorMessage as string ?? TempData["ErrorMessage"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/budget.css" asp-append-version="true" />
+}
+
+<div class="budget-container">
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="budget-alert budget-alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="budget-alert budget-alert-error" role="alert">@errorMessage</div>
+    }
+
+    <!-- Thanh chọn khoảng thời gian (khớp mockup 6.10.1) -->
+    <form asp-controller="Budget"
+          asp-action="Index"
+          method="get"
+          class="budget-filter-bar">
+        <div class="budget-filter-group">
+            <label for="budgetStartDate" class="budget-filter-label">Từ ngày</label>
+            <input id="budgetStartDate"
+                   name="startDate"
+                   type="date"
+                   value="@startDate.ToString("yyyy-MM-dd")"
+                   class="budget-date-input"
+                   required />
+        </div>
+
+        <div class="budget-filter-group">
+            <label for="budgetEndDate" class="budget-filter-label">đến ngày</label>
+            <input id="budgetEndDate"
+                   name="endDate"
+                   type="date"
+                   value="@endDate.ToString("yyyy-MM-dd")"
+                   class="budget-date-input"
+                   required />
+        </div>
+
+        <button type="submit" class="budget-btn">Xem</button>
+    </form>
+
+    <!-- Bảng tổng hợp thu chi theo ngày -->
+    <div class="budget-table-wrapper">
+        <table class="budget-table" id="budgetTable">
+            <thead>
+                <tr>
+                    <th class="budget-col-date js-sortable" data-sort-key="date" data-sort-type="date" title="Sắp xếp theo ngày">
+                        <div class="budget-th-content">
+                            <span>Ngày</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="budget-col-collect js-sortable" data-sort-key="collect" data-sort-type="number" title="Sắp xếp theo khoản thu">
+                        <div class="budget-th-content">
+                            <span>Thu</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="budget-col-spend js-sortable" data-sort-key="spend" data-sort-type="number" title="Sắp xếp theo khoản chi">
+                        <div class="budget-th-content">
+                            <span>Chi</span>
+                            <span class="sort-icon-both" aria-hidden="true">
+                                <span>&#9650;</span>
+                                <span>&#9660;</span>
+                            </span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="budgetTableBody">
+                @if (items.Any())
+                {
+                    foreach (var item in items)
+                    {
+                        var dateText = item.Date != default ? item.Date.ToString("dd/MM/yyyy") : "-";
+                        var dateSort = item.Date != default ? item.Date.ToString("yyyy-MM-dd") : string.Empty;
+
+                        <tr class="js-budget-row"
+                            data-date="@dateSort"
+                            data-collect="@item.Collect.ToString(CultureInfo.InvariantCulture)"
+                            data-spend="@item.Spend.ToString(CultureInfo.InvariantCulture)">
+                            <td class="budget-col-date">@dateText</td>
+                            <td class="budget-col-collect">@item.Collect.ToString("N0", viCulture)</td>
+                            <td class="budget-col-spend">@item.Spend.ToString("N0", viCulture)</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="3" class="budget-empty-cell">Không có dữ liệu thu chi trong khoảng thời gian đã chọn.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="budget-total-row">
+                    <td class="budget-col-date">Tổng</td>
+                    <td class="budget-col-collect">@totalCollect.ToString("N0", viCulture)</td>
+                    <td class="budget-col-spend">@totalSpend.ToString("N0", viCulture)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const startInput = document.getElementById("budgetStartDate");
+            const endInput = document.getElementById("budgetEndDate");
+            const tbody = document.getElementById("budgetTableBody");
+            const sortHeaders = document.querySelectorAll(".js-sortable");
+
+            function syncDateBounds() {
+                if (!startInput || !endInput) return;
+                if (startInput.value) {
+                    endInput.min = startInput.value;
+                }
+            }
+
+            if (startInput) {
+                startInput.addEventListener("change", syncDateBounds);
+                syncDateBounds();
+            }
+
+            let currentSortKey = "";
+            let currentSortAsc = true;
+
+            sortHeaders.forEach(function (th) {
+                th.addEventListener("click", function () {
+                    if (!tbody) return;
+                    const key = th.dataset.sortKey;
+                    const type = th.dataset.sortType;
+                    if (!key) return;
+
+                    if (currentSortKey === key) {
+                        currentSortAsc = !currentSortAsc;
+                    } else {
+                        currentSortKey = key;
+                        currentSortAsc = true;
+                    }
+
+                    const rows = Array.from(tbody.querySelectorAll(".js-budget-row"));
+                    rows.sort(function (a, b) {
+                        const valA = a.dataset[key] || "";
+                        const valB = b.dataset[key] || "";
+                        let cmp = 0;
+
+                        if (type === "number") {
+                            cmp = (parseFloat(valA) || 0) - (parseFloat(valB) || 0);
+                        } else {
+                            cmp = valA.localeCompare(valB, "vi", { sensitivity: "base" });
+                        }
+                        return currentSortAsc ? cmp : -cmp;
+                    });
+
+                    rows.forEach(function (row) {
+                        tbody.appendChild(row);
+                    });
+                });
+            });
+        })();
+    </script>
+}

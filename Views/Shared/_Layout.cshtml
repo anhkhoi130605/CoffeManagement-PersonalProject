@@ -86,6 +86,13 @@
                                 </div>
                             }
                             <a asp-controller="Budget" asp-action="Index" class="sidebar-item @(activeMenu == "Budget" ? "active" : "")">Quản lý ngân sách</a>
+                            @if (activeMenu == "Budget")
+                            {
+                                <div class="sidebar-submenu">
+                                    <a asp-controller="Budget" asp-action="Index" class="sidebar-subitem @(activeSubMenu == "BudgetList" ? "active" : "")">Xem thu chi</a>
+                                    <a asp-controller="Budget" asp-action="CreateExpense" class="sidebar-subitem @(activeSubMenu == "BudgetCreate" ? "active" : "")">Thêm chi tiêu</a>
+                                </div>
+                            }
                             <a asp-controller="DataManagement" asp-action="Index" class="sidebar-item @(activeMenu == "DataManagement" ? "active" : "")">Quản lý dữ liệu</a>
                             <a asp-controller="Report" asp-action="Index" class="sidebar-item @(activeMenu == "Report" ? "active" : "")">Thống kê, báo cáo</a>
                         }

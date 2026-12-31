@@ -168,6 +168,11 @@ namespace CoffeManagement.Controllers
 			}
 		}
 
+
+
+
+
+
 		/// <summary>
 		/// 6.9.4 Hiển thị màn hình chọn / xác nhận xóa chương trình khuyến mãi (chọn theo tên khuyến mãi)
 		/// GET: Marketing/Delete?name=...
@@ -203,6 +208,11 @@ namespace CoffeManagement.Controllers
 
 			return View(model);
 		}
+
+
+
+
+
 
 		/// <summary>
 		/// 6.9.4 Xác nhận xóa chương trình khuyến mãi (kiểm soát đồng thời RowVersion và chuẩn PRG)
